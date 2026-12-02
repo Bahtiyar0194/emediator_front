@@ -3,7 +3,7 @@
     <div class="col-span-12">
       <div class="form-group-border select active label-active">
         <i class="pi pi-id-card"></i>
-        <select v-model.number="docData.mediator_id">
+        <select v-model.number="docData.mediator_id" :disabled="contractLocked">
           <option disabled :value="null">
             {{ $t("pages.documents.mediator.select.required") }}
           </option>
@@ -30,24 +30,11 @@
       </div>
     </div>
 
-    <div class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active">
-        <i class="pi pi-money-bill"></i>
-        <input v-model="prePayment" v-digits-only placeholder=" " />
-        <label :class="{ 'label-error': getError('prepayment') }">
-          {{ getError("prepayment") || $t("pages.documents.contract.prepayment") }}
-        </label>
-      </div>
-    </div>
-
-    <div class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active">
-        <i class="pi pi-money-bill"></i>
-        <input v-model="award" v-digits-only placeholder=" " />
-        <label :class="{ 'label-error': getError('award') }">
-          {{ getError("award") || $t("pages.documents.contract.award") }}
-        </label>
-      </div>
+    <div v-if="contractLocked" class="col-span-12">
+      <p class="text-sm text-inactive mb-0">
+        <i class="pi pi-lock mr-1"></i>
+        {{ $t("pages.documents.contract.locked.mediator") }}
+      </p>
     </div>
   </div>
 </template>
@@ -71,10 +58,9 @@ const props = defineProps({
   },
 });
 
+// Суммы договора (предоплата, вознаграждение) перенесены на шаг «Формирование договора»
 const { errors, mediators, docData, mode } = toRefs(props);
 
-const { getError } = useAgreementFormErrors(errors, "contract_data");
-
-const prePayment = useNumberMask(docData.value.contract_data, "prepayment");
-const award = useNumberMask(docData.value.contract_data, "award");
+// Договор уже подписан — медиатор в нём зафиксирован
+const contractLocked = inject("contractLocked", ref(false));
 </script>

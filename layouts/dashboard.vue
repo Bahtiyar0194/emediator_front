@@ -55,6 +55,8 @@
         </div>
       </div>
     </div>
+
+    <toastContainer />
   </div>
 </template>
 
@@ -64,6 +66,7 @@ import authUserMenu from "../components/authUserMenu.vue";
 import { useRoute } from "nuxt/app";
 import roleProvider from "../components/ui/roleProvider.vue";
 import breadcrumb from "../components/ui/breadcrumb.vue";
+import toastContainer from "../components/ui/toastContainer.vue";
 
 const authUser = useSanctumUser();
 const menuWrapper = ref(null);

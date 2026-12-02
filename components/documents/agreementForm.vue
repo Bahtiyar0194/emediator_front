@@ -1,5 +1,8 @@
 <template>
   <div class="custom-grid">
+    <div class="col-span-12">
+      <h2>{{ $t('pages.documents.agreement.alt_title') }}</h2>
+    </div>
     <stepName :num="1" :title="$t('pages.documents.select_agreement_type')" />
 
     <div
