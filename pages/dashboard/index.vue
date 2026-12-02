@@ -1358,7 +1358,6 @@ const documentSteps = computed(() => [
       errors,
       mediators,
       docData,
-      mode,
     },
     modalSize: "modal-4xl",
   },
