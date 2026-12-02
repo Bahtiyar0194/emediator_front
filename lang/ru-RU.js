@@ -54,6 +54,7 @@ export default {
     invite: "Пригласить",
     search: "Искать",
     accept: "Принять",
+    step: 'Шаг',
     step_num: "Шаг {num}",
 
     operator: "Оператор",
@@ -201,6 +202,7 @@ export default {
     },
 
     pagination: {
+        title: "Навигация по страницам",
         first_page_title: "Перейти на первую страницу",
         previous_page_title: "Перейти на предыдущую страницу",
         next_page_title: "Перейти на следующую страницу",
@@ -432,6 +434,7 @@ export default {
                 form: 'Формирование соглашения',
                 preview: 'Предпросмотр',
                 show_all: 'Показать все соглашения',
+                language: 'Язык соглашения',
                 search_query: 'ФИО, ИИН стороны или тип',
                 any_status: 'Любой статус',
                 summary: {
@@ -499,6 +502,7 @@ export default {
             },
 
             parties: 'Стороны',
+            signed_progress: 'Подписали {signed} из {total}',
             party: 'Сторона',
             party_1: 'Сторона 1',
             party_2: 'Сторона 2',

@@ -15,7 +15,7 @@
           :key="option.template_id"
           :value="option.template_id"
         >
-          {{ option.template_name }}
+          {{ templateLabel(option) }}
         </option>
       </select>
       <label
@@ -134,6 +134,7 @@ import { sanitize } from "../../../utils/sanitize";
 import pointItem from "../pointItem.vue";
 import stepName from "../../ui/stepName.vue";
 import textEditorToolbar from "../../ui/textEditorToolbar.vue";
+import { templateLabel } from "../../../utils/documentLangs";
 
 const props = defineProps({
   errors: {

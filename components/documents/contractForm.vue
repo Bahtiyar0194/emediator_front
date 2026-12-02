@@ -73,7 +73,7 @@
           :value="docData.contract_lang"
           @change="onSelectLang($event.target.value)"
         >
-          <option v-for="lang in contractLangs" :key="lang.code" :value="lang.code">
+          <option v-for="lang in documentLangs" :key="lang.code" :value="lang.code">
             {{ lang.name }}
           </option>
         </select>
@@ -96,7 +96,7 @@
             :key="option.template_id"
             :value="option.template_id"
           >
-            {{ option.template_name }}
+            {{ templateLabel(option) }}
           </option>
         </select>
         <label>{{
@@ -118,6 +118,13 @@
         </p>
       </alert>
     </div>
+
+    <!-- Шапка договора: стороны и медиатор, как в PDF -->
+    <div
+      v-if="contractPreviewDocument"
+      class="col-span-12"
+      v-html="sanitize(contractPreviewDocument)"
+    ></div>
 
     <div v-if="errors['contract_points']" class="col-span-12">
       <p class="text-danger mb-0">
@@ -188,6 +195,8 @@ import pointItem from "./pointItem.vue";
 import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
 import textEditorToolbar from "../ui/textEditorToolbar.vue";
+import { documentLangs, templateLabel } from "../../utils/documentLangs";
+import { sanitize } from "../../utils/sanitize";
 
 const props = defineProps({
   errors: {
@@ -213,6 +222,7 @@ const award = useNumberMask(docData.value.contract_data, "award");
 
 const contractLocked = inject("contractLocked", ref(false));
 const contractPoints = inject("contractPoints");
+const contractPreviewDocument = inject("contractPreviewDocument", ref(""));
 const myContractTemplates = inject("myContractTemplates");
 const getMyContractTemplates = inject("getMyContractTemplates");
 const selectContractTemplate = inject("selectContractTemplate");
@@ -231,23 +241,40 @@ const onSelectTemplate = (value) => {
   );
   docData.value.contract_template.name = template?.template_name || null;
 
+  // Договор составляется на языке выбранного шаблона
+  if (template?.lang) {
+    docData.value.contract_lang = template.lang;
+  }
+
   selectContractTemplate(templateId);
 };
 
-// Названия языков — на самих языках, чтобы их узнавали независимо от языка интерфейса
-const contractLangs = [
-  { code: "ru", name: "Русский" },
-  { code: "kk", name: "Қазақша" },
-];
-
 // Смена языка договора: шапка, подписи и суммы прописью в PDF будут на нём.
-// Типовой текст заменяется переводом; текст из шаблона пользователя не трогаем.
+// Если выбран шаблон на другом языке — берём шаблон с тем же названием на новом
+// языке, а если такого нет — сбрасываем шаблон и подставляем типовой текст.
 const onSelectLang = (lang) => {
   docData.value.contract_lang = lang;
 
-  if (!docData.value.contract_template.id) {
-    selectContractTemplate(null);
+  const templateId = docData.value.contract_template.id;
+  const current = myContractTemplates.value.find(
+    (t) => t.template_id === templateId,
+  );
+
+  // Шаблон уже на этом языке (или шаблоны ещё не загружены) — текст не трогаем
+  if (templateId && (!current || current.lang === lang)) return;
+
+  const twin =
+    current &&
+    myContractTemplates.value.find(
+      (t) => t.lang === lang && t.template_name === current.template_name,
+    );
+
+  if (templateId && !twin) {
+    // Иначе «Сохранить изменения в шаблоне» превратилось бы в создание нового без названия
+    docData.value.contract_template.save = false;
   }
+
+  onSelectTemplate(twin ? twin.template_id : null);
 };
 
 const addFirstPoint = () => {

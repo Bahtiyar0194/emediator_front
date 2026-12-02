@@ -54,6 +54,7 @@ export default {
     invite: "Шақыру",
     search: "Іздеу",
     accept: "Қабылдау",
+    step: 'Қадам',
     step_num: "Қадам {num}",
 
     operator: "Оператор",
@@ -201,6 +202,7 @@ export default {
     },
 
     pagination: {
+        title: "Беттер бойынша навигация",
         first_page_title: "Бірінші бетке өту",
         previous_page_title: "Алдыңғы бетке өту",
         next_page_title: "Келесі бетке өту",
@@ -434,6 +436,7 @@ export default {
                 form: 'Келісімді құру',
                 preview: 'Алдын-ала көру',
                 show_all: 'Барлық келісімдерді көрсету',
+                language: 'Келісімнің тілі',
                 search_query: 'Тараптың ТАӘ, ЖСН немесе түрі',
                 any_status: 'Кез келген мәртебе',
                 summary: {
@@ -502,6 +505,7 @@ export default {
 
 
             parties: 'Тараптар',
+            signed_progress: '{total} тараптың {signed} қол қойды',
             party: 'Тарап',
             party_1: 'Бірінші тарап',
             party_2: 'Екінші тарап',
