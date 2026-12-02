@@ -6,11 +6,11 @@
   />
   <div class="col-span-12">
     <div class="custom-grid">
-      <div class="col-span-12" v-if="agreements.total > 0">
+      <div class="col-span-12" v-if="hasAgreements">
         <div class="btn-wrap">
           <button class="btn btn-primary" @click="openModal('create')">
             <i class="pi pi-plus"></i>
-            {{ $t("pages.documents.agreement.new") }}
+            {{ $t("pages.documents.agreement.create") }}
           </button>
 
           <button @click="showHideAgreementSearchFilter" class="btn btn-light">
@@ -20,6 +20,37 @@
                 ? $t("hide_search_filter")
                 : $t("show_search_filter")
             }}
+            <span
+              v-if="activeFiltersCount > 0"
+              class="badge badge-sm badge-primary"
+            >
+              {{ activeFiltersCount }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Блок «Требует действия»: клик по карточке включает быстрый фильтр -->
+      <div class="col-span-12" v-if="hasAgreements">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
+          <button
+            v-for="card in summaryCards"
+            :key="card.key"
+            type="button"
+            class="card p-3 lg:p-4 text-left flex items-center gap-3 lg:gap-4 cursor-pointer transition-shadow"
+            :class="actionFilter === card.key && 'ring-2 ring-accent-300'"
+            :aria-pressed="actionFilter === card.key"
+            @click="toggleActionFilter(card.key)"
+          >
+            <i class="pi text-2xl" :class="[card.icon, card.color]"></i>
+            <div class="min-w-0">
+              <div class="text-2xl font-semibold leading-none">
+                {{ summary[card.key] ?? 0 }}
+              </div>
+              <div class="text-sm text-inactive mt-1">
+                {{ card.title }}
+              </div>
+            </div>
           </button>
         </div>
       </div>
@@ -31,15 +62,69 @@
         <stickyBox>
           <div class="card p-5">
             <h5>{{ $t("pages.documents.agreement.search_filter") }}</h5>
-            <form @submit.prevent="debounceReset" ref="searchFormRef">
+            <form @submit.prevent ref="searchFormRef">
               <div class="custom-grid">
+                <div class="col-span-12">
+                  <div class="form-group-border active">
+                    <i class="pi pi-search"></i>
+                    <input
+                      type="search"
+                      name="search"
+                      autocomplete="off"
+                      @input="debounceSearch"
+                      placeholder=" "
+                    />
+                    <label>{{
+                      $t("pages.documents.agreement.search_query")
+                    }}</label>
+                  </div>
+                </div>
+
+                <div class="col-span-12">
+                  <div class="form-group-border select active label-active">
+                    <i class="pi pi-file"></i>
+                    <select name="agreement_status_id" @change="applyFilter">
+                      <option value="">
+                        {{ $t("pages.documents.agreement.any_status") }}
+                      </option>
+                      <option
+                        v-for="status in documentStatuses"
+                        :key="status.status_type_id"
+                        :value="status.status_type_id"
+                      >
+                        {{ status.status_type_name }}
+                      </option>
+                    </select>
+                    <label>{{ $t("pages.documents.agreement.status") }}</label>
+                  </div>
+                </div>
+
+                <div class="col-span-12">
+                  <div class="form-group-border select active label-active">
+                    <i class="pi pi-file"></i>
+                    <select name="contract_status_id" @change="applyFilter">
+                      <option value="">
+                        {{ $t("pages.documents.agreement.any_status") }}
+                      </option>
+                      <option
+                        v-for="status in documentStatuses"
+                        :key="status.status_type_id"
+                        :value="status.status_type_id"
+                      >
+                        {{ status.status_type_name }}
+                      </option>
+                    </select>
+                    <label>{{ $t("pages.documents.contract.status") }}</label>
+                  </div>
+                </div>
+
                 <div class="col-span-12">
                   <div class="form-group-border active">
                     <i class="pi pi-calendar"></i>
                     <input
                       type="date"
                       name="created_at_from"
-                      @input="debounceAgreements"
+                      @change="applyFilter"
                       placeholder=" "
                     />
                     <label>{{ $t("created_at_from") }}</label>
@@ -52,7 +137,7 @@
                     <input
                       type="date"
                       name="created_at_to"
-                      @input="debounceAgreements"
+                      @change="applyFilter"
                       placeholder=" "
                     />
                     <label>{{ $t("created_at_to") }}</label>
@@ -64,7 +149,7 @@
                     <label class="custom-radio-checkbox">
                       <input
                         type="checkbox"
-                        @change="debounceAgreements"
+                        @change="applyFilter"
                         name="show_all_agreements"
                       />
                       <span>{{
@@ -77,8 +162,9 @@
                 <div class="col-span-12">
                   <div class="btn-wrap">
                     <button
-                      type="submit"
+                      type="button"
                       class="btn btn-sm btn-outline-primary"
+                      @click="debounceReset"
                     >
                       <i class="pi pi-undo"></i>
                       {{ $t("reset_search_filter") }}
@@ -93,6 +179,113 @@
 
       <div class="col-span-12" :class="searchFilter && 'lg:col-span-9'">
         <template v-if="agreements.data?.length > 0">
+          <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
+          <div class="md:hidden flex gap-2 mb-3">
+            <div class="form-group-border select active label-active flex-1">
+              <i class="pi pi-sort-alt"></i>
+              <select v-model="sortKey" @change="getAgreements()">
+                <option
+                  v-for="head in agreementsTableHeads"
+                  :key="head.keyName"
+                  :value="head.keyName"
+                >
+                  {{ head.title }}
+                </option>
+              </select>
+              <label>{{ $t("sort_by") }}</label>
+            </div>
+            <button
+              type="button"
+              class="btn btn-light"
+              :title="sortDirection === 'asc' ? $t('sort_asc') : $t('sort_desc')"
+              :aria-label="
+                sortDirection === 'asc' ? $t('sort_asc') : $t('sort_desc')
+              "
+              @click="toggleSortDirection"
+            >
+              <i
+                class="pi"
+                :class="
+                  sortDirection === 'asc'
+                    ? 'pi-sort-amount-up-alt'
+                    : 'pi-sort-amount-down'
+                "
+              ></i>
+            </button>
+          </div>
+
+          <!-- Мобильный список карточек -->
+          <div class="md:hidden relative flex flex-col gap-2 rounded-xl">
+            <loader
+              v-if="pending"
+              :className="'overlay'"
+              :showPendingText="true"
+            />
+            <button
+              v-for="agreement in agreements.data"
+              :key="agreement.uuid"
+              type="button"
+              class="card p-4 text-left w-full flex flex-col gap-3"
+              @click="getAgreement(agreement.uuid)"
+            >
+              <div class="flex justify-between items-start gap-3">
+                <b class="min-w-0 break-words">
+                  {{
+                    agreement.template_name || agreement.agreement_type_name
+                  }}
+                </b>
+                <span class="text-xs text-inactive whitespace-nowrap pt-0.5">
+                  {{ formatDate(agreement.created_at) }}
+                </span>
+              </div>
+
+              <div class="flex gap-x-2 items-center text-sm">
+                <userAvatar
+                  :padding="0.5"
+                  :className="'w-6 h-6'"
+                  :user="{
+                    last_name: agreement.initiator_last_name,
+                    first_name: agreement.initiator_first_name,
+                    avatar: agreement.initiator_avatar,
+                  }"
+                />
+                <span class="min-w-0 truncate">
+                  {{ agreement.initiator_last_name }}
+                  {{ agreement.initiator_first_name }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="min-w-0">
+                  <div class="text-xs text-inactive mb-1">
+                    {{ $t("pages.documents.contract.status") }}
+                  </div>
+                  <span
+                    v-if="agreement.contract_status_name"
+                    class="status-badge"
+                    :class="agreement.contract_status_color"
+                  >
+                    {{ agreement.contract_status_name }}
+                  </span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs text-inactive mb-1">
+                    {{ $t("pages.documents.agreement.status") }}
+                  </div>
+                  <span
+                    v-if="agreement.agreement_status_name"
+                    class="status-badge"
+                    :class="agreement.agreement_status_color"
+                  >
+                    {{ agreement.agreement_status_name }}
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Таблица для планшета и десктопа -->
+          <div class="hidden md:block">
           <div class="table table-striped table-sm selectable">
             <loader
               v-if="pending"
@@ -121,7 +314,10 @@
                 <tr
                   v-for="agreement in agreements.data"
                   :key="agreement.uuid"
+                  tabindex="0"
                   @click="getAgreement(agreement.uuid)"
+                  @keydown.enter.prevent="getAgreement(agreement.uuid)"
+                  @keydown.space.prevent="getAgreement(agreement.uuid)"
                 >
                   <td>
                     <b>{{
@@ -143,27 +339,31 @@
                       {{ agreement.initiator_first_name }}
                     </div>
                   </td>
-                  <td :class="agreement.contract_status_color">
-                    <b> {{ agreement.contract_status_name }}</b>
-                  </td>
-                  <td :class="agreement.agreement_status_color">
-                    <b> {{ agreement.agreement_status_name }}</b>
+                  <td>
+                    <span
+                      v-if="agreement.contract_status_name"
+                      class="status-badge"
+                      :class="agreement.contract_status_color"
+                    >
+                      {{ agreement.contract_status_name }}
+                    </span>
                   </td>
                   <td>
-                    {{
-                      new Date(agreement.created_at).toLocaleString(undefined, {
-                        year: "numeric",
-                        month: "2-digit",
-                        day: "2-digit",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hour12: false, // можно убрать или поставить true, если нужен 12-часовой формат
-                      })
-                    }}
+                    <span
+                      v-if="agreement.agreement_status_name"
+                      class="status-badge"
+                      :class="agreement.agreement_status_color"
+                    >
+                      {{ agreement.agreement_status_name }}
+                    </span>
+                  </td>
+                  <td>
+                    {{ formatDate(agreement.created_at) }}
                   </td>
                 </tr>
               </tbody>
             </table>
+          </div>
           </div>
           <div class="btn-wrap mt-4">
             <pagination
@@ -179,22 +379,31 @@
             :className="'overlay'"
             :showPendingText="true"
           />
-          <p v-if="agreements.total > 0" class="mb-0">
+          <p v-if="hasAgreements" class="mb-0">
             {{ $t("nothing_was_found_for_your_query") }}
           </p>
 
           <div v-else class="flex flex-col gap-y-3 items-center py-8 px-4">
-            <img width="120px" src="~/public/img/document.svg" />
+            <img
+              width="120"
+              src="~/public/img/document.svg"
+              alt=""
+              aria-hidden="true"
+            />
 
             <h3 class="mb-0">
-              {{ $t("welcome") }}, {{ authUser?.first_name || "пользователь" }}!
+              {{
+                authUser?.first_name
+                  ? $t("welcome_user", { name: authUser.first_name })
+                  : $t("welcome")
+              }}
             </h3>
             <p class="text-inactive mb-0">
               {{ $t("pages.documents.agreement.empty.title") }}
             </p>
 
             <button
-              class="btn btn-success"
+              class="btn btn-primary"
               type="button"
               @click="openModal('create')"
             >
@@ -214,7 +423,7 @@
     :className="'modal-6xl'"
     :showLoader="pendingModal"
     :showPendingText="true"
-    :closeOnClickSelf="false"
+    :closeOnClickSelf="true"
   >
     <template v-slot:header_content>
       <h4>
@@ -240,7 +449,7 @@
 
   <modal
     :show="modalIsVisible"
-    :onClose="() => closeModal()"
+    :onClose="() => closeEditModal()"
     :loaderOpacityFull="true"
     :className="modalClass"
     :showLoader="pendingModal"
@@ -256,7 +465,7 @@
       <steps v-if="canEdit" :currentStep="currentStep" :steps="documentSteps">
         <scrollFadeContainer
           ref="modalScrollBox"
-          :maxHeight="500"
+          :maxHeight="'max(240px, calc(80vh - 160px))'"
           :fadeSize="40"
         >
           <form @submit.prevent="saveAgreement" class="mt-2">
@@ -359,7 +568,7 @@
     :className="'modal-xl'"
     :showLoader="pendingModal"
     :showPendingText="true"
-    :closeOnClickSelf="false"
+    :closeOnClickSelf="true"
   >
     <template v-slot:header_content>
       <h4>
@@ -397,6 +606,15 @@
         </div>
 
         <stepName :num="3" :title="$t('pages.documents.sign.verify.step_3')" />
+
+        <div class="col-span-12">
+          <div class="btn-wrap justify-end mt-2">
+            <button class="btn btn-light" @click="closeVerifySignModal()">
+              <i class="pi pi-arrow-left"></i>
+              {{ $t("pages.documents.sign.verify.back_to_document") }}
+            </button>
+          </div>
+        </div>
       </div>
     </template>
   </modal>
@@ -441,7 +659,10 @@
           <i class="pi pi-trash"></i>
           {{ $t("yes") }}
         </button>
-        <button @click="deleteModalIsVisible = false" class="btn btn-light">
+        <button
+          @click="deleteTableModalIsVisible = false"
+          class="btn btn-light"
+        >
           <i class="pi pi-ban"></i>
           {{ $t("no") }}
         </button>
@@ -471,6 +692,7 @@ import graphic from "../../components/table/graphic.vue";
 import { debounceHandler } from "../../utils/debounceHandler";
 
 import partiesForm from "../../components/documents/partiesForm.vue";
+import contractForm from "../../components/documents/contractForm.vue";
 import agreementForm from "../../components/documents/agreementForm.vue";
 import selectMediator from "../../components/documents/selectMediator.vue";
 import previewAgreement from "../../components/documents/previewAgreement.vue";
@@ -503,6 +725,64 @@ const searchFormRef = ref(null);
 const searchFilter = ref(false);
 const perPage = ref(10);
 const agreements = ref([]);
+// Есть ли у пользователя соглашения вообще (без учёта фильтра)
+const hasAgreements = ref(false);
+// Количество заполненных полей фильтра (показывается на кнопке фильтра)
+const activeFiltersCount = ref(0);
+const documentStatuses = ref([]);
+
+// Блок «Требует действия»
+const summary = ref({
+  awaiting_my_signature: 0,
+  awaiting_others: 0,
+  completed: 0,
+});
+const actionFilter = ref(null);
+
+const summaryCards = computed(() => [
+  {
+    key: "awaiting_my_signature",
+    title: t("pages.documents.agreement.summary.awaiting_my_signature"),
+    icon: "pi-pen-to-square",
+    color:
+      summary.value.awaiting_my_signature > 0 ? "text-warning" : "text-inactive",
+  },
+  {
+    key: "awaiting_others",
+    title: t("pages.documents.agreement.summary.awaiting_others"),
+    icon: "pi-clock",
+    color: "text-corp",
+  },
+  {
+    key: "completed",
+    title: t("pages.documents.agreement.summary.completed"),
+    icon: "pi-check-circle",
+    color: "text-success",
+  },
+]);
+
+// Дата в языке интерфейса, а не браузера
+const formatDate = (value) =>
+  new Date(value).toLocaleString(localeProperties.value.code, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
+// Переключение направления сортировки (кнопка в мобильной версии)
+const toggleSortDirection = () => {
+  sortDirection.value = sortDirection.value === "asc" ? "desc" : "asc";
+  getAgreements();
+};
+
+// Повторный клик по активной карточке снимает быстрый фильтр
+const toggleActionFilter = (key) => {
+  actionFilter.value = actionFilter.value === key ? null : key;
+  getAgreements();
+};
 const currentAgreement = ref(null);
 const locations = ref([]);
 const legalForms = ref([]);
@@ -519,7 +799,7 @@ const ncaLayer = ref(new NCALayerClient());
 const signError = ref(null);
 
 const sortKey = ref("agreements.created_at"); // Ключ сортировки
-const sortDirection = ref("asc"); // Направление сортировки: asc или desc
+const sortDirection = ref("desc"); // Направление сортировки: сначала новые
 
 const modalScrollBox = ref(null);
 
@@ -528,6 +808,15 @@ const points = ref([]); // Копия для мутации и отправки 
 const previewDocument = ref([]);
 
 const myTemplates = ref([]);
+
+// Пункты договора медиации: типовые (для сброса) и редактируемая копия
+const originalContractPoints = ref([]);
+const contractPoints = ref([]);
+const myContractTemplates = ref([]);
+
+// Глубокая копия без реактивных прокси, чтобы правки в форме
+// не меняли оригинал (типовые пункты или открытое соглашение)
+const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
 
 // Сюда будет сохраняться ссылка на редактор, в который кликнули
 const activeEditor = ref(null);
@@ -582,8 +871,8 @@ const table_tabs_data = computed(() => [
 ]);
 
 useHead({
-  title: t("pages.dashboard.title"),
-  meta: [{ name: "description", content: t("site.description") }],
+  title: () => t("pages.dashboard.title"),
+  meta: [{ name: "description", content: () => t("site.description") }],
 });
 
 definePageMeta({
@@ -615,30 +904,41 @@ const createDocData = () => ({
   agreement_data: {},
   contract_data: {
     prepayment: null,
+    award: null,
+  },
+  // Шаблон договора: id выбранного шаблона пользователя (null — типовой договор)
+  contract_template: {
+    id: null,
+    save: false,
+    name: null,
   },
 });
 
-const addParty = () => {
+const addParty = async () => {
   docData.value.agreement_parties.push(createParty());
-  setTimeout(() => {
-    modalScrollBox.value.scrollToBottom(true);
-  }, 500);
+  // Ждём, пока новая сторона появится в DOM, и прокручиваем к ней
+  await nextTick();
+  modalScrollBox.value?.scrollToBottom(true);
 };
 
+// Соглашение подписано всеми сторонами — редактирование запрещено
+// (сохранение сбросило бы подписи; сервер тоже это проверяет)
+const agreementFullySigned = computed(() => {
+  const parties = currentAgreement.value?.agreement?.parties || [];
+  return parties.length > 0 && parties.every((p) => !!p.sigex_sign_id);
+});
+
+// При редактировании: договор подписан хотя бы одной стороной — он сохраняется
+// без изменений (текст, суммы, стороны, медиатор). Сервер проверяет то же самое.
+const contractLocked = computed(
+  () =>
+    mode.value === "edit" &&
+    !!currentAgreement.value?.contract?.parties?.some((p) => !!p.sigex_sign_id),
+);
+
+provide("contractLocked", contractLocked);
+
 const tabs_data = computed(() => [
-  {
-    name: "contract",
-    title: t("pages.documents.contract.title"),
-    icon: "pi pi-file",
-    component: documentTab,
-    props: {
-      type: "contract",
-      document: currentAgreement.value.contract,
-      openModal,
-      openSignModal,
-      openVerifySignModal,
-    },
-  },
   {
     name: "agreement",
     title: t("pages.documents.agreement.title"),
@@ -647,6 +947,21 @@ const tabs_data = computed(() => [
     props: {
       type: "agreement",
       document: currentAgreement.value.agreement,
+      editable: !agreementFullySigned.value,
+      openModal,
+      openSignModal,
+      openVerifySignModal,
+    },
+  },
+  {
+    name: "contract",
+    title: t("pages.documents.contract.title"),
+    icon: "pi pi-file",
+    component: documentTab,
+    props: {
+      type: "contract",
+      document: currentAgreement.value.contract,
+      editable: !agreementFullySigned.value,
       openModal,
       openSignModal,
       openVerifySignModal,
@@ -661,12 +976,15 @@ const openModal = (action) => {
     case "create":
       canEdit.value = true;
       docData.value = createDocData();
+      contractPoints.value = clonePlain(originalContractPoints.value);
       break;
 
     case "edit":
+      // Те же условия, что проверяет сервер: инициатор и соглашение подписано не всеми
       canEdit.value =
         authUser.value.user_id ===
-        currentAgreement.value.agreement.initiator_id;
+          currentAgreement.value.agreement.initiator_id &&
+        !agreementFullySigned.value;
 
       docData.value = {
         agreement_parties: currentAgreement.value.agreement.parties
@@ -684,15 +1002,28 @@ const openModal = (action) => {
           save: false,
           name: currentAgreement.value.agreement.template_name || null,
         },
-        agreement_data: currentAgreement.value.agreement.data || {},
-        contract_data: currentAgreement.value.contract.data,
+        agreement_data: clonePlain(currentAgreement.value.agreement.data || {}),
+        contract_data: {
+          prepayment: currentAgreement.value.contract.data?.prepayment ?? null,
+          award: currentAgreement.value.contract.data?.award ?? null,
+        },
+        contract_template: {
+          id: currentAgreement.value.contract.data?.template_id ?? null,
+          save: false,
+          name: null,
+        },
         mediator_id: currentAgreement.value.agreement.mediator_id,
       };
 
+      // Копии — чтобы отменённые правки не оставались в открытом соглашении
       if (currentAgreement.value.agreement.points) {
-        points.value = [];
-        points.value = currentAgreement.value.agreement.points;
+        points.value = clonePlain(currentAgreement.value.agreement.points);
       }
+
+      // Договоры, созданные до появления редактора, не содержат пунктов — берём типовые
+      contractPoints.value = currentAgreement.value.contract.data?.points?.length
+        ? clonePlain(currentAgreement.value.contract.data.points)
+        : clonePlain(originalContractPoints.value);
 
       agreementModalIsVisible.value = false;
       break;
@@ -704,7 +1035,7 @@ const openModal = (action) => {
   modalIsVisible.value = true;
   currentStep.value = 1;
   modalClass.value =
-    canEdit.value === true ? documentSteps[0].modalSize : "modal-lg";
+    canEdit.value === true ? documentSteps.value[0].modalSize : "modal-lg";
 };
 
 const closeModal = () => {
@@ -717,8 +1048,30 @@ const closeModal = () => {
     currentAgreement.value = null;
     docData.value = null;
     mode.value = null;
-    points.value = [];
-    points.value = originalPoints.value;
+    points.value = clonePlain(originalPoints.value);
+    contractPoints.value = clonePlain(originalContractPoints.value);
+  }, 200);
+};
+
+// Закрытие окна создания/редактирования.
+// Если редактировали открытое соглашение — возвращаемся к его карточке,
+// как после окон подписи и проверки подписи.
+const closeEditModal = () => {
+  if (mode.value !== "edit" || !currentAgreement.value) {
+    closeModal();
+    return;
+  }
+
+  pendingModal.value = false;
+  errors.value = [];
+  modalIsVisible.value = false;
+  agreementModalIsVisible.value = true;
+
+  setTimeout(() => {
+    docData.value = null;
+    mode.value = null;
+    points.value = clonePlain(originalPoints.value);
+    contractPoints.value = clonePlain(originalContractPoints.value);
   }, 200);
 };
 
@@ -759,7 +1112,8 @@ const subjectTypes = ref([
   },
 ]);
 
-const agreementsTableHeads = [
+// computed — чтобы заголовки обновлялись при смене языка
+const agreementsTableHeads = computed(() => [
   {
     title: t("pages.documents.agreement.agreement_type"),
     keyName: "types_of_agreements_lang.agreement_type_name",
@@ -785,7 +1139,65 @@ const agreementsTableHeads = [
     keyName: "agreements.created_at",
     sortType: "numeric",
   },
-];
+]);
+
+/* ---------- Обработка ошибок API ---------- */
+
+const toast = useToast();
+
+// Полноэкранная страница ошибки — только когда без данных страница бесполезна
+// (первичная загрузка) или сессия закончилась
+const redirectToErrorPage = (err) => {
+  if (err?.response) {
+    router.push({
+      path: "/error",
+      query: {
+        status: err.response.status,
+        message: err.response.data?.message,
+        url: err.request?.responseURL,
+      },
+    });
+  } else {
+    router.push("/error");
+  }
+};
+
+// Достаём текст ошибки из ответа (в т.ч. когда ответ пришёл как Blob)
+const getApiErrorMessage = async (err) => {
+  if (!err?.response) {
+    return t("errors.network_error");
+  }
+
+  let data = err.response.data;
+
+  if (typeof Blob !== "undefined" && data instanceof Blob) {
+    try {
+      data = JSON.parse(await data.text());
+    } catch {
+      data = null;
+    }
+  }
+
+  return (
+    data?.message || `${t("errors.server_error")} (${err.response.status})`
+  );
+};
+
+// Ошибка внутри модалки или фонового действия: показываем уведомление
+// и оставляем пользователя на месте, чтобы не потерять введённые данные
+const notifyApiError = async (err, { keepsData = false } = {}) => {
+  if (err?.response?.status === 401) {
+    redirectToErrorPage(err);
+    return;
+  }
+
+  const message = await getApiErrorMessage(err);
+
+  toast.error({
+    title: t("an_error_occurred"),
+    message: keepsData ? `${message} ${t("errors.data_kept")}` : message,
+  });
+};
 
 const getUserById = async (partyIndex, iin, attorney) => {
   if (iin.length === 12) {
@@ -810,23 +1222,15 @@ const getUserById = async (partyIndex, iin, attorney) => {
         }
       })
       .catch((err) => {
-        if (err.response) {
-          router.push({
-            path: "/error",
-            query: {
-              status: err.response.status,
-              message: err.response.data.message,
-              url: err.request.responseURL,
-            },
-          });
-        } else {
-          router.push("/error");
-        }
+        // Поиск по ИИН — вспомогательный: при ошибке данные можно ввести вручную
+        pendingModal.value = false;
+        notifyApiError(err, { keepsData: true });
       });
   }
 };
 
-const documentSteps = [
+// computed — чтобы названия шагов обновлялись при смене языка
+const documentSteps = computed(() => [
   {
     title: t("pages.documents.parties"),
     component: partiesForm,
@@ -854,6 +1258,16 @@ const documentSteps = [
     modalSize: "modal-4xl",
   },
   {
+    title: t("pages.documents.contract.form"),
+    component: contractForm,
+    props: {
+      errors,
+      docData,
+      mode,
+    },
+    modalSize: "modal-6xl",
+  },
+  {
     title: t("pages.documents.agreement.form"),
     component: agreementForm,
     props: {
@@ -869,18 +1283,16 @@ const documentSteps = [
   //   component: previewAgreement,
   //   modalSize: "modal-4xl",
   // },
-];
+]);
 
 const currentStep = ref(1);
 
+// Возврат на предыдущий шаг — мгновенно, без лоадера: данные уже на клиенте
 const backToStep = (step) => {
+  errors.value = [];
   currentStep.value = step;
-  modalClass.value = documentSteps[step - 1].modalSize;
-  pendingModal.value = true;
-
-  setTimeout(() => {
-    pendingModal.value = false;
-  }, 500);
+  modalClass.value = documentSteps.value[step - 1].modalSize;
+  modalScrollBox.value?.scrollToTop(true);
 };
 
 const getAttributes = async () => {
@@ -895,25 +1307,19 @@ const getAttributes = async () => {
       banks.value = res.data.banks;
       colors.value = res.data.colors;
       mediators.value = res.data.mediators;
+      documentStatuses.value = res.data.document_statuses || [];
 
       const pointsData = res.data.typical_points;
 
       originalPoints.value = structuredClone(pointsData);
       points.value = structuredClone(pointsData);
+
+      originalContractPoints.value = res.data.contract_typical_points || [];
+      contractPoints.value = clonePlain(originalContractPoints.value);
     })
     .catch((err) => {
-      if (err.response) {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      } else {
-        router.push("/error");
-      }
+      // Справочники грузятся при открытии страницы, без них формы не работают
+      redirectToErrorPage(err);
     });
 };
 
@@ -921,6 +1327,15 @@ const getAgreements = async (url) => {
   pending.value = true;
 
   const formData = new FormData(searchFormRef.value);
+  activeFiltersCount.value = [...formData.values()].filter(
+    (value) => String(value).trim() !== "",
+  ).length;
+  const filterActive = activeFiltersCount.value > 0 || !!actionFilter.value;
+
+  if (actionFilter.value) {
+    formData.append("action_filter", actionFilter.value);
+  }
+
   formData.append("per_page", perPage.value);
   formData.append("sort_key", sortKey.value); // Добавляем ключ сортировки
   formData.append("sort_direction", sortDirection.value); // Добавляем направление сортировки
@@ -933,21 +1348,29 @@ const getAgreements = async (url) => {
     .post(url, formData)
     .then((response) => {
       agreements.value = response.data;
+
+      if (response.data.summary) {
+        summary.value = response.data.summary;
+      }
+
+      // Пустой результат при активном фильтре не означает,
+      // что у пользователя нет соглашений
+      if (!filterActive || response.data.total > 0) {
+        hasAgreements.value = response.data.total > 0;
+      }
+
       pending.value = false;
     })
     .catch((err) => {
-      if (err.response) {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      } else {
-        router.push("/error");
+      // Первичная загрузка — без списка страница пустая, уводим на страницу ошибки.
+      // Фильтры, пагинация, сортировка — оставляем текущий список и показываем уведомление.
+      if (pendingPage.value) {
+        redirectToErrorPage(err);
+        return;
       }
+
+      pending.value = false;
+      notifyApiError(err);
     });
 };
 
@@ -958,26 +1381,19 @@ const getAgreement = async (uuid) => {
     .post("agreement/get/" + uuid, {
       lang: localeProperties.value.code,
     })
-    .then((response) => {
+    .then(async (response) => {
+      // Сбрасываем и ждём один рендер, чтобы вкладки документа
+      // перемонтировались и заново загрузили PDF
       currentAgreement.value = null;
-      setTimeout(() => {
-        currentAgreement.value = response.data;
-        pendingModal.value = false;
-      }, 200);
+      await nextTick();
+      currentAgreement.value = response.data;
+      pendingModal.value = false;
     })
     .catch((err) => {
-      if (err.response) {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      } else {
-        router.push("/error");
-      }
+      // Закрываем пустое окно с лоадером, пользователь остаётся в списке
+      pendingModal.value = false;
+      agreementModalIsVisible.value = false;
+      notifyApiError(err);
     });
 };
 
@@ -988,6 +1404,7 @@ const saveAgreement = async () => {
     .post("/agreement/save", {
       ...docData.value,
       points: points.value,
+      contract_points: contractPoints.value,
       uuid: currentAgreement.value
         ? currentAgreement.value.agreement.uuid
         : null,
@@ -998,7 +1415,7 @@ const saveAgreement = async () => {
       errors.value = [];
       if (res.data.step) {
         currentStep.value = res.data.step + 1;
-        modalClass.value = documentSteps[res.data.step].modalSize;
+        modalClass.value = documentSteps.value[res.data.step].modalSize;
         pendingModal.value = false;
         modalScrollBox.value.scrollToTop(true);
 
@@ -1015,24 +1432,16 @@ const saveAgreement = async () => {
       }
     })
     .catch((err) => {
-      if (err.response) {
-        if (err.response.status == 422) {
-          errors.value = err.response.data;
-          pendingModal.value = false;
-          modalScrollBox.value.scrollToTop(true);
-        } else {
-          router.push({
-            path: "/error",
-            query: {
-              status: err.response.status,
-              message: err.response.data.message,
-              url: err.request.responseURL,
-            },
-          });
-        }
-      } else {
-        router.push("/error");
+      pendingModal.value = false;
+
+      if (err.response?.status == 422) {
+        errors.value = err.response.data;
+        modalScrollBox.value?.scrollToTop(true);
+        return;
       }
+
+      // Форма остаётся открытой с введёнными данными — можно повторить
+      notifyApiError(err, { keepsData: true });
     });
 };
 
@@ -1046,41 +1455,24 @@ const getMyAgreementTemplates = async () => {
       pendingModal.value = false;
     })
     .catch((err) => {
-      if (err.response) {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      } else {
-        router.push("/error");
-      }
+      pendingModal.value = false;
+      notifyApiError(err, { keepsData: true });
     });
 };
 
-const selectTemplate = () => {
-  pendingModal.value = true;
-  setTimeout(() => {
-    const template = myTemplates.value.find(
-      (t) => docData.value.custom_template.id === t.template_id,
-    );
+// Шаблоны уже загружены, поэтому подставляем пункты сразу, без лоадера
+const selectTemplate = async () => {
+  const template = myTemplates.value.find(
+    (t) => docData.value.custom_template.id === t.template_id,
+  );
 
-    if (template && template.data) {
-      points.value = [];
-      points.value = template.data;
-
-      setTimeout(() => {
-        pendingModal.value = false;
-      }, 500);
-
-      return;
-    }
-
-    pendingModal.value = false;
-  }, 500);
+  if (template && template.data) {
+    // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
+    // перемонтировались с данными шаблона
+    points.value = [];
+    await nextTick();
+    points.value = template.data;
+  }
 };
 
 provide("banks", banks);
@@ -1091,10 +1483,44 @@ provide("myTemplates", myTemplates);
 provide("selectTemplate", selectTemplate);
 provide("getMyAgreementTemplates", getMyAgreementTemplates);
 
+/* ---------- Договор медиации: шаблоны и пункты ---------- */
+
+const getMyContractTemplates = async () => {
+  try {
+    const res = await $axiosPlugin.get("/agreement/get_my_contract_templates");
+    myContractTemplates.value = res.data;
+  } catch (err) {
+    // Шаблоны необязательны: без них работает типовой договор
+    notifyApiError(err, { keepsData: true });
+  }
+};
+
+// templateId = null — вернуться к типовому договору
+const selectContractTemplate = async (templateId) => {
+  const template = myContractTemplates.value.find(
+    (t) => t.template_id === templateId,
+  );
+
+  const source = template?.data?.length
+    ? template.data
+    : originalContractPoints.value;
+
+  // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
+  // перемонтировались с новым текстом
+  contractPoints.value = [];
+  await nextTick();
+  contractPoints.value = clonePlain(source);
+};
+
+provide("contractPoints", contractPoints);
+provide("myContractTemplates", myContractTemplates);
+provide("getMyContractTemplates", getMyContractTemplates);
+provide("selectContractTemplate", selectContractTemplate);
+
 const signWithNCALayer = async () => {
   pendingModal.value = true;
 
-  if(!signedDocument.value) {
+  if (!signedDocument.value) {
     try {
       await ncaLayer.value.connect();
     } catch (err) {
@@ -1110,15 +1536,15 @@ const signWithNCALayer = async () => {
 
   let base64EncodedSignature;
 
-  const { data } = await $axiosPlugin.get(
-    config.public.apiBase +
-      "/document/get_file/" +
-      docMode.value +
-      "/original/" +
-      currentAgreement.value[docMode.value].uuid,
-  );
-
   try {
+    const { data } = await $axiosPlugin.get(
+      config.public.apiBase +
+        "/document/get_file/" +
+        docMode.value +
+        "/original/" +
+        currentAgreement.value[docMode.value].uuid,
+    );
+
     base64EncodedSignature = await ncaLayer.value.basicsSignCMS(
       NCALayerClient.basicsStorageAll,
       data.data, // здесь поддерживаются String | ArrayBuffer | Blob | File, строки интерпретируются как Base64
@@ -1134,12 +1560,13 @@ const signWithNCALayer = async () => {
       };
     } else {
       signError.value = {
-        message: "Error",
-        description: err.toString(),
-        status: null,
+        message: t("an_error_occurred"),
+        description: err?.response?.data?.message || err.toString(),
+        status: err?.response?.status || null,
       };
     }
     pendingModal.value = false;
+    return;
   }
 
   sign(base64EncodedSignature[0] || base64EncodedSignature);
@@ -1159,6 +1586,7 @@ const getQR = async () => {
           description: res.data.message,
           status: res.status,
         };
+        pendingModal.value = false;
         return;
       }
 
@@ -1170,8 +1598,8 @@ const getQR = async () => {
     .catch((err) => {
       signError.value = {
         message: t("errors.server_error"),
-        description: err?.response.data.message,
-        status: err?.response.status,
+        description: err?.response?.data?.message || err?.toString(),
+        status: err?.response?.status || null,
       };
       pendingModal.value = false;
       return;
@@ -1179,13 +1607,25 @@ const getQR = async () => {
 };
 
 const sendQR = async (dataURL) => {
-  const { data } = await $axiosPlugin.get(
-    config.public.apiBase +
-      "/document/get_file/" +
-      docMode.value +
-      "/original/" +
-      currentAgreement.value[docMode.value].uuid,
-  );
+  let data;
+
+  try {
+    ({ data } = await $axiosPlugin.get(
+      config.public.apiBase +
+        "/document/get_file/" +
+        docMode.value +
+        "/original/" +
+        currentAgreement.value[docMode.value].uuid,
+    ));
+  } catch (err) {
+    signError.value = {
+      message: t("errors.server_error"),
+      description: err?.response?.data?.message || err?.toString(),
+      status: err?.response?.status || null,
+    };
+    pendingModal.value = false;
+    return;
+  }
 
   const agreement_name =
     currentAgreement.value.agreement.template_name ||
@@ -1210,11 +1650,11 @@ const sendQR = async (dataURL) => {
       .catch((err) => {
         signError.value = {
           message: t("errors.server_error"),
-          description: err?.response.data.message,
-          code: err?.response.data.code,
-          status: err?.response.status,
+          description: err?.response?.data?.message || err?.toString(),
+          code: err?.response?.data?.code,
+          status: err?.response?.status || null,
         };
-        pending.value = false;
+        pendingModal.value = false;
         return;
       });
   } else {
@@ -1224,7 +1664,7 @@ const sendQR = async (dataURL) => {
       code: 5661,
       status: 400,
     };
-    pending.value = false;
+    pendingModal.value = false;
     return;
   }
 };
@@ -1246,6 +1686,7 @@ const signWithQR = async (signURL) => {
           description: res.data.message,
           status: res.status,
         };
+        pendingModal.value = false;
         return;
       }
 
@@ -1256,9 +1697,9 @@ const signWithQR = async (signURL) => {
     .catch((err) => {
       signError.value = {
         message: t("errors.server_error"),
-        description: err?.response.data.message,
-        code: err?.response.data.code,
-        status: err?.response.status,
+        description: err?.response?.data?.message || err?.toString(),
+        code: err?.response?.data?.code,
+        status: err?.response?.status || null,
       };
       pendingModal.value = false;
       return;
@@ -1278,27 +1719,19 @@ const sign = async (signature) => {
       getAgreements();
       signedDocument.value = currentAgreement.value.agreement.uuid;
     })
-    .catch((err) => {
-      if (err.response) {
-        if (err.response.status == 400) {
-          signError.value = {
-            message: t("an_error_occurred"),
-            description: err.response.data.message,
-            status: null,
-          };
-        } else {
-          router.push({
-            path: "/error",
-            query: {
-              status: err.response.status,
-              message: err.response.data.message,
-              url: err.request.responseURL,
-            },
-          });
-        }
-      } else {
-        router.push("/error");
+    .catch(async (err) => {
+      if (err?.response?.status === 401) {
+        redirectToErrorPage(err);
+        return;
       }
+
+      // Любую ошибку показываем прямо в окне подписи —
+      // там уже есть блок ошибки и кнопка повторить
+      signError.value = {
+        message: t("an_error_occurred"),
+        description: await getApiErrorMessage(err),
+        status: err?.response?.status || null,
+      };
     })
     .finally(() => {
       pendingModal.value = false;
@@ -1333,38 +1766,19 @@ const getCmsFile = async () => {
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (err) {
-    if (err.response) {
-      if (err.response.status == 400) {
-        signError.value = {
-          message: t("an_error_occurred"),
-          description: err.response.data.message,
-          status: null,
-        };
-      } else {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      }
-    } else {
-      router.push("/error");
-    }
+    // Окно проверки подписи не показывает signError (он отображается
+    // только в окне подписания), поэтому сообщаем уведомлением.
+    // Ответ пришёл как Blob — текст ошибки достаёт getApiErrorMessage.
+    await notifyApiError(err);
   } finally {
     pendingModal.value = false;
   }
 };
 
+// Скрытие панели не сбрасывает фильтр: количество активных фильтров
+// остаётся видно на кнопке, сброс — отдельной кнопкой
 const showHideAgreementSearchFilter = () => {
-  if (searchFilter.value === true) {
-    searchFilter.value = false;
-    resetAgreementSearchFilter();
-  } else {
-    searchFilter.value = true;
-  }
+  searchFilter.value = !searchFilter.value;
 };
 
 const resetAgreementSearchFilter = () => {
@@ -1372,7 +1786,10 @@ const resetAgreementSearchFilter = () => {
   getAgreements();
 };
 
-const debounceAgreements = debounceHandler(() => getAgreements(), 1000);
+// Селекты, даты и чекбокс применяются сразу, текстовый поиск — с задержкой
+const applyFilter = () => getAgreements();
+const debounceSearch = debounceHandler(() => getAgreements(), 500);
+const debounceAgreements = debounceHandler(() => getAgreements(), 300);
 const debounceReset = debounceHandler(() => resetAgreementSearchFilter(), 500);
 
 onMounted(() => {

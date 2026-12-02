@@ -9,8 +9,15 @@
   <div v-if="pdfData" class="custom-grid">
     <div class="col-span-12 lg:col-span-8">
       <client-only>
-        <div class="border-inactive !border-2 rounded-xl overflow-hidden">
-          <scrollFadeContainer :maxHeight="500" :fadeSize="80">
+        <!-- На телефоне PDF ниже, чтобы кнопки подписи под ним были рядом;
+             на десктопе — почти во всю высоту окна -->
+        <div
+          class="border-inactive !border-2 rounded-xl overflow-hidden [--doc-viewer-h:55vh] lg:[--doc-viewer-h:max(300px,calc(80vh_-_140px))]"
+        >
+          <scrollFadeContainer
+            :maxHeight="'var(--doc-viewer-h)'"
+            :fadeSize="80"
+          >
             <VuePdfEmbed :source="pdfData" />
           </scrollFadeContainer>
         </div>
@@ -84,6 +91,9 @@
       </div>
     </div>
   </div>
+  <alert v-else-if="!pdfData && !pending" :className="'primary'">
+    <b>{{ $t("pages.documents.view.access_denied") }}</b>
+  </alert>
 </template>
 
 <script setup>
@@ -92,10 +102,13 @@ import userSignCard from "../userSignCard.vue";
 import scrollFadeContainer from "../../ui/scrollFadeContainer.vue";
 import VuePdfEmbed from "vue-pdf-embed";
 import loader from "../../ui/loader.vue";
+import alert from "../../ui/alert.vue";
 
 const { $axiosPlugin } = useNuxtApp();
 const config = useRuntimeConfig();
 const authUser = useSanctumUser();
+const toast = useToast();
+const { t } = useI18n();
 const pdfData = ref(null);
 const pending = ref(true);
 
@@ -107,6 +120,12 @@ const props = defineProps({
   document: {
     type: Object,
     required: true,
+  },
+  // false — редактирование запрещено независимо от подписей этого документа
+  // (например, соглашение уже подписано всеми сторонами)
+  editable: {
+    type: Boolean,
+    default: true,
   },
   openModal: {
     type: Function,
@@ -135,7 +154,7 @@ const canVerify = () => {
 };
 
 const canEdit = () => {
-  return props.document.parties.some((p) => !p.sigex_sign_id);
+  return props.editable && props.document.parties.some((p) => !p.sigex_sign_id);
 };
 
 const getPdfFile = async (type) => {
@@ -157,11 +176,9 @@ const getPdfFile = async (type) => {
 
     if (type === "arraybuffer") {
       if (response.data) {
-        setTimeout(() => {
-          pdfData.value = response.data;
-          pending.value = false;
-        }, 1000);
+        pdfData.value = response.data;
       }
+      pending.value = false;
     }
 
     if (type === "blob") {
@@ -173,12 +190,30 @@ const getPdfFile = async (type) => {
       a.download = props.document.uuid + ".pdf";
       a.click();
 
-      // Чистим за собой
-      document.body.removeChild(a);
+      // Чистим за собой (ссылка в DOM не добавлялась — удалять её не нужно)
       window.URL.revokeObjectURL(url);
     }
   } catch (error) {
     pending.value = false;
+
+    // Ошибка загрузки превью уже видна в интерфейсе (блок «нет доступа»),
+    // а ошибку скачивания сообщаем уведомлением
+    if (type === "blob") {
+      let message = null;
+
+      try {
+        message = JSON.parse(await error.response.data.text()).message;
+      } catch {}
+
+      toast.error({
+        title: t("an_error_occurred"),
+        message:
+          message ||
+          (error?.response
+            ? `${t("errors.server_error")} (${error.response.status})`
+            : t("errors.network_error")),
+      });
+    }
   }
 };
 

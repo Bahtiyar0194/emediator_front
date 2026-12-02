@@ -11,10 +11,20 @@
                   <selectLocale />
                 </div>
               </div>
+              <!-- Высота PDF от экрана: на телефоне ниже, чтобы стороны и кнопка
+                   скачивания под ним были рядом; на десктопе — почти во весь экран
+                   (минус отступы страницы и заголовок карточки) -->
               <client-only>
-                <scrollFadeContainer :maxHeight="600" :fadeSize="80">
-                  <VuePdfEmbed :source="pdfData" />
-                </scrollFadeContainer>
+                <div
+                  class="[--doc-viewer-h:60dvh] lg:[--doc-viewer-h:max(300px,calc(100dvh_-_150px))]"
+                >
+                  <scrollFadeContainer
+                    :maxHeight="'var(--doc-viewer-h)'"
+                    :fadeSize="80"
+                  >
+                    <VuePdfEmbed :source="pdfData" />
+                  </scrollFadeContainer>
+                </div>
               </client-only>
             </div>
           </div>

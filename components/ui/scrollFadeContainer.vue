@@ -4,7 +4,7 @@
     class="scroll-fade"
     :class="maskClass"
     :style="{
-      maxHeight: props.maxHeight + 'px',
+      maxHeight: maxHeightValue,
       '--fade': props.fadeSize + 'px',
     }"
     @scroll="onScroll"
@@ -17,8 +17,10 @@
 import { ref, computed, onMounted } from "vue";
 
 const props = defineProps({
+  // Число — высота в пикселях, строка — любое CSS-значение
+  // (например "calc(80vh - 140px)" или "var(--some-height)")
   maxHeight: {
-    type: Number,
+    type: [Number, String],
     required: true,
   },
   fadeSize: {
@@ -26,6 +28,12 @@ const props = defineProps({
     default: 40,
   },
 });
+
+const maxHeightValue = computed(() =>
+  typeof props.maxHeight === "number"
+    ? props.maxHeight + "px"
+    : props.maxHeight,
+);
 
 const container = ref(null);
 const isAtTop = ref(true);

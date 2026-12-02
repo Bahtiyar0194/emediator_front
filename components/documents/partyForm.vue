@@ -1066,9 +1066,14 @@
 
         <div class="col-span-12">
           <!--Участвует в договоре медиации-->
-          <label class="custom-checkbox">
+          <label
+            class="custom-checkbox"
+            :class="{ 'opacity-60 pointer-events-none': contractLocked }"
+            :title="contractLocked ? $t('pages.documents.contract.locked.short') : null"
+          >
             <input
               type="checkbox"
+              :disabled="contractLocked"
               v-model="
                 docData.agreement_parties[props.partyIndex].data.contract
                   .includes
@@ -1085,6 +1090,9 @@
 import { onMounted } from "vue";
 import { useLocationSelect } from "../../composables/useLocationSelect";
 import stepName from "../ui/stepName.vue";
+
+// Договор уже подписан — состав его сторон не меняется
+const contractLocked = inject("contractLocked", ref(false));
 
 const props = defineProps({
   errors: {

@@ -723,8 +723,14 @@ input[type=text]:disabled, input[type=number]:disabled {
     @apply cursor-pointer duration-200;
 }
 
-.table.selectable table tbody tr:hover{
+.table.selectable table tbody tr:hover,
+.table.selectable table tbody tr:focus-visible{
     @apply bg-corp-100;
+}
+
+.table.selectable table tbody tr:focus-visible{
+    @apply outline-none;
+    box-shadow: inset 0 0 0 2px theme('colors.accent.300');
 }
 
 .table.selectable.success table tbody tr:hover{
@@ -1447,6 +1453,62 @@ select.error:has(option:checked:disabled) {
     @apply border-corp border text-corp;
 }
 
+/* Всплывающие уведомления (components/ui/toastContainer.vue).
+   z-index выше модалок, чтобы ошибки было видно поверх открытого окна */
+.toast-container{
+    @apply fixed z-[60] flex flex-col gap-2 pointer-events-none left-4 right-4 bottom-4 sm:left-auto sm:bottom-auto sm:top-4 sm:w-96;
+}
+
+.toast{
+    @apply flex items-start gap-3 p-4 rounded-xl shadow-lg pointer-events-auto border;
+    background-color: var(--surface-color);
+    border-color: var(--border-color);
+}
+
+.toast-error{
+    border-left: 4px solid theme('colors.red.500');
+}
+
+.toast-success{
+    border-left: 4px solid theme('colors.green.500');
+}
+
+.toast-info{
+    border-left: 4px solid theme('colors.accent.300');
+}
+
+.toast-icon{
+    @apply text-xl leading-none mt-0.5;
+}
+
+.toast-close{
+    @apply text-inactive leading-none p-1 -m-1 cursor-pointer;
+}
+
+.toast-enter-active,
+.toast-leave-active{
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to{
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+/* Бейдж статуса документа: цвет берётся из класса статуса (text-corp,
+   text-warning, text-success и т.д.), фон — полупрозрачный от него же */
+.status-badge{
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold leading-tight max-w-full;
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.status-badge::before{
+    content: '';
+    @apply w-1.5 h-1.5 rounded-full shrink-0;
+    background-color: currentColor;
+}
+
 .alert{
     @apply p-6 text-center text-inactive rounded-xl relative overflow-hidden; 
     background-color: var(--surface-color);
@@ -1920,7 +1982,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .db__header{
-    @apply fixed top-0 left-0 w-full bg-active flex justify-between items-center px-3 z-20;
+    @apply fixed top-0 left-0 w-full bg-active flex justify-between items-center px-3 z-30;
     min-height: calc(var(--shell-header-height) + var(--shell-safe-top));
     padding-top: var(--shell-safe-top);
 }
