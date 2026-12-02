@@ -1,18 +1,17 @@
 <template>
   <div>
-    <div class="db__header">
-      <div class="w-32 lg:w-56">
-        <!-- <img class="w-full" src="~/public/logo.svg"> -->
-        <span class="font-medium text-corp sm:text-xl md:text-2xl"
-          >E-Mediator</span
-        >
-      </div>
+    <header class="db__header">
+      <nuxt-link :to="localePath('/dashboard')" class="db__brand">
+        <span class="db__brand-mark" aria-hidden="true">E</span>
+        <span class="db__brand-name">E-Mediator</span>
+      </nuxt-link>
 
-      <div class="btn-wrap items-center">
+      <div class="db__header-actions">
         <selectLocale />
+        <span class="db__header-divider" aria-hidden="true"></span>
         <authUserMenu />
       </div>
-    </div>
+    </header>
     <div class="flex">
       <div
         class="db__sidebar__menu"

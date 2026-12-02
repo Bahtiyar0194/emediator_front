@@ -5,17 +5,18 @@
       @click="hideDropdown()"
       class="dropdown-menu up"
       ref="dropdownMenu"
-      :class="{
+      :class="[{
         show: dropdownMenuOpen === true,
         right: props.position === 'right',
         'no-absolute': props.noAbsolute === true,
-      }"
+      }, props.menuClass]"
     >
       <slot name="menu_content" />
     </ul>
     <button
       type="button"
       class="cursor-pointer flex items-center gap-0.5"
+      :class="props.buttonClass"
       :aria-expanded="dropdownMenuOpen ? 'true' : 'false'"
       aria-haspopup="menu"
       @click="toggleDropdown"
@@ -44,11 +45,11 @@
       @click="hideDropdown()"
       class="dropdown-menu"
       ref="dropdownMenu"
-      :class="{
+      :class="[{
         show: dropdownMenuOpen === true,
         right: props.position === 'right',
         'no-absolute': props.noAbsolute === true,
-      }"
+      }, props.menuClass]"
     >
       <slot name="menu_content" />
     </ul>
@@ -81,6 +82,16 @@ const props = defineProps({
     type: Boolean,
     default: false,
     required: false,
+  },
+
+  // Дополнительные классы для выпадающего списка и для кнопки-триггера
+  menuClass: {
+    type: [String, Array, Object],
+    default: "",
+  },
+  buttonClass: {
+    type: [String, Array, Object],
+    default: "",
   },
 });
 

@@ -211,7 +211,8 @@
     --accent-soft: rgb(86 164 255 / 14%);
     --focus-ring: rgb(86 164 255 / 24%);
     --shell-header-height: 4.0625rem;
-    --shell-sidebar-width: 4rem;
+    /* Свёрнутое меню: квадратная кнопка 2.75rem + отступы 2×0.5rem */
+    --shell-sidebar-width: 3.75rem;
     --shell-content-gap: 0.75rem;
     --shell-content-top-offset: 0.8rem;
     --shell-safe-top: env(safe-area-inset-top, 0px);
@@ -2366,10 +2367,186 @@ select.error:has(option:checked:disabled) {
     @apply absolute -right-3.5 text-inactive pointer-events-none;
 }
 
+/* ===== Шапка кабинета (layouts/dashboard.vue) ===== */
 .db__header{
-    @apply fixed top-0 left-0 w-full bg-active flex justify-between items-center px-3 z-30;
+    @apply fixed top-0 left-0 w-full z-30 flex justify-between items-center gap-3 px-3 sm:px-4 border-b;
     min-height: calc(var(--shell-header-height) + var(--shell-safe-top));
     padding-top: var(--shell-safe-top);
+    border-color: var(--border-color);
+    background-color: color-mix(in srgb, var(--surface-color) 82%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+}
+
+.db__brand{
+    @apply flex items-center gap-2.5 rounded-xl outline-none;
+}
+
+.db__brand:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.db__brand-mark{
+    @apply flex items-center justify-center w-9 h-9 rounded-xl bg-corp text-white text-lg font-bold select-none;
+    box-shadow: 0 6px 14px -8px rgb(86 164 255 / 80%);
+}
+
+.db__brand-name{
+    @apply hidden sm:inline text-lg md:text-xl font-semibold tracking-tight;
+    color: var(--text-color);
+}
+
+.db__header-actions{
+    @apply flex items-center gap-2 sm:gap-3;
+}
+
+.db__header-divider{
+    @apply hidden sm:block w-px h-7;
+    background-color: var(--border-strong);
+}
+
+/* ===== Переключатель языка (components/ui/selectLocale.vue) ===== */
+.locale-switch{
+    @apply inline-flex items-center gap-0.5 p-1 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.locale-switch-item{
+    @apply px-2.5 h-7 rounded-lg text-xs font-semibold cursor-pointer select-none outline-none;
+    color: var(--text-muted);
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.locale-switch-item:not(.active):hover{
+    color: var(--text-color);
+}
+
+.locale-switch-item.active{
+    @apply cursor-default;
+    color: var(--text-color);
+    background-color: var(--surface-color);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 10%), inset 0 0 0 1px var(--border-color);
+}
+
+.dark .locale-switch-item.active{
+    background-color: var(--surface-elevated);
+}
+
+.locale-switch-item:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ===== Меню пользователя (components/authUserMenu.vue) ===== */
+/* Кнопка-«чип»: аватар, имя и роль */
+.user-chip{
+    @apply gap-2 p-1 sm:pr-2 rounded-xl outline-none;
+    color: var(--text-muted);
+    transition: background-color 0.2s ease;
+}
+
+.user-chip:hover,
+.user-chip[aria-expanded="true"]{
+    background-color: var(--surface-muted);
+}
+
+.user-chip:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.user-chip-text{
+    @apply hidden sm:flex flex-col items-start text-left leading-tight;
+}
+
+.user-chip-name{
+    @apply text-sm font-semibold;
+    color: var(--text-color);
+}
+
+.user-chip-role{
+    @apply text-[11px];
+    color: var(--text-muted);
+}
+
+/* Выпадающее меню */
+.dropdown-menu.user-menu{
+    @apply p-1.5 min-w-[16rem] max-w-[calc(100vw-1.5rem)];
+}
+
+.dropdown-menu.user-menu li{
+    @apply block p-0 border-0;
+}
+
+.dropdown-menu.user-menu li + li{
+    @apply mt-1.5 pt-1.5 border-t;
+    border-color: var(--border-color);
+}
+
+.user-menu-head{
+    @apply !flex items-center gap-3 !p-2.5;
+}
+
+.user-menu-name{
+    @apply mb-0 text-sm font-semibold leading-snug break-words;
+    color: var(--text-color);
+}
+
+.user-menu-role{
+    @apply mb-0 text-xs;
+    color: var(--text-muted);
+}
+
+.user-menu-label{
+    @apply mb-1 px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item{
+    @apply flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-sm cursor-pointer outline-none;
+    color: var(--text-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu.user-menu li > .user-menu-item:hover,
+.dropdown-menu.user-menu li > .user-menu-item:focus-visible{
+    color: var(--text-color);
+    background-color: var(--surface-muted);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item > i{
+    @apply text-sm;
+    color: var(--text-muted);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.active{
+    @apply font-semibold cursor-default text-corp;
+    background-color: var(--accent-soft);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.active > i{
+    @apply text-corp;
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.danger,
+.dropdown-menu.user-menu li > .user-menu-item.danger > i{
+    @apply text-red-500;
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.danger:hover{
+    background-color: rgb(239 68 68 / 10%);
+}
+
+/* ===== Аватар (components/ui/userAvatar.vue) ===== */
+.user-avatar{
+    @apply rounded-full w-fit h-fit shrink-0;
+}
+
+.user-avatar-inner{
+    @apply rounded-full flex items-center justify-center overflow-hidden select-none;
+    box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 3px var(--border-color);
+}
+
+.user-avatar-initials{
+    @apply text-white font-semibold tracking-wide;
 }
 
 /* ===== Боковое меню кабинета (layouts/dashboard.vue) =====
@@ -2394,8 +2571,8 @@ select.error:has(option:checked:disabled) {
 
 .db__sidebar__menu a{
     @apply relative flex items-center h-11 rounded-xl outline-none;
-    /* Иконка 1.25rem по центру пункта шириной 3rem в свёрнутом меню */
-    padding-inline: 0.875rem;
+    /* В свёрнутом меню пункт квадратный 2.75×2.75rem (h-11): иконка 1.25rem + 2×0.75rem */
+    padding-inline: 0.75rem;
     color: var(--text-muted);
     transition: color 0.2s ease, background-color 0.2s ease;
 }
