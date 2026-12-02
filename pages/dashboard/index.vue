@@ -961,6 +961,8 @@ const createDocData = () => ({
   contract_template: {
     id: null,
     save: false,
+    // Сохранить как новый шаблон, а не изменения в выбранном
+    as_new: false,
     name: null,
   },
   // Язык договора (шапка, подписи и суммы прописью в PDF)
@@ -1091,6 +1093,7 @@ const openModal = (action) => {
         contract_template: {
           id: currentAgreement.value.contract.data?.template_id ?? null,
           save: false,
+          as_new: false,
           name: null,
         },
         // Документы без сохранённого языка — русские

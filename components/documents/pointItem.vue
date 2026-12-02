@@ -9,8 +9,26 @@
     >
       <!-- HEADER -->
       <div class="p-3 bg-inactive rounded-t-xl border-inactive !border-b-0">
-        <div class="flex justify-between items-center">
-          <b>{{ $t("pages.documents.point.title") }} {{ label }}</b>
+        <div class="flex justify-between items-center gap-2">
+          <!-- Раздел с подпунктами можно свернуть (если форма это поддерживает) -->
+          <button
+            v-if="canCollapse"
+            type="button"
+            class="point-toggle"
+            :aria-expanded="isCollapsed ? 'false' : 'true'"
+            :aria-controls="`point-body-${node.point_id}`"
+            :title="$t(isCollapsed ? 'pages.documents.point.expand' : 'pages.documents.point.collapse')"
+            @click="pointCollapse.toggle(node.point_id)"
+          >
+            <i
+              class="pi pi-chevron-down point-toggle-chevron"
+              :class="{ collapsed: isCollapsed }"
+              aria-hidden="true"
+            ></i>
+            <b class="whitespace-nowrap">{{ $t("pages.documents.point.title") }} {{ label }}</b>
+            <span v-if="isCollapsed" class="point-toggle-summary">{{ summary }}</span>
+          </button>
+          <b v-else>{{ $t("pages.documents.point.title") }} {{ label }}</b>
 
           <dropdownMenu :dropdownArrow="false" position="right">
             <template #btn_content>
@@ -60,8 +78,12 @@
         </div>
       </div>
 
-      <!-- EDITOR -->
-      <div class="p-3 border-inactive rounded-b-xl">
+      <!-- EDITOR (v-show: свёрнутый раздел сохраняет редакторы и их содержимое) -->
+      <div
+        v-show="!isCollapsed"
+        :id="`point-body-${node.point_id}`"
+        class="p-3 border-inactive rounded-b-xl"
+      >
         <div class="custom-grid">
           <textEditor
             :modelValue="node.content"
@@ -115,6 +137,25 @@ const props = defineProps({
 });
 
 const itemRefs = inject("itemRefs");
+
+// Сворачивание разделов: { collapsed: Ref<Set<point_id>>, toggle(id) } — передаёт форма
+const pointCollapse = inject("pointCollapse", null);
+
+const canCollapse = computed(
+  () => Boolean(pointCollapse) && props.node.children?.length > 0,
+);
+const isCollapsed = computed(
+  () => canCollapse.value && pointCollapse.collapsed.value.has(props.node.point_id),
+);
+
+// Текст пункта без разметки — для заголовка свёрнутого раздела
+const summary = computed(() =>
+  String(props.node.content || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim(),
+);
 
 const setItemRef = (el, id) => {
   if (el) itemRefs.value[id] = el;

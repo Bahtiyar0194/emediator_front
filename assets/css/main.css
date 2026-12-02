@@ -2128,6 +2128,134 @@ select.error:has(option:checked:disabled) {
     color: var(--text-muted);
 }
 
+/* ===== Шаблон договора: действия с выбранным (contractForm.vue) ===== */
+.template-actions{
+    @apply flex flex-wrap items-center gap-2 px-4 py-3 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.template-actions-text{
+    @apply flex-1 min-w-[12rem] mb-0 text-sm;
+}
+
+/* ===== Оглавление пунктов договора ===== */
+.points-outline{
+    @apply flex flex-col gap-2 mb-4 p-3 sm:p-4 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.points-outline-title{
+    @apply text-[11px] font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
+}
+
+.points-outline-items{
+    @apply flex flex-wrap gap-1.5;
+}
+
+.points-outline-item{
+    @apply max-w-full sm:max-w-[18rem] truncate px-2.5 py-1 rounded-lg border text-xs text-left cursor-pointer outline-none;
+    color: var(--text-color);
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.points-outline-item:hover{
+    @apply text-corp;
+    border-color: theme('colors.accent.300');
+}
+
+.points-outline-item:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.points-outline-actions{
+    @apply flex flex-wrap gap-2;
+}
+
+/* Сворачивание раздела в шапке пункта (pointItem.vue) */
+.point-toggle{
+    @apply flex items-center gap-2 min-w-0 text-left rounded-lg outline-none cursor-pointer;
+}
+
+.point-toggle:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.point-toggle-chevron{
+    @apply text-xs shrink-0;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.point-toggle-chevron.collapsed{
+    transform: rotate(-90deg);
+}
+
+.point-toggle-summary{
+    @apply text-sm truncate;
+    color: var(--text-muted);
+}
+
+/* ===== Текст подписанного договора (pointsView.vue) ===== */
+.signed-text{
+    @apply rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.signed-text > summary{
+    @apply flex items-center gap-2 px-4 py-3 font-semibold cursor-pointer select-none rounded-xl outline-none;
+    color: var(--text-color);
+}
+
+.signed-text > summary:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.signed-text[open] > summary{
+    @apply rounded-b-none border-b;
+    border-color: var(--border-color);
+}
+
+.signed-text > .points-view{
+    @apply px-4 py-3 max-h-[60vh] overflow-y-auto;
+}
+
+.points-view{
+    @apply list-none m-0 p-0 flex flex-col gap-2 text-sm;
+}
+
+.points-view.nested{
+    @apply mt-2 pl-4 sm:pl-6;
+}
+
+.points-view-row{
+    @apply flex gap-2;
+}
+
+.points-view-num{
+    @apply shrink-0 font-semibold tabular-nums;
+    color: var(--text-muted);
+}
+
+.points-view-content{
+    @apply min-w-0 break-words;
+}
+
+.points-view-content p{
+    @apply mb-0;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .point-toggle-chevron{
+        transition: none;
+    }
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;
