@@ -66,7 +66,22 @@
     <!-- 2. Текст договора -->
     <stepName :num="2" :title="$t('pages.documents.contract.text')" />
 
-    <div class="col-span-12">
+    <div class="col-span-12 lg:col-span-4">
+      <div class="form-group-border select active label-active">
+        <i class="pi pi-language"></i>
+        <select
+          :value="docData.contract_lang"
+          @change="onSelectLang($event.target.value)"
+        >
+          <option v-for="lang in contractLangs" :key="lang.code" :value="lang.code">
+            {{ lang.name }}
+          </option>
+        </select>
+        <label>{{ $t("pages.documents.contract.language") }}</label>
+      </div>
+    </div>
+
+    <div class="col-span-12 lg:col-span-8">
       <div class="form-group-border select active label-active">
         <i class="pi pi-file"></i>
         <select
@@ -217,6 +232,22 @@ const onSelectTemplate = (value) => {
   docData.value.contract_template.name = template?.template_name || null;
 
   selectContractTemplate(templateId);
+};
+
+// Названия языков — на самих языках, чтобы их узнавали независимо от языка интерфейса
+const contractLangs = [
+  { code: "ru", name: "Русский" },
+  { code: "kk", name: "Қазақша" },
+];
+
+// Смена языка договора: шапка, подписи и суммы прописью в PDF будут на нём.
+// Типовой текст заменяется переводом; текст из шаблона пользователя не трогаем.
+const onSelectLang = (lang) => {
+  docData.value.contract_lang = lang;
+
+  if (!docData.value.contract_template.id) {
+    selectContractTemplate(null);
+  }
 };
 
 const addFirstPoint = () => {

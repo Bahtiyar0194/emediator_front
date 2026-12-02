@@ -809,14 +809,29 @@ const previewDocument = ref([]);
 
 const myTemplates = ref([]);
 
-// Пункты договора медиации: типовые (для сброса) и редактируемая копия
-const originalContractPoints = ref([]);
+// Пункты договора медиации: типовые по языкам ({ ru: [...], kk: [...] }) и редактируемая копия
+const contractTypicalPoints = ref({});
 const contractPoints = ref([]);
 const myContractTemplates = ref([]);
 
 // Глубокая копия без реактивных прокси, чтобы правки в форме
 // не меняли оригинал (типовые пункты или открытое соглашение)
 const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
+
+// Языки, на которых может быть составлен договор; по умолчанию — язык интерфейса
+const CONTRACT_LANGS = ["ru", "kk"];
+const defaultContractLang = () =>
+  CONTRACT_LANGS.includes(localeProperties.value.code)
+    ? localeProperties.value.code
+    : "ru";
+
+// Копия типовых пунктов договора на нужном языке (если перевода нет — русские)
+const typicalContractPoints = (lang = defaultContractLang()) =>
+  clonePlain(
+    contractTypicalPoints.value[lang]?.length
+      ? contractTypicalPoints.value[lang]
+      : contractTypicalPoints.value.ru || [],
+  );
 
 // Сюда будет сохраняться ссылка на редактор, в который кликнули
 const activeEditor = ref(null);
@@ -912,6 +927,8 @@ const createDocData = () => ({
     save: false,
     name: null,
   },
+  // Язык договора (шапка, подписи и суммы прописью в PDF)
+  contract_lang: defaultContractLang(),
 });
 
 const addParty = async () => {
@@ -976,7 +993,7 @@ const openModal = (action) => {
     case "create":
       canEdit.value = true;
       docData.value = createDocData();
-      contractPoints.value = clonePlain(originalContractPoints.value);
+      contractPoints.value = typicalContractPoints(docData.value.contract_lang);
       break;
 
     case "edit":
@@ -1012,6 +1029,10 @@ const openModal = (action) => {
           save: false,
           name: null,
         },
+        // Договоры без сохранённого языка — русские
+        contract_lang: CONTRACT_LANGS.includes(currentAgreement.value.contract.data?.lang)
+          ? currentAgreement.value.contract.data.lang
+          : "ru",
         mediator_id: currentAgreement.value.agreement.mediator_id,
       };
 
@@ -1023,7 +1044,7 @@ const openModal = (action) => {
       // Договоры, созданные до появления редактора, не содержат пунктов — берём типовые
       contractPoints.value = currentAgreement.value.contract.data?.points?.length
         ? clonePlain(currentAgreement.value.contract.data.points)
-        : clonePlain(originalContractPoints.value);
+        : typicalContractPoints(docData.value.contract_lang);
 
       agreementModalIsVisible.value = false;
       break;
@@ -1049,7 +1070,7 @@ const closeModal = () => {
     docData.value = null;
     mode.value = null;
     points.value = clonePlain(originalPoints.value);
-    contractPoints.value = clonePlain(originalContractPoints.value);
+    contractPoints.value = typicalContractPoints();
   }, 200);
 };
 
@@ -1071,7 +1092,7 @@ const closeEditModal = () => {
     docData.value = null;
     mode.value = null;
     points.value = clonePlain(originalPoints.value);
-    contractPoints.value = clonePlain(originalContractPoints.value);
+    contractPoints.value = typicalContractPoints();
   }, 200);
 };
 
@@ -1314,8 +1335,9 @@ const getAttributes = async () => {
       originalPoints.value = structuredClone(pointsData);
       points.value = structuredClone(pointsData);
 
-      originalContractPoints.value = res.data.contract_typical_points || [];
-      contractPoints.value = clonePlain(originalContractPoints.value);
+      // Типовые пункты договора на всех языках: { ru: [...], kk: [...] }
+      contractTypicalPoints.value = res.data.contract_typical_points || {};
+      contractPoints.value = typicalContractPoints();
     })
     .catch((err) => {
       // Справочники грузятся при открытии страницы, без них формы не работают
@@ -1503,7 +1525,7 @@ const selectContractTemplate = async (templateId) => {
 
   const source = template?.data?.length
     ? template.data
-    : originalContractPoints.value;
+    : typicalContractPoints(docData.value?.contract_lang);
 
   // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
   // перемонтировались с новым текстом
