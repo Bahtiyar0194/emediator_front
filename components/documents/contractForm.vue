@@ -20,19 +20,16 @@
         </alert>
       </div>
 
-      <div class="col-span-12 lg:col-span-6">
-        <div class="form-group-border active">
-          <i class="pi pi-money-bill"></i>
-          <input :value="prePayment" disabled placeholder=" " />
-          <label>{{ $t("pages.documents.contract.prepayment") }}</label>
-        </div>
-      </div>
-
-      <div class="col-span-12 lg:col-span-6">
-        <div class="form-group-border active">
-          <i class="pi pi-money-bill"></i>
-          <input :value="award" disabled placeholder=" " />
-          <label>{{ $t("pages.documents.contract.award") }}</label>
+      <div v-for="amount in amounts" :key="amount.key" class="col-span-12 sm:col-span-6">
+        <div class="amount-summary">
+          <span class="amount-summary-label">
+            <i class="pi pi-lock" aria-hidden="true"></i>
+            {{ amount.label }}
+          </span>
+          <span class="amount-summary-value">{{ formatTenge(docData.contract_data[amount.key]) }}</span>
+          <span class="amount-summary-words">
+            {{ amountForContract(docData.contract_data[amount.key], docData.contract_lang) }}
+          </span>
         </div>
       </div>
     </template>
@@ -41,25 +38,32 @@
     <!-- 1. Суммы -->
     <stepName :num="1" :title="$t('pages.documents.contract.cost')" />
 
-    <div class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active">
-        <i class="pi pi-money-bill"></i>
-        <input v-model="prePayment" v-digits-only placeholder=" " />
-        <label :class="{ 'label-error': getError('prepayment') }">
-          {{
-            getError("prepayment") || $t("pages.documents.contract.prepayment")
-          }}
+    <div v-for="amount in amounts" :key="amount.key" class="col-span-12 lg:col-span-6">
+      <div class="form-group-border active amount-input">
+        <i class="pi pi-money-bill" aria-hidden="true"></i>
+        <input
+          :id="`${uid}-${amount.key}`"
+          v-model="amount.model.value"
+          v-digits-only
+          inputmode="numeric"
+          autocomplete="off"
+          :maxlength="AMOUNT_INPUT_MAXLENGTH"
+          placeholder=" "
+          :aria-invalid="getError(amount.key) ? 'true' : null"
+          :aria-describedby="`${uid}-${amount.key}-hint`"
+        />
+        <label :for="`${uid}-${amount.key}`" :class="{ 'label-error': getError(amount.key) }">
+          {{ getError(amount.key) || amount.label }}
         </label>
+        <span class="amount-input-currency" aria-hidden="true">₸</span>
       </div>
-    </div>
-
-    <div class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active">
-        <i class="pi pi-money-bill"></i>
-        <input v-model="award" v-digits-only placeholder=" " />
-        <label :class="{ 'label-error': getError('award') }">
-          {{ getError("award") || $t("pages.documents.contract.award") }}
-        </label>
+      <div :id="`${uid}-${amount.key}-hint`" class="amount-hint">
+        <p class="mb-0">{{ amount.hint }}</p>
+        <!-- Как сумма будет записана в договоре — на языке договора, как в PDF -->
+        <p v-if="docData.contract_data[amount.key]" class="amount-hint-words mb-0">
+          {{ $t("pages.documents.contract.in_contract") }}:
+          <b>{{ amountForContract(docData.contract_data[amount.key], docData.contract_lang) }}</b>
+        </p>
       </div>
     </div>
 
@@ -71,7 +75,7 @@
         <i class="pi pi-language"></i>
         <select
           :value="docData.contract_lang"
-          @change="onSelectLang($event.target.value)"
+          @change="onUserSelectLang($event.target.value)"
         >
           <option v-for="lang in documentLangs" :key="lang.code" :value="lang.code">
             {{ lang.name }}
@@ -86,7 +90,7 @@
         <i class="pi pi-file"></i>
         <select
           :value="docData.contract_template.id ?? ''"
-          @change="onSelectTemplate($event.target.value)"
+          @change="onUserSelectTemplate($event.target.value)"
         >
           <option value="">
             {{ $t("pages.documents.contract.typical") }}
@@ -102,6 +106,27 @@
         <label>{{
           $t("pages.documents.contract.custom_template.select")
         }}</label>
+      </div>
+    </div>
+
+    <!-- Текст только что заменён (язык или основа договора) — прежний можно вернуть -->
+    <div v-if="undoState" class="col-span-12">
+      <div class="undo-bar" role="status">
+        <i class="pi pi-replay text-corp" aria-hidden="true"></i>
+        <span class="undo-bar-text">{{ $t("pages.documents.contract.replaced") }}</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" @click="undoReplace">
+          <i class="pi pi-undo"></i>
+          {{ $t("pages.documents.contract.undo") }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-light"
+          :aria-label="$t('pages.documents.contract.dismiss')"
+          :title="$t('pages.documents.contract.dismiss')"
+          @click="undoState = null"
+        >
+          <i class="pi pi-times"></i>
+        </button>
       </div>
     </div>
 
@@ -126,15 +151,33 @@
       v-html="sanitize(contractPreviewDocument)"
     ></div>
 
+    <!-- Метки сумм: нет нужной — сумма не попадёт в договор; незнакомая — вероятно, опечатка -->
+    <div v-if="tokenWarnings.length" class="col-span-12">
+      <alert :className="'light'">
+        <ul class="token-warnings" role="status">
+          <li v-for="warning in tokenWarnings" :key="warning">
+            <i class="pi pi-exclamation-triangle text-warning" aria-hidden="true"></i>
+            <span>{{ warning }}</span>
+          </li>
+        </ul>
+      </alert>
+    </div>
+
+    <!-- Нет пунктов — свой текст; иначе текст сервера (например, «Пункт 2.1 договора пустой») -->
     <div v-if="errors['contract_points']" class="col-span-12">
-      <p class="text-danger mb-0">
-        {{ $t("pages.documents.contract.points_required") }}
+      <p class="text-danger mb-0" role="alert">
+        <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+        {{
+          contractPoints.length
+            ? errors["contract_points"][0]
+            : $t("pages.documents.contract.points_required")
+        }}
       </p>
     </div>
 
     <div class="col-span-12">
       <template v-if="contractPoints.length">
-        <textEditorToolbar />
+        <textEditorToolbar :tokens="contractTokens" />
         <TransitionGroup
           tag="ul"
           class="list-group nowrap"
@@ -157,7 +200,9 @@
       </button>
     </div>
 
-    <!-- 3. Сохранение как шаблон -->
+    <!-- 3. Сохранение как шаблон — отдельный раздел, а не часть текста -->
+    <stepName :num="3" :title="$t('pages.documents.contract.template_section')" />
+
     <div class="col-span-12">
       <label class="custom-checkbox">
         <input type="checkbox" v-model="docData.contract_template.save" />
@@ -190,13 +235,15 @@
 </template>
 
 <script setup>
-import { inject, onMounted, provide } from "vue";
+import { computed, inject, nextTick, onMounted, provide, ref } from "vue";
 import pointItem from "./pointItem.vue";
 import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
 import textEditorToolbar from "../ui/textEditorToolbar.vue";
 import { documentLangs, templateLabel } from "../../utils/documentLangs";
 import { sanitize } from "../../utils/sanitize";
+import { amountForContract, MAX_AMOUNT_DIGITS } from "../../utils/amountInWords";
+import { uniqueId } from "../../utils/uniqueId";
 
 const props = defineProps({
   errors: {
@@ -208,17 +255,45 @@ const props = defineProps({
     required: true,
   },
   mode: {
-    type: Object,
-    required: true,
+    type: String,
+    required: false,
   },
 });
 
 const { errors, docData } = toRefs(props);
+const { t } = useI18n();
 
 const { getError } = useAgreementFormErrors(errors, "contract_data");
 
 const prePayment = useNumberMask(docData.value.contract_data, "prepayment");
 const award = useNumberMask(docData.value.contract_data, "award");
+
+const uid = uniqueId("contract");
+
+// 12 цифр и пробелы между разрядами
+const AMOUNT_INPUT_MAXLENGTH = MAX_AMOUNT_DIGITS + Math.floor((MAX_AMOUNT_DIGITS - 1) / 3);
+
+const amounts = computed(() => [
+  {
+    key: "prepayment",
+    model: prePayment,
+    label: t("pages.documents.contract.prepayment"),
+    hint: t("pages.documents.contract.prepayment_hint"),
+  },
+  {
+    key: "award",
+    model: award,
+    label: t("pages.documents.contract.award"),
+    hint: t("pages.documents.contract.award_hint"),
+  },
+]);
+
+// «50 000 ₸»
+const formatTenge = (value) => {
+  const digits = String(value ?? "").replace(/\D/g, "") || "0";
+
+  return `${digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
+};
 
 const contractLocked = inject("contractLocked", ref(false));
 const contractPoints = inject("contractPoints");
@@ -249,6 +324,87 @@ const onSelectTemplate = (value) => {
   selectContractTemplate(templateId);
 };
 
+/* ---------- Отмена замены текста ---------- */
+
+// Состояние до замены текста: язык, шаблон и пункты
+const undoState = ref(null);
+
+const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
+
+const hasText = (points) =>
+  (points || []).some(
+    (point) => String(point.content || "").replace(/<[^>]*>|&nbsp;|\s/g, "") !== "" || hasText(point.children),
+  );
+
+const takeSnapshot = () => ({
+  lang: docData.value.contract_lang,
+  template: { ...docData.value.contract_template },
+  points: clonePlain(contractPoints.value),
+});
+
+// Предлагаем вернуть текст, только если было что терять
+const offerUndo = (snapshot) => {
+  undoState.value = hasText(snapshot.points) ? snapshot : null;
+};
+
+const undoReplace = async () => {
+  const snapshot = undoState.value;
+  if (!snapshot) return;
+
+  undoState.value = null;
+  docData.value.contract_lang = snapshot.lang;
+  Object.assign(docData.value.contract_template, snapshot.template);
+
+  // Сбрасываем и ждём один рендер, чтобы редакторы пунктов перемонтировались с прежним текстом
+  contractPoints.value = [];
+  await nextTick();
+  contractPoints.value = snapshot.points;
+};
+
+// Выбор пользователя в списках: заменяем текст и даём возможность вернуть прежний
+const onUserSelectTemplate = (value) => {
+  const snapshot = takeSnapshot();
+  onSelectTemplate(value);
+  offerUndo(snapshot);
+};
+
+const onUserSelectLang = (lang) => {
+  const snapshot = takeSnapshot();
+
+  if (onSelectLang(lang)) {
+    offerUndo(snapshot);
+  }
+};
+
+/* ---------- Метки сумм в тексте ---------- */
+
+const contractTokens = computed(() => [
+  { token: "{prepayment}", label: t("pages.documents.contract.prepayment"), title: t("pages.documents.contract.insert_token") },
+  { token: "{award}", label: t("pages.documents.contract.award"), title: t("pages.documents.contract.insert_token") },
+]);
+
+const collectContent = (points) =>
+  (points || []).flatMap((point) => [String(point.content || ""), ...collectContent(point.children)]);
+
+const contractText = computed(() => collectContent(contractPoints.value).join(" "));
+
+const tokenWarnings = computed(() => {
+  if (!contractPoints.value.length) return [];
+
+  const text = contractText.value;
+  const known = contractTokens.value.map((item) => item.token);
+
+  const missing = contractTokens.value
+    .filter((item) => !text.includes(item.token))
+    .map((item) => t("pages.documents.contract.token_missing", { token: item.token, name: item.label }));
+
+  const unknown = [...new Set(text.match(/\{[^{}<>\s]{1,40}\}/g) || [])]
+    .filter((token) => !known.includes(token))
+    .map((token) => t("pages.documents.contract.token_unknown", { token }));
+
+  return [...missing, ...unknown];
+});
+
 // Смена языка договора: шапка, подписи и суммы прописью в PDF будут на нём.
 // Если выбран шаблон на другом языке — берём шаблон с тем же названием на новом
 // языке, а если такого нет — сбрасываем шаблон и подставляем типовой текст.
@@ -261,7 +417,7 @@ const onSelectLang = (lang) => {
   );
 
   // Шаблон уже на этом языке (или шаблоны ещё не загружены) — текст не трогаем
-  if (templateId && (!current || current.lang === lang)) return;
+  if (templateId && (!current || current.lang === lang)) return false;
 
   const twin =
     current &&
@@ -275,6 +431,9 @@ const onSelectLang = (lang) => {
   }
 
   onSelectTemplate(twin ? twin.template_id : null);
+
+  // Текст заменён
+  return true;
 };
 
 const addFirstPoint = () => {

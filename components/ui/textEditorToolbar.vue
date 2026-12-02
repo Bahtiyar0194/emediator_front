@@ -169,6 +169,22 @@
         </select>
         <label>{{ $t("board.font_size") }}</label>
       </div>-->
+
+        <!-- Метки, которые сервер заменит значениями (например, суммы договора) -->
+        <template v-if="props.tokens.length">
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button
+            v-for="item in props.tokens"
+            :key="item.token"
+            type="button"
+            class="btn btn-sm btn-light"
+            :title="item.title || item.label"
+            @click="insertToken(item.token)"
+          >
+            <i class="pi pi-plus-circle"></i>
+            {{ item.label }}
+          </button>
+        </template>
       </div>
     </div>
   </stickyBox>
@@ -176,6 +192,14 @@
 <script setup>
 import stickyBox from "./stickyBox.vue";
 import dropdownMenu from "./dropdownMenu.vue";
+
+const props = defineProps({
+  // Кнопки вставки меток: [{ token: "{award}", label: "Вознаграждение", title? }]
+  tokens: {
+    type: Array,
+    default: () => [],
+  },
+});
 
 const openTableModal = inject("openTableModal");
 const openDeleteTableModal = inject("openDeleteTableModal");
@@ -187,6 +211,10 @@ const context = inject("activeEditorContext", null);
 const getEditor = () => context?.activeEditor.value;
 
 // ===== ФУНКЦИИ ДЛЯ КНОПОК (работают через actctiveEditor) =====
+// Метка вставляется в позицию курсора активного пункта
+const insertToken = (token) =>
+  getEditor()?.chain().focus().insertContent(token).run();
+
 const toggleBold = () => getEditor()?.chain().focus().toggleBold().run();
 const toggleItalic = () => getEditor()?.chain().focus().toggleItalic().run();
 const toggleUnderline = () =>

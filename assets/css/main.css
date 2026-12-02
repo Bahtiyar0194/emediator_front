@@ -2050,6 +2050,84 @@ select.error:has(option:checked:disabled) {
     @apply opacity-100;
 }
 
+/* Разделитель групп кнопок на панели редактора (textEditorToolbar.vue) */
+.toolbar-divider{
+    @apply hidden sm:block w-px h-6 mx-1;
+    background-color: var(--border-strong);
+}
+
+/* ===== Отмена замены текста договора (contractForm.vue) ===== */
+.undo-bar{
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 rounded-xl border text-sm;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.undo-bar-text{
+    @apply flex-1 min-w-[12rem];
+    color: var(--text-color);
+}
+
+/* Предупреждения о метках сумм в тексте договора */
+.token-warnings{
+    @apply flex flex-col gap-1.5 m-0 p-0 list-none text-sm text-left;
+}
+
+.token-warnings > li{
+    @apply flex items-start gap-2;
+}
+
+.token-warnings > li > i{
+    @apply mt-0.5 shrink-0;
+}
+
+/* ===== Суммы договора (contractForm.vue) ===== */
+/* Знак валюты справа внутри поля */
+.amount-input{
+    @apply relative;
+}
+
+.amount-input > input{
+    @apply pr-9;
+}
+
+.amount-input-currency{
+    @apply absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold pointer-events-none select-none;
+    color: var(--text-muted);
+}
+
+.amount-hint{
+    @apply flex flex-col gap-0.5 mt-1.5 px-1 text-xs;
+    color: var(--text-muted);
+}
+
+.amount-hint-words > b{
+    @apply font-medium;
+    color: var(--text-color);
+}
+
+/* Подписанный договор: суммы текстом */
+.amount-summary{
+    @apply flex flex-col gap-0.5 p-4 rounded-xl border h-full;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.amount-summary-label{
+    @apply flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
+}
+
+.amount-summary-value{
+    @apply text-xl font-semibold tabular-nums;
+    color: var(--text-color);
+}
+
+.amount-summary-words{
+    @apply text-xs;
+    color: var(--text-muted);
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;
