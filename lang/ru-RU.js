@@ -101,6 +101,8 @@ export default {
     natural_person: 'Физическое лицо',
     personal_data: 'Персональные данные',
     legal_entity_data: 'Сведения о юридическом лице',
+    head_of_organization: 'Руководитель организации',
+    organization_address: 'Адрес организации',
     content: "Содержание",
 
     theme: {
@@ -228,11 +230,13 @@ export default {
         },
         iin: {
             title: 'ИИН',
-            required: 'Заполните ИИН'
+            required: 'Заполните ИИН',
+            invalid: 'ИИН должен состоять из 12 цифр'
         },
         bin: {
             title: 'БИН или ИИН',
-            required: 'Заполните БИН или ИИН'
+            required: 'Заполните БИН или ИИН',
+            invalid: 'БИН или ИИН должен состоять из 12 цифр'
         },
         company_name: {
             title: 'Полное наименование юр-лица',
@@ -242,6 +246,7 @@ export default {
         phone: {
             title: 'Телефон',
             required: 'Заполните номер телефона',
+            invalid: 'Введите номер телефона полностью',
             last4: {
                 title: 'Последние 4 цифры номера телефона',
                 required: 'Введите последние 4 цифры номера телефона',
@@ -272,7 +277,8 @@ export default {
         },
         street: {
             title: 'Улица, микрорайон',
-            required: 'Заполните улицу, микрорайон'
+            required: 'Заполните улицу, микрорайон',
+            invalid: 'Улица, микрорайон: от 2 до 100 символов'
         },
         house: {
             title: '№ дома',
@@ -510,6 +516,18 @@ export default {
             party_4: 'Сторона 4',
             party_5: 'Сторона 5',
             add_party: 'Добавить сторону',
+            party_card: {
+                expand: 'Развернуть',
+                collapse: 'Свернуть',
+                has_errors: 'Есть ошибки',
+                not_filled: 'Данные не заполнены',
+            },
+            iin_search: {
+                found_title: 'Данные найдены',
+                found: 'ФИО, адрес и телефон подставлены из системы — проверьте их.',
+                not_found_title: 'ИИН не найден',
+                not_found: 'Человека с таким ИИН ещё нет в системе — заполните данные вручную.',
+            },
 
             select_agreement_type: 'Выбор типа соглашения',
 

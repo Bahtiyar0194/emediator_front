@@ -43,7 +43,10 @@
             :aria-pressed="actionFilter === card.key"
             @click="toggleActionFilter(card.key)"
           >
-            <i class="pi text-2xl" :class="[card.icon, card.color]"></i>
+            <!-- Иконка на подложке её же цвета -->
+            <span class="summary-icon" :class="card.color" aria-hidden="true">
+              <i class="pi" :class="card.icon"></i>
+            </span>
             <div class="min-w-0">
               <div class="text-2xl font-semibold leading-none">
                 {{ summary[card.key] ?? 0 }}
@@ -1282,6 +1285,9 @@ const notifyApiError = async (err, { keepsData = false } = {}) => {
   });
 };
 
+// Поиск по ИИН: подставляет ФИО, адрес и телефон из базы.
+// Выбор, сделанный в форме для этого соглашения (тип субъекта, доверенность,
+// участие в договоре), не трогаем: в базе он остался от прошлых соглашений.
 const getUserById = async (partyIndex, iin, attorney) => {
   if (iin.length === 12) {
     pendingModal.value = true;
@@ -1290,19 +1296,35 @@ const getUserById = async (partyIndex, iin, attorney) => {
       .get("/users/get/" + iin)
       .then((res) => {
         pendingModal.value = false;
-        if (res.data.user) {
-          const user = res.data.user;
+        const party = docData.value.agreement_parties[partyIndex];
 
-          if (attorney === false) {
-            docData.value.agreement_parties[partyIndex] = defu(
-              user,
-              createParty(),
-            );
-          } else {
-            docData.value.agreement_parties[partyIndex].data.attorney.person =
-              defu(user, createParty());
-          }
+        if (!party) return;
+
+        if (!res.data.user) {
+          toast.info({
+            title: t("pages.documents.iin_search.not_found_title"),
+            message: t("pages.documents.iin_search.not_found"),
+          });
+          return;
         }
+
+        const found = defu(res.data.user, createParty());
+
+        if (attorney === false) {
+          found.data.is_legal = party.data.is_legal;
+          found.data.attorney = party.data.attorney;
+          found.data.contract = party.data.contract;
+
+          // Объект стороны сохраняем — меняем его поля, чтобы форма не пересоздавалась
+          Object.assign(party, found);
+        } else {
+          party.data.attorney.person = found;
+        }
+
+        toast.success({
+          title: t("pages.documents.iin_search.found_title"),
+          message: t("pages.documents.iin_search.found"),
+        });
       })
       .catch((err) => {
         // Поиск по ИИН — вспомогательный: при ошибке данные можно ввести вручную

@@ -101,6 +101,8 @@ export default {
     natural_person: 'Жеке тұлға',
     personal_data: 'Жеке деректер',
     legal_entity_data: 'Заңды тұлғаның деректері',
+    head_of_organization: 'Ұйым басшысы',
+    organization_address: 'Ұйымның мекенжайы',
     content: "Мазмұны",
 
     theme: {
@@ -228,11 +230,13 @@ export default {
         },
         iin: {
             title: 'ЖСН',
-            required: 'ЖСН енгізілу қажет'
+            required: 'ЖСН енгізілу қажет',
+            invalid: 'ЖСН 12 цифрдан тұруы керек'
         },
         bin: {
             title: 'БСН немесе ЖСН',
-            required: 'БСН немесе ЖСН енгізілу қажет'
+            required: 'БСН немесе ЖСН енгізілу қажет',
+            invalid: 'БСН немесе ЖСН 12 цифрдан тұруы керек'
         },
         company_name: {
             title: 'Заңды тұлғаның толық атауы',
@@ -242,6 +246,7 @@ export default {
         phone: {
             title: 'Телефон',
             required: 'Телефонды енгізу қажет',
+            invalid: 'Телефон нөмірін толық енгізіңіз',
             last4: {
                 title: 'Телефон нөмірінің соңғы 4 саны',
                 required: 'Телефон нөмірінің соңғы 4 санын енгізіңіз',
@@ -273,7 +278,8 @@ export default {
         },
         street: {
             title: 'Көше, шағын-аудан',
-            required: 'Көше, шағын-аудан енгізілу қажет'
+            required: 'Көше, шағын-аудан енгізілу қажет',
+            invalid: 'Көше, шағын-аудан: 2-ден 100 таңбаға дейін'
         },
         house: {
             title: 'Үй №',
@@ -513,6 +519,18 @@ export default {
             party_4: 'Төртінші тарап',
             party_5: 'Бесінші тарап',
             add_party: 'Тарап қосу',
+            party_card: {
+                expand: 'Ашу',
+                collapse: 'Жию',
+                has_errors: 'Қателер бар',
+                not_filled: 'Деректер толтырылмаған',
+            },
+            iin_search: {
+                found_title: 'Деректер табылды',
+                found: 'Т.А.Ә., мекенжай және телефон жүйеден алынды — оларды тексеріңіз.',
+                not_found_title: 'ЖСН табылмады',
+                not_found: 'Мұндай ЖСН-і бар адам жүйеде әлі жоқ — деректерді қолмен толтырыңыз.',
+            },
 
             select_agreement_type: 'Келісім түрін таңдау',
 

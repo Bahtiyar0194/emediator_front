@@ -1,22 +1,55 @@
 <template>
   <div
-    class="card duration-200"
-    :class="{
-      removing: removeItemIndex === props.partyIndex,
-      'scale-95 !bg-yellow-100': highlight,
-    }"
+    class="card party-card"
+    :class="{ removing: removing, 'party-card-new': highlight }"
+    @animationend="onAnimationEnd"
   >
-    <div class="bg-inactive p-5 border-b-inactive">
-      <div class="flex flex-wrap gap-4 justify-between">
-        <h3 class="mb-0">
+    <!-- Шапка: номер стороны, краткая сводка, участие в договоре, удаление -->
+    <div class="party-card-head">
+      <button
+        type="button"
+        class="party-card-toggle"
+        :aria-expanded="collapsed ? 'false' : 'true'"
+        :aria-controls="`${uid}-body`"
+        :title="$t(collapsed ? 'pages.documents.party_card.expand' : 'pages.documents.party_card.collapse')"
+        @click="collapsed = !collapsed"
+      >
+        <i
+          class="pi pi-chevron-down party-card-chevron"
+          :class="{ collapsed: collapsed }"
+          aria-hidden="true"
+        ></i>
+        <span class="party-card-title">
           {{ $t("pages.documents.party") }} {{ props.partyIndex + 1 }}
-        </h3>
+        </span>
+        <span class="party-card-summary">{{ summary }}</span>
+        <span v-if="hasPartyErrors" class="party-card-error">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          {{ $t("pages.documents.party_card.has_errors") }}
+        </span>
+      </button>
+
+      <div class="party-card-actions">
+        <!-- Участие в договоре медиации — на виду, а не в конце формы -->
+        <label
+          class="custom-checkbox"
+          :class="{ 'opacity-60 pointer-events-none': contractLocked }"
+          :title="contractLocked ? $t('pages.documents.contract.locked.short') : null"
+        >
+          <input
+            type="checkbox"
+            :disabled="contractLocked"
+            v-model="party.data.contract.includes"
+          />
+          <span>{{ $t("pages.documents.contract.includes") }}</span>
+        </label>
 
         <button
           v-if="props.partyIndex > 1"
           type="button"
           class="btn btn-outline-danger btn-sm"
-          @click="deleteParty(props.partyIndex)"
+          :disabled="removing"
+          @click="deleteParty()"
         >
           <i class="pi pi-trash"></i>
           {{ $t("delete") }}
@@ -24,7 +57,7 @@
       </div>
     </div>
 
-    <div class="p-5">
+    <div v-show="!collapsed" :id="`${uid}-body`" class="p-5">
       <div class="custom-grid">
         <stepName :num="1" :title="$t('subject_type')" />
 
@@ -35,389 +68,121 @@
               :key="typeIndex"
               class="custom-radio-button success"
             >
-              <input
-                type="radio"
-                v-model="
-                  docData.agreement_parties[props.partyIndex].data.is_legal
-                "
-                :value="type.legal"
-              />
+              <input type="radio" v-model="party.data.is_legal" :value="type.legal" />
               <span><i class="pi pi-check"></i> {{ $t(type.title) }}</span>
             </label>
           </div>
         </div>
 
-        <stepName :num="2" :title="$t('personal_data')" />
+        <!-- Юрлицо: сначала организация, затем её руководитель -->
+        <template v-if="isLegal">
+          <stepName :num="2" :title="$t('legal_entity_data')" />
 
-        <div class="col-span-12">
-          <div class="custom-grid">
-            <div class="col-span-12 lg:col-span-3">
-              <div class="form-group-border active">
-                <i class="pi pi-user"></i>
-                <input
-                  v-model="docData.agreement_parties[props.partyIndex].iin"
-                  v-mask="'############'"
-                  @change="
-                    props.getUserById(
-                      props.partyIndex,
-                      $event.target.value,
-                      false,
-                    )
-                  "
-                  placeholder=" "
-                />
-                <label
-                  :class="{
-                    'label-error':
-                      errors[`agreement_parties.${props.partyIndex}.iin`],
-                  }"
-                >
-                  {{
-                    errors[`agreement_parties.${props.partyIndex}.iin`]
-                      ? $t("form.iin.required")
-                      : $t("form.iin.title")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12 lg:col-span-3">
-              <div class="form-group-border active">
-                <i class="pi pi-user"></i>
-                <input
-                  v-model="
-                    docData.agreement_parties[props.partyIndex].last_name
-                  "
-                  type="text"
-                  placeholder=" "
-                />
-                <label
-                  :class="{
-                    'label-error':
-                      errors[`agreement_parties.${props.partyIndex}.last_name`],
-                  }"
-                >
-                  {{
-                    errors[`agreement_parties.${props.partyIndex}.last_name`]
-                      ? $t("form.last_name.required")
-                      : $t("form.last_name.title")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12 lg:col-span-3">
-              <div class="form-group-border active">
-                <i class="pi pi-user"></i>
-                <input
-                  v-model="
-                    docData.agreement_parties[props.partyIndex].first_name
-                  "
-                  type="text"
-                  placeholder=" "
-                />
-                <label
-                  :class="{
-                    'label-error':
-                      errors[
-                        `agreement_parties.${props.partyIndex}.first_name`
-                      ],
-                  }"
-                >
-                  {{
-                    errors[`agreement_parties.${props.partyIndex}.first_name`]
-                      ? $t("form.name.required")
-                      : $t("form.name.title")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12 lg:col-span-3">
-              <div class="form-group-border active">
-                <i class="pi pi-user"></i>
-                <input
-                  v-model="
-                    docData.agreement_parties[props.partyIndex].given_name
-                  "
-                  type="text"
-                  placeholder=" "
-                />
-                <label>
-                  {{ $t("form.given_name.title") }}
-                </label>
-              </div>
-            </div>
-
-            <div
-              v-for="(level, locationIndex) in locationSelections"
-              :key="locationIndex"
-              class="col-span-12"
-              :class="getSelectionColumnClass(locationSelections.length)"
-            >
-              <div class="form-group-border select active label-active">
-                <i class="pi pi-map-marker"></i>
-
-                <select
-                  v-model="level.selectedId"
-                  @change="onSelectLocation(locationIndex)"
-                >
-                  <option disabled value="">
-                    {{ $t("form.select_a_point") }}
-                  </option>
-
-                  <option
-                    v-for="option in level.options"
-                    :key="option.location_id"
-                    :value="option.location_id"
-                  >
-                    {{ option.location_name }}
-                  </option>
-                </select>
-
-                <label
-                  :class="{
-                    'label-error':
-                      errors[
-                        `agreement_parties.${props.partyIndex}.data.location.id`
-                      ] && locationIndex === locationSelections.length - 1,
-                  }"
-                >
-                  {{ $t("form.select_a_point") }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12">
-              <div class="custom-grid">
-                <div
-                  v-if="
-                    docData.agreement_parties[props.partyIndex].data.location
-                      .is_district === true
-                  "
-                  class="col-span-12 lg:col-span-3"
-                >
-                  <div class="form-group-border active">
-                    <i class="pi pi-map-marker"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .location.village
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.location.village`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.location.village`
-                        ]
-                          ? $t("form.village.required")
-                          : $t("form.village.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="bi bi-signpost-split"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .location.street
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.location.street`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.location.street`
-                        ]
-                          ? $t("form.street.required")
-                          : $t("form.street.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="pi pi-home"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .location.house
-                      "
-                      type="text"
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.location.house`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.location.house`
-                        ]
-                          ? $t("form.house.required")
-                          : $t("form.house.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="bi bi-door-open"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .location.flat
-                      "
-                      type="number"
-                      placeholder=" "
-                    />
-                    <label>
-                      {{ $t("form.flat") }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="pi pi-mobile"></i>
-                    <input
-                      autoComplete="register-phone"
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data.phone
-                      "
-                      v-mask="'+7 (###) ###-####'"
-                      placeholder="+7 (___) ___-____"
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.phone`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.phone`
-                        ]
-                          ? $t("form.phone.required")
-                          : $t("form.phone.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-              </div>
+          <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+            <div class="form-group-border active">
+              <i class="pi pi-id-card" aria-hidden="true"></i>
+              <input
+                :id="`${uid}-bin`"
+                v-model="party.data.bin"
+                v-mask="'############'"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder=" "
+                :aria-invalid="hasError(key('data.bin')) ? 'true' : null"
+              />
+              <label :for="`${uid}-bin`" :class="{ 'label-error': hasError(key('data.bin')) }">
+                {{ errorText(key("data.bin"), party.data.bin, "form.bin") || $t("form.bin.title") }}
+              </label>
             </div>
           </div>
-        </div>
 
-        <div
-          v-if="
-            docData.agreement_parties[props.partyIndex].data.is_legal === true
-          "
-          class="col-span-12"
+          <div v-if="legalForms.length > 0" class="col-span-12 sm:col-span-6 lg:col-span-4">
+            <div class="form-group-border select active label-active">
+              <i class="pi pi-briefcase" aria-hidden="true"></i>
+              <select
+                :id="`${uid}-legal-form`"
+                v-model.number="party.data.legal_form_id"
+                :aria-invalid="hasError(key('data.legal_form_id')) ? 'true' : null"
+              >
+                <option disabled :value="null">{{ $t("form.select_legal_form") }}</option>
+                <option
+                  v-for="option in legalForms"
+                  :key="option.legal_form_id"
+                  :value="option.legal_form_id"
+                >
+                  {{ option.legal_form_name }}
+                </option>
+              </select>
+              <label
+                :for="`${uid}-legal-form`"
+                :class="{ 'label-error': hasError(key('data.legal_form_id')) }"
+              >
+                {{
+                  hasError(key("data.legal_form_id"))
+                    ? $t("form.select_legal_form")
+                    : $t("form.legal_form")
+                }}
+              </label>
+            </div>
+          </div>
+
+          <div class="col-span-12 lg:col-span-4">
+            <div class="form-group-border active">
+              <i class="pi pi-building" aria-hidden="true"></i>
+              <input
+                :id="`${uid}-company-name`"
+                v-model="party.data.company_name"
+                type="text"
+                placeholder=" "
+                :aria-invalid="hasError(key('data.company_name')) ? 'true' : null"
+              />
+              <label
+                :for="`${uid}-company-name`"
+                :class="{ 'label-error': hasError(key('data.company_name')) }"
+              >
+                {{
+                  errorText(key("data.company_name"), party.data.company_name, "form.company_name") ||
+                  $t("form.company_name.title")
+                }}
+              </label>
+            </div>
+          </div>
+
+          <p class="col-span-12 party-subtitle">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            {{ $t("organization_address") }}
+          </p>
+
+          <addressFields
+            v-model:location="party.data.company_location"
+            :locations="locations"
+            :errors="errors"
+            :errorPrefix="key('data.company_location')"
+            kind="office"
+          />
+
+          <stepName :num="3" :title="$t('head_of_organization')" />
+        </template>
+
+        <stepName v-else :num="2" :title="$t('personal_data')" />
+
+        <!-- Физлицо или руководитель юрлица; у руководителя рядом — должность -->
+        <personFields
+          :person="party"
+          :locations="locations"
+          :errors="errors"
+          :errorPrefix="key('')"
         >
-          <div class="custom-grid">
-            <stepName :num="3" :title="$t('legal_entity_data')" />
-
-            <div class="col-span-12 lg:col-span-3">
-              <div class="form-group-border active">
-                <i class="pi pi-id-card"></i>
-                <input
-                  v-model="docData.agreement_parties[props.partyIndex].data.bin"
-                  v-mask="'############'"
-                  placeholder=" "
-                />
-                <label
-                  :class="{
-                    'label-error':
-                      errors[`agreement_parties.${props.partyIndex}.data.bin`],
-                  }"
-                >
-                  {{
-                    errors[`agreement_parties.${props.partyIndex}.data.bin`]
-                      ? $t("form.bin.required")
-                      : $t("form.bin.title")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div v-if="legalForms.length > 0" class="col-span-12 lg:col-span-3">
+          <template v-if="isLegal && posts.length > 0" #extra>
+            <div class="col-span-12 lg:col-span-4">
               <div class="form-group-border select active label-active">
-                <i class="pi pi-id-card"></i>
+                <i class="pi pi-briefcase" aria-hidden="true"></i>
                 <select
-                  v-model.number="
-                    docData.agreement_parties[props.partyIndex].data
-                      .legal_form_id
-                  "
+                  :id="`${uid}-post`"
+                  v-model.number="party.data.post_type_id"
+                  :aria-invalid="hasError(key('data.post_type_id')) ? 'true' : null"
                 >
-                  <option disabled :value="null">
-                    {{ $t("form.select_legal_form") }}
-                  </option>
-                  <option
-                    v-for="option in legalForms"
-                    :key="option.legal_form_id"
-                    :value="option.legal_form_id"
-                  >
-                    {{ option.legal_form_name }}
-                  </option>
-                </select>
-                <label
-                  :class="{
-                    'label-error':
-                      errors[
-                        `agreement_parties.${props.partyIndex}.data.legal_form_id`
-                      ],
-                  }"
-                >
-                  {{
-                    errors[
-                      `agreement_parties.${props.partyIndex}.data.legal_form_id`
-                    ]
-                      ? $t("form.select_legal_form")
-                      : $t("form.legal_form")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div v-if="posts.length > 0" class="col-span-12 lg:col-span-3">
-              <div class="form-group-border select active label-active">
-                <i class="pi pi-id-card"></i>
-                <select
-                  v-model.number="
-                    docData.agreement_parties[props.partyIndex].data
-                      .post_type_id
-                  "
-                >
-                  <option disabled :value="null">
-                    {{ $t("form.select_post") }}
-                  </option>
+                  <option disabled :value="null">{{ $t("form.select_post") }}</option>
                   <option
                     v-for="option in posts"
                     :key="option.post_type_id"
@@ -427,669 +192,120 @@
                   </option>
                 </select>
                 <label
-                  :class="{
-                    'label-error':
-                      errors[
-                        `agreement_parties.${props.partyIndex}.data.post_type_id`
-                      ],
-                  }"
+                  :for="`${uid}-post`"
+                  :class="{ 'label-error': hasError(key('data.post_type_id')) }"
                 >
-                  {{
-                    errors[
-                      `agreement_parties.${props.partyIndex}.data.post_type_id`
-                    ]
-                      ? $t("form.select_post")
-                      : $t("form.post")
-                  }}
+                  {{ hasError(key("data.post_type_id")) ? $t("form.select_post") : $t("form.post") }}
                 </label>
               </div>
             </div>
-
-            <div class="col-span-12 lg:col-span-3">
-              <div class="form-group-border active">
-                <i class="pi pi-file"></i>
-                <input
-                  v-model="
-                    docData.agreement_parties[props.partyIndex].data
-                      .company_name
-                  "
-                  type="text"
-                  placeholder=" "
-                />
-                <label
-                  :class="{
-                    'label-error':
-                      errors[
-                        `agreement_parties.${props.partyIndex}.data.company_name`
-                      ],
-                  }"
-                >
-                  {{
-                    errors[
-                      `agreement_parties.${props.partyIndex}.data.company_name`
-                    ]
-                      ? $t("form.company_name.required")
-                      : $t("form.company_name.title")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div
-              v-for="(level, companyLocationIndex) in companyLocationSelections"
-              :key="companyLocationIndex"
-              class="col-span-12"
-              :class="getSelectionColumnClass(companyLocationSelections.length)"
-            >
-              <div class="form-group-border select active label-active">
-                <i class="pi pi-map-marker"></i>
-                <select
-                  v-model="level.selectedId"
-                  @change="onSelectCompanyLocation(companyLocationIndex)"
-                >
-                  <option disabled value="">
-                    {{ $t("form.select_a_point") }}
-                  </option>
-                  <option
-                    v-for="option in level.options"
-                    :key="option.location_id"
-                    :value="option.location_id"
-                  >
-                    {{ option.location_name }}
-                  </option>
-                </select>
-                <label
-                  :class="{
-                    'label-error':
-                      errors[
-                        `agreement_parties.${props.partyIndex}.data.company_location.id`
-                      ] &&
-                      companyLocationIndex ===
-                        companyLocationSelections.length - 1,
-                  }"
-                >
-                  {{ $t("form.select_a_point") }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12">
-              <div class="custom-grid">
-                <div
-                  v-if="
-                    docData.agreement_parties[props.partyIndex].data
-                      .company_location.is_district === true
-                  "
-                  class="col-span-12 lg:col-span-4"
-                >
-                  <div class="form-group-border active">
-                    <i class="pi pi-map-marker"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .company_location.village
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.company_location.village`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.company_location.village`
-                        ]
-                          ? $t("form.village.required")
-                          : $t("form.village.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-4">
-                  <div class="form-group-border active">
-                    <i class="bi bi-signpost-split"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .company_location.street
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.company_location.street`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.company_location.street`
-                        ]
-                          ? $t("form.street.required")
-                          : $t("form.street.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-4">
-                  <div class="form-group-border active">
-                    <i class="pi pi-building"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .company_location.building
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.company_location.building`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.company_location.building`
-                        ]
-                          ? $t("form.building.required")
-                          : $t("form.building.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-4">
-                  <div class="form-group-border active">
-                    <i class="bi bi-door-open"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .company_location.cabinet
-                      "
-                      type="number"
-                      placeholder=" "
-                    />
-                    <label>
-                      {{ $t("form.cabinet") }}
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </template>
+        </personFields>
 
         <div class="col-span-12">
-          <!--Имеется доверенное лицо-->
           <label class="custom-checkbox">
-            <input
-              type="checkbox"
-              v-model="
-                docData.agreement_parties[props.partyIndex].data.attorney
-                  .includes
-              "
-            />
+            <input type="checkbox" v-model="party.data.attorney.includes" />
             <span>{{ $t("form.attorney.is_available") }}</span>
           </label>
         </div>
 
-        <div
-          v-if="
-            docData.agreement_parties[props.partyIndex].data.attorney
-              .includes === true
-          "
-          class="col-span-12"
-        >
-          <div class="custom-grid">
-            <stepName :num="4" :title="$t('form.attorney.title')" />
+        <template v-if="party.data.attorney.includes === true">
+          <!-- Номер раздела без пропуска: у физлица нет раздела «Данные юрлица» -->
+          <stepName :num="isLegal ? 4 : 3" :title="$t('form.attorney.title')" />
 
-            <div class="col-span-12">
-              <div class="custom-grid">
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="pi pi-user"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.person.iin
-                      "
-                      v-mask="'############'"
-                      @change="
-                        props.getUserById(
-                          props.partyIndex,
-                          $event.target.value,
-                          true,
-                        )
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.person.iin`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.attorney.person.iin`
-                        ]
-                          ? $t("form.iin.required")
-                          : $t("form.iin.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
+          <personFields
+            :person="party.data.attorney.person"
+            :locations="locations"
+            :errors="errors"
+            :errorPrefix="key('data.attorney.person')"
+          />
 
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="pi pi-user"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.person.last_name
-                      "
-                      type="text"
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.person.last_name`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.attorney.person.last_name`
-                        ]
-                          ? $t("form.last_name.required")
-                          : $t("form.last_name.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="pi pi-user"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.person.first_name
-                      "
-                      type="text"
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.person.first_name`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.attorney.person.first_name`
-                        ]
-                          ? $t("form.name.required")
-                          : $t("form.name.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-3">
-                  <div class="form-group-border active">
-                    <i class="pi pi-user"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.person.given_name
-                      "
-                      type="text"
-                      placeholder=" "
-                    />
-                    <label>
-                      {{ $t("form.given_name.title") }}
-                    </label>
-                  </div>
-                </div>
-
-                <div
-                  v-for="(
-                    level, attorneyLocationIndex
-                  ) in attorneyLocationSelections"
-                  :key="attorneyLocationIndex"
-                  class="col-span-12"
-                  :class="
-                    getSelectionColumnClass(attorneyLocationSelections.length)
-                  "
+          <div v-if="attorneyTypes.length > 0" class="col-span-12 lg:col-span-4">
+            <div class="form-group-border select active label-active">
+              <i class="pi pi-file" aria-hidden="true"></i>
+              <select
+                :id="`${uid}-attorney-type`"
+                v-model.number="party.data.attorney.type_id"
+                :aria-invalid="hasError(key('data.attorney.type_id')) ? 'true' : null"
+              >
+                <option disabled :value="null">{{ $t("form.attorney.type.required") }}</option>
+                <option
+                  v-for="option in attorneyTypes"
+                  :key="option.attorney_type_id"
+                  :value="option.attorney_type_id"
                 >
-                  <div class="form-group-border select active label-active">
-                    <i class="pi pi-map-marker"></i>
-
-                    <select
-                      v-model="level.selectedId"
-                      @change="onSelectAttorneyLocation(attorneyLocationIndex)"
-                    >
-                      <option disabled value="">
-                        {{ $t("form.select_a_point") }}
-                      </option>
-
-                      <option
-                        v-for="option in level.options"
-                        :key="option.location_id"
-                        :value="option.location_id"
-                      >
-                        {{ option.location_name }}
-                      </option>
-                    </select>
-
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.id`
-                          ] &&
-                          attorneyLocationIndex ===
-                            attorneyLocationSelections.length - 1,
-                      }"
-                    >
-                      {{ $t("form.select_a_point") }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12">
-                  <div class="custom-grid">
-                    <div
-                      v-if="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.person.data.location.is_district === true
-                      "
-                      class="col-span-12 lg:col-span-3"
-                    >
-                      <div class="form-group-border active">
-                        <i class="pi pi-map-marker"></i>
-                        <input
-                          v-model="
-                            docData.agreement_parties[props.partyIndex].data
-                              .attorney.person.data.location.village
-                          "
-                          placeholder=" "
-                        />
-                        <label
-                          :class="{
-                            'label-error':
-                              errors[
-                                `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.village`
-                              ],
-                          }"
-                        >
-                          {{
-                            errors[
-                              `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.village`
-                            ]
-                              ? $t("form.village.required")
-                              : $t("form.village.title")
-                          }}
-                        </label>
-                      </div>
-                    </div>
-
-                    <div class="col-span-12 lg:col-span-3">
-                      <div class="form-group-border active">
-                        <i class="bi bi-signpost-split"></i>
-                        <input
-                          v-model="
-                            docData.agreement_parties[props.partyIndex].data
-                              .attorney.person.data.location.street
-                          "
-                          placeholder=" "
-                        />
-                        <label
-                          :class="{
-                            'label-error':
-                              errors[
-                                `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.street`
-                              ],
-                          }"
-                        >
-                          {{
-                            errors[
-                              `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.street`
-                            ]
-                              ? $t("form.street.required")
-                              : $t("form.street.title")
-                          }}
-                        </label>
-                      </div>
-                    </div>
-
-                    <div class="col-span-12 lg:col-span-3">
-                      <div class="form-group-border active">
-                        <i class="pi pi-home"></i>
-                        <input
-                          v-model="
-                            docData.agreement_parties[props.partyIndex].data
-                              .attorney.person.data.location.house
-                          "
-                          type="text"
-                          placeholder=" "
-                        />
-                        <label
-                          :class="{
-                            'label-error':
-                              errors[
-                                `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.house`
-                              ],
-                          }"
-                        >
-                          {{
-                            errors[
-                              `agreement_parties.${props.partyIndex}.data.attorney.person.data.location.house`
-                            ]
-                              ? $t("form.house.required")
-                              : $t("form.house.title")
-                          }}
-                        </label>
-                      </div>
-                    </div>
-
-                    <div class="col-span-12 lg:col-span-3">
-                      <div class="form-group-border active">
-                        <i class="bi bi-door-open"></i>
-                        <input
-                          v-model="
-                            docData.agreement_parties[props.partyIndex].data
-                              .attorney.person.data.location.flat
-                          "
-                          type="number"
-                          placeholder=" "
-                        />
-                        <label>
-                          {{ $t("form.flat") }}
-                        </label>
-                      </div>
-                    </div>
-
-                    <div class="col-span-12 lg:col-span-3">
-                      <div class="form-group-border active">
-                        <i class="pi pi-mobile"></i>
-                        <input
-                          autoComplete="register-phone"
-                          v-model="
-                            docData.agreement_parties[props.partyIndex].data
-                              .attorney.person.data.phone
-                          "
-                          v-mask="'+7 (###) ###-####'"
-                          placeholder="+7 (___) ___-____"
-                        />
-                        <label
-                          :class="{
-                            'label-error':
-                              errors[
-                                `agreement_parties.${props.partyIndex}.data.attorney.person.data.phone`
-                              ],
-                          }"
-                        >
-                          {{
-                            errors[
-                              `agreement_parties.${props.partyIndex}.data.attorney.person.data.phone`
-                            ]
-                              ? $t("form.phone.required")
-                              : $t("form.phone.title")
-                          }}
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  v-if="attorneyTypes.length > 0"
-                  class="col-span-12 lg:col-span-4"
-                >
-                  <div class="form-group-border select active label-active">
-                    <i class="pi pi-id-card"></i>
-                    <select
-                      v-model.number="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.type_id
-                      "
-                    >
-                      <option disabled :value="null">
-                        {{ $t("form.attorney.type.required") }}
-                      </option>
-                      <option
-                        v-for="option in attorneyTypes"
-                        :key="option.attorney_type_id"
-                        :value="option.attorney_type_id"
-                      >
-                        {{ option.attorney_type_name }}
-                      </option>
-                    </select>
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.type_id`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.attorney.type_id`
-                        ]
-                          ? $t("form.attorney.type.required")
-                          : $t("form.attorney.type.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-
-                <div class="col-span-12 lg:col-span-4">
-                  <div class="form-group-border active">
-                    <i class="pi pi-file"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.num
-                      "
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.num`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.attorney.num`
-                        ]
-                          ? $t("form.attorney.num.required")
-                          : $t("form.attorney.num.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-                <div class="col-span-12 lg:col-span-4">
-                  <div class="form-group-border active">
-                    <i class="pi pi-calendar"></i>
-                    <input
-                      v-model="
-                        docData.agreement_parties[props.partyIndex].data
-                          .attorney.date
-                      "
-                      type="date"
-                      placeholder=" "
-                    />
-                    <label
-                      :class="{
-                        'label-error':
-                          errors[
-                            `agreement_parties.${props.partyIndex}.data.attorney.date`
-                          ],
-                      }"
-                    >
-                      {{
-                        errors[
-                          `agreement_parties.${props.partyIndex}.data.attorney.date`
-                        ]
-                          ? $t("form.attorney.date.required")
-                          : $t("form.attorney.date.title")
-                      }}
-                    </label>
-                  </div>
-                </div>
-              </div>
+                  {{ option.attorney_type_name }}
+                </option>
+              </select>
+              <label
+                :for="`${uid}-attorney-type`"
+                :class="{ 'label-error': hasError(key('data.attorney.type_id')) }"
+              >
+                {{
+                  hasError(key("data.attorney.type_id"))
+                    ? $t("form.attorney.type.required")
+                    : $t("form.attorney.type.title")
+                }}
+              </label>
             </div>
           </div>
-        </div>
 
-        <div class="col-span-12">
-          <!--Участвует в договоре медиации-->
-          <label
-            class="custom-checkbox"
-            :class="{ 'opacity-60 pointer-events-none': contractLocked }"
-            :title="contractLocked ? $t('pages.documents.contract.locked.short') : null"
-          >
-            <input
-              type="checkbox"
-              :disabled="contractLocked"
-              v-model="
-                docData.agreement_parties[props.partyIndex].data.contract
-                  .includes
-              "
-            />
-            <span>{{ $t("pages.documents.contract.includes") }}</span>
-          </label>
-        </div>
+          <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+            <div class="form-group-border active">
+              <i class="pi pi-hashtag" aria-hidden="true"></i>
+              <input
+                :id="`${uid}-attorney-num`"
+                v-model="party.data.attorney.num"
+                type="text"
+                placeholder=" "
+                :aria-invalid="hasError(key('data.attorney.num')) ? 'true' : null"
+              />
+              <label
+                :for="`${uid}-attorney-num`"
+                :class="{ 'label-error': hasError(key('data.attorney.num')) }"
+              >
+                {{
+                  errorText(key("data.attorney.num"), party.data.attorney.num, "form.attorney.num") ||
+                  $t("form.attorney.num.title")
+                }}
+              </label>
+            </div>
+          </div>
+
+          <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+            <div class="form-group-border active">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <input
+                :id="`${uid}-attorney-date`"
+                v-model="party.data.attorney.date"
+                type="date"
+                placeholder=" "
+                :aria-invalid="hasError(key('data.attorney.date')) ? 'true' : null"
+              />
+              <label
+                :for="`${uid}-attorney-date`"
+                :class="{ 'label-error': hasError(key('data.attorney.date')) }"
+              >
+                {{
+                  errorText(key("data.attorney.date"), party.data.attorney.date, "form.attorney.date") ||
+                  $t("form.attorney.date.title")
+                }}
+              </label>
+            </div>
+          </div>
+        </template>
       </div>
     </div>
   </div>
 </template>
+
 <script setup>
-import { onMounted } from "vue";
-import { useLocationSelect } from "../../composables/useLocationSelect";
+import { computed, ref, toRefs, watch } from "vue";
 import stepName from "../ui/stepName.vue";
+import addressFields from "./addressFields.vue";
+import personFields from "./personFields.vue";
+import { useFieldError } from "../../composables/useFieldError";
+import { uniqueId } from "../../utils/uniqueId";
 
 // Договор уже подписан — состав его сторон не меняется
 const contractLocked = inject("contractLocked", ref(false));
@@ -1134,122 +350,114 @@ const props = defineProps({
     type: Function,
     required: true,
   },
+
+  // Сторона добавлена кнопкой «Добавить сторону» — коротко подсветить её
+  highlightOnMount: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const highlight = ref(true);
-const removeItemIndex = ref(null);
+const { errors, locations, legalForms, posts, attorneyTypes, subjectTypes, docData } =
+  toRefs(props);
 
-const {
-  errors,
-  locations,
-  legalForms,
-  posts,
-  attorneyTypes,
-  subjectTypes,
-  docData,
-} = toRefs(props);
+const { t } = useI18n();
+const uid = uniqueId("party");
+const { hasError, errorText } = useFieldError(errors);
 
-const deleteParty = (index) => {
-  const parties = docData.value.agreement_parties;
+const party = computed(() => docData.value.agreement_parties[props.partyIndex]);
+const isLegal = computed(() => party.value?.data?.is_legal === true);
 
+// Ключ ошибки поля этой стороны; key("") — префикс самой стороны
+const key = (path) =>
+  path ? `agreement_parties.${props.partyIndex}.${path}` : `agreement_parties.${props.partyIndex}`;
+
+/* ---------- Шапка: сворачивание и сводка ---------- */
+
+const collapsed = ref(false);
+
+// «Иванов Иван · ИИН 900101300123»; у юрлица — название организации
+const summary = computed(() => {
+  const p = party.value;
+  const name = isLegal.value && p?.data?.company_name
+    ? p.data.company_name
+    : [p?.last_name, p?.first_name].filter(Boolean).join(" ");
+  const parts = [name, p?.iin ? `${t("form.iin.title")} ${p.iin}` : ""].filter(Boolean);
+
+  return parts.length ? parts.join(" · ") : t("pages.documents.party_card.not_filled");
+});
+
+const hasPartyErrors = computed(() => {
+  const prefix = `agreement_parties.${props.partyIndex}.`;
+
+  return Object.keys(errors.value || {}).some((errorKey) => errorKey.startsWith(prefix));
+});
+
+// Ошибки в свёрнутой стороне — разворачиваем, чтобы их было видно
+watch(hasPartyErrors, (value) => {
+  if (value) collapsed.value = false;
+});
+
+/* ---------- Подсветка новой стороны и удаление ---------- */
+
+// Значение берём один раз: подсветка нужна только в момент появления
+const highlight = ref(props.highlightOnMount);
+const removing = ref(false);
+
+// Удаление: сначала анимация исчезновения, по её окончании — убираем сторону из списка.
+// Ищем сторону по объекту, а не по номеру: номер мог измениться за время анимации.
+let removeFallback = null;
+
+const deleteParty = () => {
   // Минимум 2 участника
-  if (parties.length <= 2) return;
+  if (removing.value || docData.value.agreement_parties.length <= 2) return;
 
-  // Проверка индекса
-  if (!Number.isInteger(index) || index < 0 || index >= parties.length) {
-    return;
-  }
+  removing.value = true;
 
-  removeItemIndex.value = index;
+  // Если анимация не сработает (например, отключена в системе) — удаляем всё равно
+  removeFallback = setTimeout(removeParty, 1200);
+};
 
-  setTimeout(() => {
+const removeParty = () => {
+  clearTimeout(removeFallback);
+
+  const parties = docData.value.agreement_parties;
+  const index = parties.indexOf(party.value);
+
+  if (index !== -1 && parties.length > 2) {
     parties.splice(index, 1);
-  }, 500); // время должно совпадать с CSS-анимацией
+  }
 };
 
-const getSelectionColumnClass = (selectionCount) => {
-  if (selectionCount <= 1) {
-    return "lg:col-span-12";
-  }
+const onAnimationEnd = (event) => {
+  // Только своя анимация, не всплывшая от вложенных элементов
+  if (event.target !== event.currentTarget) return;
 
-  if (selectionCount === 2) {
-    return "lg:col-span-6";
+  if (removing.value) {
+    removeParty();
+  } else {
+    highlight.value = false;
   }
-
-  if (selectionCount === 3) {
-    return "lg:col-span-4";
-  }
-
-  return "lg:col-span-3";
 };
 
-const locationModel = computed({
-  get: () => docData.value.agreement_parties[props.partyIndex].data.location,
-  set: (val) => {
-    docData.value.agreement_parties[props.partyIndex].data.location = val;
-  },
-});
+/* ---------- Поиск по ИИН ---------- */
 
-const companyLocationModel = computed({
-  get: () =>
-    docData.value.agreement_parties[props.partyIndex].data.company_location,
-  set: (val) => {
-    docData.value.agreement_parties[props.partyIndex].data.company_location =
-      val;
-  },
-});
-
-const attorneyLocationModel = computed({
-  get: () =>
-    docData.value.agreement_parties[props.partyIndex].data.attorney.person.data
-      .location,
-  set: (val) => {
-    docData.value.agreement_parties[
-      props.partyIndex
-    ].data.attorney.person.data.location = val;
-  },
-});
-
-const {
-  selections: locationSelections,
-  init: initLocation,
-  onSelect: onSelectLocation,
-} = useLocationSelect({
-  treeRef: locations,
-  modelRef: locationModel,
-});
-
-const {
-  selections: companyLocationSelections,
-  init: initCompanyLocation,
-  onSelect: onSelectCompanyLocation,
-} = useLocationSelect({
-  treeRef: locations,
-  modelRef: companyLocationModel,
-});
-
-const {
-  selections: attorneyLocationSelections,
-  init: initAttorneyLocation,
-  onSelect: onSelectAttorneyLocation,
-} = useLocationSelect({
-  treeRef: locations,
-  modelRef: attorneyLocationModel,
-});
-
+// Как только введены все 12 цифр. Подстановка данных не меняет ИИН — повторного поиска не будет.
 watch(
-  () => locations.value,
-  () => {
-    initLocation();
-    initCompanyLocation();
-    initAttorneyLocation();
+  () => party.value?.iin,
+  (iin, prevIin) => {
+    if (iin?.length === 12 && iin !== prevIin) {
+      props.getUserById(props.partyIndex, iin, false);
+    }
   },
-  { immediate: true },
 );
 
-onMounted(() => {
-  setTimeout(() => {
-    highlight.value = false;
-  }, 100);
-});
+watch(
+  () => party.value?.data?.attorney?.person?.iin,
+  (iin, prevIin) => {
+    if (iin?.length === 12 && iin !== prevIin) {
+      props.getUserById(props.partyIndex, iin, true);
+    }
+  },
+);
 </script>
