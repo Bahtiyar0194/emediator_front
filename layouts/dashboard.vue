@@ -57,6 +57,22 @@
     </div>
 
     <toastContainer />
+
+    <!-- Политика конфиденциальности: открывается из согласия при подписании (signButtons) -->
+    <modal
+      :show="policyModalIsVisible"
+      :onClose="() => (policyModalIsVisible = false)"
+      :className="'modal-full'"
+      :showLoader="false"
+      :closeOnClickSelf="true"
+    >
+      <template v-slot:header_content>
+        <h3>{{ $t("pages.privacy-policy.title") }}</h3>
+      </template>
+      <template v-slot:body_content>
+        <policyContent />
+      </template>
+    </modal>
   </div>
 </template>
 
@@ -67,10 +83,18 @@ import { useRoute } from "nuxt/app";
 import roleProvider from "../components/ui/roleProvider.vue";
 import breadcrumb from "../components/ui/breadcrumb.vue";
 import toastContainer from "../components/ui/toastContainer.vue";
+import modal from "../components/ui/modal.vue";
+import policyContent from "../components/privacy-policy/content.vue";
 
 const authUser = useSanctumUser();
 const menuWrapper = ref(null);
 const showMenu = ref(false);
+
+const policyModalIsVisible = ref(false);
+
+provide("openPolicyModal", () => {
+  policyModalIsVisible.value = true;
+});
 
 const dashboardMenu = [
   {
