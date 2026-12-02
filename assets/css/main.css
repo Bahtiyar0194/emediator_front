@@ -211,7 +211,8 @@
     --accent-soft: rgb(86 164 255 / 14%);
     --focus-ring: rgb(86 164 255 / 24%);
     --shell-header-height: 4.0625rem;
-    --shell-sidebar-width: 4rem;
+    /* Свёрнутое меню: квадратная кнопка 2.75rem + отступы 2×0.5rem */
+    --shell-sidebar-width: 3.75rem;
     --shell-content-gap: 0.75rem;
     --shell-content-top-offset: 0.8rem;
     --shell-safe-top: env(safe-area-inset-top, 0px);
@@ -679,12 +680,12 @@ input[type=text]:disabled, input[type=number]:disabled {
    @apply text-inactive;
 }
 
+/* ===== Таблицы (.table > table) ===== */
 .table{
-    @apply w-full relative overflow-x-auto rounded-xl shadow-md flex border-inactive;
+    @apply w-full relative flex overflow-x-auto rounded-2xl border;
     background-color: var(--surface-color);
     border-color: var(--border-color);
-    box-shadow: var(--shadow-card);
-    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-soft);
 }
 
 .table:has(.overlay) {
@@ -696,87 +697,90 @@ input[type=text]:disabled, input[type=number]:disabled {
 }
 
 .table table{
-    @apply w-full overflow-hidden relative;
+    @apply w-full relative border-separate;
+    border-spacing: 0;
+    /* Цвет — на таблицу, а не на ячейки: классы цвета на <td> (статусы) должны побеждать */
+    color: var(--text-color);
 }
 
-.table table thead{
-    @apply border-b-inactive bg-active;
-    background-color: var(--surface-muted);
-}
-
-.table table tbody tr{
-    @apply bg-active;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.table table tbody tr:nth-child(odd){
-    @apply bg-inactive;
-    background-color: color-mix(in srgb, var(--surface-muted) 76%, transparent);
-}
-
-.table table thead tr th{
-    @apply px-4 py-3 text-left font-medium tracking-wider;
+/* Шапка: мелкие заглавные подписи на приглушённом фоне */
+.table table thead th{
+    @apply px-4 py-3 text-left align-middle text-xs font-semibold uppercase tracking-wider whitespace-nowrap select-none;
     color: var(--text-muted);
+    background-color: var(--surface-muted);
+    border-bottom: 1px solid var(--border-strong);
+    transition: color 0.2s ease;
 }
 
+/* Сортируемая колонка (components/ui/sortTableHead.vue) */
+.table table thead th.sortable:hover{
+    color: var(--text-color);
+}
+
+.table table thead th.sorted{
+    @apply text-corp;
+}
+
+.table table tbody td{
+    @apply px-4 py-3 align-middle;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.table table tbody tr:last-child > td{
+    @apply border-b-0;
+}
+
+/* Полосы — едва заметные, чтобы не спорить с подсветкой строки */
+.table.table-striped table tbody tr:nth-child(even) > td{
+    background-color: color-mix(in srgb, var(--surface-muted) 55%, transparent);
+}
+
+/* Кликабельные строки: подсветка и акцентная полоса слева */
 .table.selectable table tbody tr{
-    @apply cursor-pointer duration-200;
+    @apply cursor-pointer outline-none;
 }
 
-.table.selectable table tbody tr:hover,
-.table.selectable table tbody tr:focus-visible{
-    @apply bg-corp-100;
+.table.selectable table tbody tr:hover > td,
+.table.selectable table tbody tr:focus-visible > td{
+    background-color: var(--accent-soft);
 }
 
-.table.selectable table tbody tr:focus-visible{
-    @apply outline-none;
-    box-shadow: inset 0 0 0 2px theme('colors.accent.300');
+.table.selectable table tbody tr:hover > td:first-child,
+.table.selectable table tbody tr:focus-visible > td:first-child{
+    box-shadow: inset 3px 0 0 var(--accent-color);
 }
 
-.table.selectable.success table tbody tr:hover{
-    @apply bg-success-100;
+/* Фокус с клавиатуры: рамка сверху и снизу строки (у первой ячейки — плюс полоса) */
+.table.selectable table tbody tr:focus-visible > td{
+    box-shadow: inset 0 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
 }
 
-.table.selectable table tbody tr:hover > td{
-    @apply text-dark-500;
+.table.selectable table tbody tr:focus-visible > td:first-child{
+    box-shadow: inset 3px 0 0 var(--accent-color), inset 0 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
 }
 
-.table table tbody tr td{
-    @apply px-4 py-3;
-    border-color: var(--border-color);
+.table.selectable.success table tbody tr:hover > td{
+    background-color: rgb(34 197 94 / 12%);
 }
 
-.table.table-sm table thead tr th{
-    @apply px-3 py-2 text-sm;
+.table.selectable.success table tbody tr:hover > td:first-child{
+    box-shadow: inset 3px 0 0 theme('colors.green.500');
 }
 
-.table.table-sm table tbody tr td{
-    @apply px-3 py-2 text-sm;
+/* Компактная */
+.table.table-sm table thead th{
+    @apply px-3 py-2.5;
 }
 
-.table.bordered{
-    @apply border-inactive;
+.table.table-sm table tbody td{
+    @apply px-3 py-2.5 text-sm;
 }
 
-.table.bordered table tbody tr{
-    @apply border-b-inactive;
-}
-
-.table.bordered table tbody tr:last-child{
-    @apply border-none;
-}
-
-.table.bordered table thead tr th,
-.table.bordered table thead tr td,
-.table.bordered table tbody tr th,
-.table.bordered table tbody tr td{
-    @apply border-r-inactive;
-}
-.table.bordered table thead tr th:last-child,
-.table.bordered table thead tr td:last-child,
-.table.bordered table tbody tr th:last-child,
-.table.bordered table tbody tr td:last-child{
-    @apply border-none;
+/* С вертикальными разделителями */
+.table.bordered table thead th:not(:last-child),
+.table.bordered table tbody td:not(:last-child){
+    border-right: 1px solid var(--border-color);
 }
 
 form code{
@@ -1375,12 +1379,132 @@ select.error:has(option:checked:disabled) {
     animation: 0.75s linear infinite spinner-border;
 }
 
-.pagination-wrap{
-    @apply flex items-center flex-wrap gap-x-2 gap-y-4;
+/* ===== Пагинация (components/ui/pagination.vue) ===== */
+.pagination-bar{
+    /* Высота «капсулы» страниц: кнопка 2.25rem + отступы 2×0.25rem + рамка 2×1px.
+       Под неё же подогнан select лимита */
+    --pagination-h: calc(2.25rem + 0.5rem + 2px);
+    @apply flex w-full flex-col items-center gap-3;
 }
 
+/* Планшет и шире: «Показано» слева, страницы строго по центру, лимит справа */
+@media (min-width: 768px){
+    .pagination-bar{
+        @apply grid w-full items-center gap-4;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .pagination-info{
+        @apply justify-self-start;
+    }
+
+    .pagination{
+        grid-column: 2;
+    }
+
+    .pagination-limit{
+        grid-column: 3;
+        @apply justify-self-end;
+    }
+}
+
+.pagination-info{
+    @apply mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+/* Кнопки страниц в общей «капсуле» */
 .pagination{
-    @apply flex flex-wrap gap-2 items-start;
+    @apply flex items-center gap-1 p-1 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    box-shadow: var(--shadow-soft);
+}
+
+.pagination-btn{
+    @apply inline-flex items-center justify-center min-w-[2.25rem] h-9 px-2 rounded-lg text-sm font-medium tabular-nums cursor-pointer select-none outline-none;
+    color: var(--text-color);
+    background-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagination-btn > i{
+    @apply text-xs;
+}
+
+.pagination-btn:not(:disabled):not(.active):hover{
+    @apply text-corp;
+    background-color: var(--accent-soft);
+}
+
+.pagination-btn:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.pagination-btn.active{
+    @apply text-white font-semibold cursor-default bg-corp;
+    box-shadow: 0 6px 14px -8px rgb(86 164 255 / 80%);
+}
+
+.pagination-btn:disabled{
+    @apply cursor-not-allowed opacity-35;
+}
+
+.pagination-dots{
+    @apply inline-flex items-end justify-center w-6 h-9 pb-2 text-sm select-none;
+    color: var(--text-muted);
+}
+
+/* «3 / 10» — только на телефоне, вместо списка номеров */
+.pagination-counter{
+    @apply hidden px-2 text-sm font-semibold tabular-nums whitespace-nowrap;
+    color: var(--text-color);
+}
+
+@media (max-width: 639px){
+    .pagination-num,
+    .pagination-dots{
+        @apply hidden;
+    }
+
+    .pagination-counter{
+        @apply inline-block;
+    }
+}
+
+/* Лимит на страницу: подпись слева, компактный select справа */
+.pagination-limit{
+    @apply flex items-center gap-2 mb-0 text-sm whitespace-nowrap;
+    color: var(--text-muted);
+}
+
+.pagination-limit-select{
+    @apply relative inline-flex items-center;
+}
+
+.pagination-limit-select > select{
+    @apply pl-3 pr-8 rounded-xl border text-sm font-medium cursor-pointer appearance-none outline-none;
+    height: var(--pagination-h);
+    /* Фиксированная ширина: не зависит от самого длинного варианта; «Без ограничении» — с многоточием */
+    @apply w-[7.5rem] truncate;
+    color: var(--text-color);
+    border-color: var(--border-strong);
+    background-color: var(--surface-color);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagination-limit-select > select:hover{
+    @apply border-accent-300;
+}
+
+.pagination-limit-select > select:focus-visible{
+    @apply border-accent-300;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.pagination-limit-select > i{
+    @apply absolute right-3 text-[10px] pointer-events-none;
+    color: var(--text-muted);
 }
 
 .per-page-select{
@@ -1793,60 +1917,394 @@ select.error:has(option:checked:disabled) {
     @apply text-corp;
 }
 
-.steps{
-    @apply relative;
+/* ===== Иконка карточки «Требует действия» (pages/dashboard/index.vue) =====
+   Цвет — из класса статуса (text-warning, text-corp, text-success), подложка — он же, полупрозрачный */
+.summary-icon{
+    @apply flex shrink-0 items-center justify-center w-12 h-12 rounded-xl;
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
 }
 
-.steps > .progress{
-    @apply absolute my-0 top-5 border-0
+.summary-icon > i{
+    @apply text-2xl;
 }
 
-.steps-wrap{
-    @apply flex justify-between items-baseline w-full mb-4;
+/* ===== Карточка стороны в форме соглашения (components/documents/partyForm.vue) ===== */
+.party-card{
+    @apply overflow-hidden;
 }
 
-.step-item{
-    @apply bg-active flex items-center justify-center flex-col gap-y-2 text-center font-medium text-xs md:text-base w-min md:w-auto z-10 text-inactive px-2 lg:px-4;
+/* Шапка: слева — кнопка сворачивания со сводкой, справа — договор и удаление */
+.party-card-head{
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-5 border-b;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
 }
 
-.step-item.xs{
-    @apply text-[10px] md:text-xs 
+.party-card-toggle{
+    @apply flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0 text-left rounded-lg outline-none cursor-pointer;
 }
 
-.step-item:first-child{
-    @apply pl-0;
+.party-card-toggle:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.step-item:last-child{
-    @apply pr-0;
+.party-card-chevron{
+    @apply text-sm shrink-0;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
 }
 
-.step-icon{
-    @apply rounded-full bg-active border-inactive text-inactive w-10 h-10 flex justify-center items-center text-xl text-center;
+.party-card-chevron.collapsed{
+    transform: rotate(-90deg);
 }
 
-.step-item.xs .step-icon{
-    @apply w-8 h-8 text-lg;
+.party-card-title{
+    @apply text-lg font-semibold whitespace-nowrap;
+    color: var(--text-color);
 }
 
-.step-item.current, .step-item.completed{
-    @apply text-active;
+.party-card-summary{
+    @apply text-sm min-w-0 truncate;
+    color: var(--text-muted);
 }
 
-.step-item.current .step-icon{
-    @apply bg-inactive text-active;
+.party-card-error{
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-red-500 whitespace-nowrap;
+    background-color: rgb(239 68 68 / 12%);
 }
 
-.step-item.completed .step-icon{
-    @apply bg-success border-success text-white;
+.party-card-actions{
+    @apply flex flex-wrap items-center gap-3;
 }
 
-.step-item.failed .step-icon{
-    @apply bg-danger border-danger text-white;
+/* Подзаголовок внутри раздела: «Адрес проживания», «Адрес организации» */
+.party-subtitle{
+    @apply flex items-center gap-1.5 -mb-1 text-xs font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
 }
 
-.step-item.warning .step-icon{
-    @apply bg-warning border-warning text-white;
+@media (prefers-reduced-motion: reduce){
+    .party-card-chevron{
+        transition: none;
+    }
+}
+
+/* ===== Скелетоны (заглушки на время загрузки) ===== */
+.skeleton{
+    @apply relative block overflow-hidden rounded-md;
+    background-color: var(--border-strong);
+    opacity: 0.55;
+}
+
+/* Бегущий блик слева направо */
+.skeleton::after{
+    content: "";
+    @apply absolute inset-0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 55%), transparent);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.dark .skeleton::after{
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent);
+}
+
+@keyframes skeleton-shimmer{
+    100%{ transform: translateX(100%); }
+}
+
+/* Строка текста */
+.skeleton-text{
+    @apply h-3 rounded-full;
+}
+
+/* Аватар, иконка */
+.skeleton-circle{
+    @apply rounded-full shrink-0;
+}
+
+/* Статус-бейдж */
+.skeleton-badge{
+    @apply h-6 rounded-full;
+}
+
+/* Строки-заглушки не кликаются и не подсвечиваются */
+.table table tbody tr.skeleton-row{
+    @apply pointer-events-none;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .skeleton::after{
+        animation: none;
+    }
+}
+
+/* ===== Карточка подписанта (components/documents/userSignCard.vue) ===== */
+.sign-card-list{
+  @apply flex flex-col gap-3 list-none p-0 m-0;
+}
+
+/* В списке с разделителями (pages/document.vue) карточка сама себе граница */
+.list-group > li.sign-card-item{
+  @apply py-1.5 border-0;
+}
+
+.sign-card{
+  @apply relative rounded-xl border p-3 sm:p-4 overflow-hidden;
+  --sign-color: theme('colors.amber.500');
+  --sign-soft: rgb(245 158 11 / 12%);
+  border-color: var(--border-color);
+  background-color: var(--surface-color);
+}
+
+.sign-card.signed{
+  --sign-color: theme('colors.green.500');
+  --sign-soft: rgb(34 197 94 / 12%);
+}
+
+/* Цветная полоса статуса слева */
+.sign-card::before{
+  content: "";
+  @apply absolute left-0 top-0 bottom-0 w-1;
+  background-color: var(--sign-color);
+}
+
+.sign-card-head{
+  @apply flex items-center gap-2 mb-2;
+}
+
+.sign-card-icon{
+  @apply flex shrink-0 items-center justify-center w-7 h-7 rounded-full;
+  color: var(--sign-color);
+  background-color: var(--sign-soft);
+}
+
+.sign-card-icon > i{
+  @apply text-xs font-bold;
+}
+
+.sign-card-role{
+  @apply flex-1 min-w-0 truncate text-xs font-semibold uppercase tracking-wider;
+  color: var(--text-muted);
+}
+
+.sign-card-status{
+  @apply shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap;
+  color: var(--sign-color);
+  background-color: var(--sign-soft);
+}
+
+.sign-card-body{
+  @apply flex flex-col gap-1;
+}
+
+.sign-card-name{
+  @apply mb-0 font-semibold leading-snug break-words;
+  color: var(--text-color);
+}
+
+.sign-card-meta{
+  @apply flex flex-wrap items-baseline gap-1.5 mb-0 text-xs;
+  color: var(--text-muted);
+}
+
+.sign-card-meta > b{
+  @apply font-semibold tabular-nums;
+  color: var(--text-color);
+}
+
+/* Представитель — вложенный блок под доверителем */
+.sign-card-attorney{
+  @apply flex flex-col gap-1 mt-2 rounded-lg p-2.5;
+  background-color: var(--surface-muted);
+}
+
+.sign-card-sublabel{
+  @apply flex items-center gap-1.5 text-xs font-medium;
+  color: var(--text-muted);
+}
+
+.sign-card-date{
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-2 mb-0 pt-2 border-t text-xs;
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+.sign-card-date > b{
+  @apply font-semibold tabular-nums;
+  color: var(--text-color);
+}
+
+/* ===== Шаги мастера (components/ui/steps.vue) ===== */
+.stepper{
+  @apply relative mb-5 mt-1 rounded-2xl border px-3 py-4 sm:px-5 sm:py-5;
+  --stepper-dot: 2.5rem;
+  --stepper-gap: 0.5rem;
+  --stepper-done: theme('colors.green.500');
+  /* Ровный фон карточки без градиента */
+  border-color: var(--border-color);
+  background-color: var(--surface-muted);
+}
+
+.stepper.compact{
+  --stepper-dot: 2.25rem;
+}
+
+.stepper-list{
+  @apply flex items-start list-none p-0 m-0;
+}
+
+.stepper-item{
+  @apply relative flex-1 flex flex-col items-center gap-2.5 text-center min-w-0;
+}
+
+/* Линия от кружка до следующего кружка, с отступом от обоих */
+.stepper-line{
+  @apply absolute h-[3px] rounded-full overflow-hidden;
+  top: calc(var(--stepper-dot) / 2 - 1.5px);
+  left: calc(50% + var(--stepper-dot) / 2 + var(--stepper-gap));
+  right: calc(-50% + var(--stepper-dot) / 2 + var(--stepper-gap));
+  background-color: var(--border-strong);
+}
+
+.stepper-line::after{
+  content: "";
+  @apply absolute inset-0 rounded-full origin-left;
+  background: linear-gradient(90deg, var(--stepper-done), var(--accent-color));
+  transform: scaleX(0);
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stepper-item.completed .stepper-line::after{
+  transform: scaleX(1);
+}
+
+/* От текущего шага к следующему — начало пути */
+.stepper-item.current .stepper-line::after{
+  background: linear-gradient(90deg, var(--accent-color), transparent);
+  transform: scaleX(0.5);
+}
+
+.stepper-dot{
+  @apply relative z-10 flex shrink-0 items-center justify-center rounded-full text-sm font-semibold select-none;
+  width: var(--stepper-dot);
+  height: var(--stepper-dot);
+  color: var(--text-muted);
+  background-color: var(--surface-color);
+  border: 2px solid var(--border-strong);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stepper-dot > i{
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stepper-item.current .stepper-dot{
+  @apply text-white;
+  border-color: transparent;
+  background: linear-gradient(135deg, #8cc2ff, var(--accent-color) 55%, #2f86f0);
+  /* Градиент — на весь круг, включая прозрачную рамку: иначе он повторяется
+     под рамкой и внутри круга виден квадратный стык */
+  background-origin: border-box;
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 10px 22px -10px rgb(86 164 255 / 75%);
+}
+
+/* Мягкая пульсация вокруг текущего шага */
+.stepper-item.current .stepper-dot::before{
+  content: "";
+  @apply absolute inset-0 rounded-full pointer-events-none;
+  animation: stepper-pulse 2.4s ease-out infinite;
+}
+
+@keyframes stepper-pulse{
+  0%{ box-shadow: 0 0 0 0 rgb(86 164 255 / 45%); }
+  70%, 100%{ box-shadow: 0 0 0 12px rgb(86 164 255 / 0%); }
+}
+
+.stepper-item.completed .stepper-dot{
+  @apply text-white;
+  border-color: transparent;
+  background-color: var(--stepper-done);
+  box-shadow: 0 8px 18px -10px rgb(34 197 94 / 75%);
+}
+
+.stepper-text{
+  @apply flex flex-col items-center gap-0.5 px-1 min-w-0 max-w-[13rem];
+}
+
+.stepper-caption{
+  @apply text-[11px] font-semibold uppercase tracking-wider leading-4;
+  color: var(--text-muted);
+}
+
+.stepper-item.current .stepper-caption{
+  @apply text-corp;
+}
+
+.stepper-item.completed .stepper-caption{
+  color: var(--stepper-done);
+}
+
+.stepper-label{
+  @apply text-sm font-medium leading-snug;
+  color: var(--text-muted);
+}
+
+.stepper.compact .stepper-label{
+  @apply text-[13px];
+}
+
+.stepper-item.current .stepper-label{
+  @apply font-semibold;
+  color: var(--text-color);
+}
+
+.stepper-item.completed .stepper-label{
+  color: var(--text-color);
+}
+
+/* Подпись текущего шага — только на телефоне */
+.stepper-current{
+  @apply hidden;
+}
+
+.stepper-current .stepper-caption{
+  @apply text-corp;
+}
+
+.stepper-current .stepper-label{
+  @apply font-semibold;
+  color: var(--text-color);
+}
+
+@media (max-width: 639px){
+  .stepper,
+  .stepper.compact{
+    --stepper-dot: 2rem;
+    --stepper-gap: 0.375rem;
+    @apply py-3;
+  }
+
+  .stepper-text{
+    @apply hidden;
+  }
+
+  .stepper-current{
+    @apply flex flex-col items-center gap-0.5 mt-3 mb-0 pt-3 border-t text-center;
+    border-color: var(--border-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .stepper-dot,
+  .stepper-line::after{
+    transition: none;
+  }
+
+  .stepper-item.current .stepper-dot::before{
+    animation: none;
+  }
 }
 
 .tasks-list-group{
@@ -1981,49 +2439,254 @@ select.error:has(option:checked:disabled) {
     @apply absolute -right-3.5 text-inactive pointer-events-none;
 }
 
+/* ===== Шапка кабинета (layouts/dashboard.vue) ===== */
 .db__header{
-    @apply fixed top-0 left-0 w-full bg-active flex justify-between items-center px-3 z-30;
+    @apply fixed top-0 left-0 w-full z-30 flex justify-between items-center gap-3 px-3 sm:px-4 border-b;
     min-height: calc(var(--shell-header-height) + var(--shell-safe-top));
     padding-top: var(--shell-safe-top);
+    border-color: var(--border-color);
+    background-color: color-mix(in srgb, var(--surface-color) 82%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
 }
 
+.db__brand{
+    @apply flex items-center gap-2.5 rounded-xl outline-none;
+}
+
+.db__brand:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.db__brand-mark{
+    @apply flex items-center justify-center w-9 h-9 rounded-xl bg-corp text-white text-lg font-bold select-none;
+    box-shadow: 0 6px 14px -8px rgb(86 164 255 / 80%);
+}
+
+.db__brand-name{
+    @apply hidden sm:inline text-lg md:text-xl font-semibold tracking-tight;
+    color: var(--text-color);
+}
+
+.db__header-actions{
+    @apply flex items-center gap-2 sm:gap-3;
+}
+
+.db__header-divider{
+    @apply hidden sm:block w-px h-7;
+    background-color: var(--border-strong);
+}
+
+/* ===== Переключатель языка (components/ui/selectLocale.vue) ===== */
+.locale-switch{
+    @apply inline-flex items-center gap-0.5 p-1 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.locale-switch-item{
+    @apply px-2.5 h-7 rounded-lg text-xs font-semibold cursor-pointer select-none outline-none;
+    color: var(--text-muted);
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.locale-switch-item:not(.active):hover{
+    color: var(--text-color);
+}
+
+.locale-switch-item.active{
+    @apply cursor-default;
+    color: var(--text-color);
+    background-color: var(--surface-color);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 10%), inset 0 0 0 1px var(--border-color);
+}
+
+.dark .locale-switch-item.active{
+    background-color: var(--surface-elevated);
+}
+
+.locale-switch-item:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ===== Меню пользователя (components/authUserMenu.vue) ===== */
+/* Кнопка-«чип»: аватар, имя и роль */
+.user-chip{
+    @apply gap-2 p-1 sm:pr-2 rounded-xl outline-none;
+    color: var(--text-muted);
+    transition: background-color 0.2s ease;
+}
+
+.user-chip:hover,
+.user-chip[aria-expanded="true"]{
+    background-color: var(--surface-muted);
+}
+
+.user-chip:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.user-chip-text{
+    @apply hidden sm:flex flex-col items-start text-left leading-tight;
+}
+
+.user-chip-name{
+    @apply text-sm font-semibold;
+    color: var(--text-color);
+}
+
+.user-chip-role{
+    @apply text-[11px];
+    color: var(--text-muted);
+}
+
+/* Выпадающее меню */
+.dropdown-menu.user-menu{
+    @apply p-1.5 min-w-[16rem] max-w-[calc(100vw-1.5rem)];
+}
+
+.dropdown-menu.user-menu li{
+    @apply block p-0 border-0;
+}
+
+.dropdown-menu.user-menu li + li{
+    @apply mt-1.5 pt-1.5 border-t;
+    border-color: var(--border-color);
+}
+
+.user-menu-head{
+    @apply !flex items-center gap-3 !p-2.5;
+}
+
+.user-menu-name{
+    @apply mb-0 text-sm font-semibold leading-snug break-words;
+    color: var(--text-color);
+}
+
+.user-menu-role{
+    @apply mb-0 text-xs;
+    color: var(--text-muted);
+}
+
+.user-menu-label{
+    @apply mb-1 px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item{
+    @apply flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-sm cursor-pointer outline-none;
+    color: var(--text-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu.user-menu li > .user-menu-item:hover,
+.dropdown-menu.user-menu li > .user-menu-item:focus-visible{
+    color: var(--text-color);
+    background-color: var(--surface-muted);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item > i{
+    @apply text-sm;
+    color: var(--text-muted);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.active{
+    @apply font-semibold cursor-default text-corp;
+    background-color: var(--accent-soft);
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.active > i{
+    @apply text-corp;
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.danger,
+.dropdown-menu.user-menu li > .user-menu-item.danger > i{
+    @apply text-red-500;
+}
+
+.dropdown-menu.user-menu li > .user-menu-item.danger:hover{
+    background-color: rgb(239 68 68 / 10%);
+}
+
+/* ===== Аватар (components/ui/userAvatar.vue) ===== */
+.user-avatar{
+    @apply rounded-full w-fit h-fit shrink-0;
+}
+
+.user-avatar-inner{
+    @apply rounded-full flex items-center justify-center overflow-hidden select-none;
+    box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 3px var(--border-color);
+}
+
+.user-avatar-initials{
+    @apply text-white font-semibold tracking-wide;
+}
+
+/* ===== Боковое меню кабинета (layouts/dashboard.vue) =====
+   Свёрнуто — одни иконки в ширину --shell-sidebar-width; при наведении
+   раскрывается поверх контента с подписями. */
 .db__sidebar__menu{
-    @apply bg-active px-3.5 fixed z-50;
+    @apply fixed z-50 flex flex-col gap-1 px-2 py-3 border-r;
     top: calc(var(--shell-header-height) + var(--shell-safe-top));
+    width: max-content;
+    min-width: var(--shell-sidebar-width);
     min-height: calc(100vh - (var(--shell-header-height) + var(--shell-safe-top)));
     min-height: calc(100dvh - (var(--shell-header-height) + var(--shell-safe-top)));
+    background-color: var(--surface-color);
+    border-color: var(--border-color);
+    transition: box-shadow 0.3s ease;
+}
+
+/* Раскрытое меню лежит поверх контента — отделяем его тенью */
+.db__sidebar__menu:has(span.show){
+    box-shadow: var(--shadow-soft);
 }
 
 .db__sidebar__menu a{
-    @apply py-3 duration-200 text-active border-b-inactive flex items-center;
-}
-
-.db__sidebar__menu a.router-link-exact-active{
-    @apply text-corp;
+    @apply relative flex items-center h-11 rounded-xl outline-none;
+    /* В свёрнутом меню пункт квадратный 2.75×2.75rem (h-11): иконка 1.25rem + 2×0.75rem */
+    padding-inline: 0.75rem;
+    color: var(--text-muted);
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .db__sidebar__menu a:hover{
-    @apply text-corp;
+    color: var(--text-color);
+    background-color: var(--surface-muted);
 }
 
-.db__sidebar__menu a:last-child{
-    @apply pb-0 border-none;
+.db__sidebar__menu a:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Активная страница: акцентный фон, цвет и полоса у края меню */
+.db__sidebar__menu a.router-link-exact-active{
+    @apply text-corp font-semibold;
+    background-color: var(--accent-soft);
+}
+
+.db__sidebar__menu a.router-link-exact-active::before{
+    content: "";
+    @apply absolute top-2 bottom-2 w-[3px] rounded-r-full bg-corp;
+    /* Прижата к левому краю меню (за отступом px-2) */
+    left: -0.5rem;
 }
 
 .db__sidebar__menu i{
-    @apply text-xl;
+    @apply text-xl shrink-0;
 }
 
 .db__sidebar__menu span{
-    @apply whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out inline-block max-w-0 opacity-0;
+    @apply whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out inline-block max-w-0 opacity-0 text-sm;
 }
 
 .db__sidebar__menu span.show{
-    @apply ml-1.5 max-w-[400px] opacity-100
+    @apply ml-3 mr-2 max-w-[400px] opacity-100;
 }
 
 .db__content{
-    @apply pb-3 pr-3 pl-16 w-full relative overflow-auto;
+    @apply pb-3 pr-3 w-full relative overflow-auto;
+    /* Ширина свёрнутого меню + зазор, чтобы контент не прилипал к меню */
+    padding-left: calc(var(--shell-sidebar-width) + var(--shell-content-gap));
     min-height: 100vh;
     min-height: 100dvh;
     padding-top: calc(var(--shell-header-height) + var(--shell-safe-top) + var(--shell-content-top-offset));
@@ -2125,54 +2788,127 @@ select.error:has(option:checked:disabled) {
     @apply text-corp;
 }
 
+/* ---------- Вкладки (components/ui/tabs.vue) ---------- */
+
+.tab-header{
+    @apply flex w-full;
+}
+
+.tab-header.tab-header-end{
+    @apply md:justify-end;
+}
+
+.tab-header.tab-header-start{
+    @apply md:justify-start;
+}
+
+/* Дорожка вкладок: приглушённый фон с рамкой, как «капсула» пагинации.
+   На телефоне вкладки идут столбиком, каждая на всю ширину — названия и бейджи
+   не сжимаются и не переносятся. На десктопе — горизонтальный ряд; если вкладок
+   слишком много и они не помещаются, ряд прокручивается по горизонтали. */
 .tab-header-wrap{
-    @apply flex flex-wrap gap-y-1 border-inactive w-full md:max-w-fit p-1 rounded-xl overflow-hidden relative;
+    @apply relative flex flex-col md:flex-row w-full md:w-auto md:max-w-full p-1 gap-0.5 md:gap-1 rounded-xl border md:overflow-x-auto;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+    scrollbar-width: none;
+}
+
+.tab-header-wrap::-webkit-scrollbar{
+    display: none;
 }
 
 .tab-header-item{
-    @apply px-3 py-2 hover:cursor-pointer text-active flex items-center relative font-medium max-md:w-full max-md:justify-center;
+    @apply relative z-[2] flex w-full md:w-auto shrink-0 items-center justify-center gap-2 px-4 py-2.5 md:py-2 rounded-lg text-sm font-medium text-center leading-tight bg-transparent cursor-pointer select-none;
+    color: var(--text-muted);
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.tab-header-item:not(.active):hover{
+    color: var(--text-color);
+    background-color: color-mix(in srgb, var(--surface-color) 55%, transparent);
 }
 
 .tab-header-item.active{
-    @apply text-white cursor-default; 
+    @apply font-semibold cursor-default;
+    color: var(--text-color);
 }
 
-.tab-header-item > span{
-    @apply ml-1;
+/* Иконка активной вкладки — акцентная */
+.tab-header-item.active > i{
+    @apply text-corp;
+}
+
+.tab-header-item:focus-visible{
+    @apply outline-none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .tab-header-item > i{
-    @apply text-lg;
+    @apply text-base shrink-0;
+    transition: color 0.2s ease;
 }
 
-.tab-header-item > span.count-badge{
-    @apply text-corp font-medium;
+/* Название в одну строку; перенос — только если оно не влезает даже в полную ширину */
+.tab-header-title{
+    @apply min-w-0 md:whitespace-nowrap;
 }
 
-.tab-body {
-    overflow: hidden;
-    width: 100%;
+/* Бейдж на вкладке (например, прогресс подписания «1/3»):
+   цвет — из класса статуса, фон — полупрозрачный от него же */
+.tab-badge{
+    @apply inline-flex items-center shrink-0 px-2 rounded-full text-xs font-semibold leading-5 whitespace-nowrap tabular-nums;
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
 }
 
-.tab-slider {
-    display: flex;
-    width: 100%;
-    transition: transform .3s ease;
+/* Подложка активной вкладки: светлая «плашка» с тенью, переезжает под выбранную */
+.tab-bg-slider{
+    @apply absolute top-0 left-0 z-[1] rounded-lg pointer-events-none opacity-0;
+    background-color: var(--surface-color);
+    box-shadow:
+        0 1px 2px rgb(15 23 42 / 8%),
+        0 6px 16px -8px rgb(15 23 42 / 25%),
+        inset 0 0 0 1px var(--border-color);
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.15s ease;
 }
 
-.tab-body-item {
-    width: 100%;
-    flex-shrink: 0;
+/* В тёмной теме — чуть светлее дорожки, чтобы плашка читалась */
+.dark .tab-bg-slider{
+    background-color: var(--surface-elevated);
 }
 
-.tab-bg-slider {
-  /* Плавная анимация для всех изменений: размеров и позиции */
-  transition: 
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
-    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.tab-bg-slider.tab-bg-slider-ready{
+    @apply opacity-100;
+}
 
-     @apply absolute top-0 left-0 bg-success rounded-lg pointer-events-none
+/* Первое позиционирование — сразу на месте, без «выезда» */
+.tab-bg-slider.no-transition{
+    transition: opacity 0.15s ease;
+}
+
+.tab-body{
+    @apply w-full overflow-hidden;
+    transition: height 0.3s ease;
+}
+
+.tab-slider{
+    @apply flex w-full items-start;
+    transition: transform 0.3s ease;
+}
+
+.tab-body-item{
+    @apply w-full shrink-0;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .tab-bg-slider,
+    .tab-body,
+    .tab-slider{
+        transition: none;
+    }
 }
 
 .progress{
@@ -2417,6 +3153,26 @@ select.error:has(option:checked:disabled) {
 
 .highlight {
   animation: highlightFade 3s ease;
+}
+
+/* Новая сторона в форме соглашения (partyForm.vue): мягкое акцентное кольцо, которое гаснет */
+.party-card-new {
+  animation: partyCardNew 1.6s ease-out;
+}
+
+@keyframes partyCardNew {
+  0% {
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 1px var(--accent-color);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent, 0 0 0 1px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-card-new {
+    animation: none;
+  }
 }
 
 .removing {

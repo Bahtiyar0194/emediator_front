@@ -1,10 +1,11 @@
 <template>
-  <loader
-    v-if="pendingPage"
-    :className="'full-overlay'"
-    :showPendingText="true"
-  />
-  <div class="col-span-12">
+  <!-- Первая загрузка: скелет страницы вместо лоадера -->
+  <div v-if="pendingPage" class="col-span-12">
+    <agreementListSkeleton :rows="5" />
+  </div>
+
+  <!-- v-show, а не v-if: форма фильтра нужна getAgreements() уже при первой загрузке -->
+  <div v-show="!pendingPage" class="col-span-12">
     <div class="custom-grid">
       <div class="col-span-12" v-if="hasAgreements">
         <div class="btn-wrap">
@@ -42,7 +43,10 @@
             :aria-pressed="actionFilter === card.key"
             @click="toggleActionFilter(card.key)"
           >
-            <i class="pi text-2xl" :class="[card.icon, card.color]"></i>
+            <!-- Иконка на подложке её же цвета -->
+            <span class="summary-icon" :class="card.color" aria-hidden="true">
+              <i class="pi" :class="card.icon"></i>
+            </span>
             <div class="min-w-0">
               <div class="text-2xl font-semibold leading-none">
                 {{ summary[card.key] ?? 0 }}
@@ -178,7 +182,8 @@
       </div>
 
       <div class="col-span-12" :class="searchFilter && 'lg:col-span-9'">
-        <template v-if="agreements.data?.length > 0">
+        <!-- Во время загрузки показываем заглушки даже при пустом прошлом результате -->
+        <template v-if="agreements.data?.length > 0 || pending">
           <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
           <div class="md:hidden flex gap-2 mb-3">
             <div class="form-group-border select active label-active flex-1">
@@ -215,13 +220,15 @@
           </div>
 
           <!-- Мобильный список карточек -->
-          <div class="md:hidden relative flex flex-col gap-2 rounded-xl">
-            <loader
-              v-if="pending"
-              :className="'overlay'"
-              :showPendingText="true"
-            />
+          <div
+            class="md:hidden relative flex flex-col gap-2 rounded-xl"
+            :aria-busy="pending ? 'true' : null"
+          >
+            <template v-if="pending">
+              <agreementCardSkeleton v-for="n in skeletonRows" :key="n" />
+            </template>
             <button
+              v-else
               v-for="agreement in agreements.data"
               :key="agreement.uuid"
               type="button"
@@ -287,12 +294,7 @@
           <!-- Таблица для планшета и десктопа -->
           <div class="hidden md:block">
           <div class="table table-striped table-sm selectable">
-            <loader
-              v-if="pending"
-              :className="'overlay'"
-              :showPendingText="true"
-            />
-            <table ref="tableRef">
+            <table ref="tableRef" :aria-busy="pending ? 'true' : null">
               <thead>
                 <tr>
                   <sortTableHead
@@ -311,7 +313,11 @@
               </thead>
 
               <tbody>
+                <template v-if="pending">
+                  <agreementRowSkeleton v-for="n in skeletonRows" :key="n" />
+                </template>
                 <tr
+                  v-else
                   v-for="agreement in agreements.data"
                   :key="agreement.uuid"
                   tabindex="0"
@@ -365,7 +371,7 @@
             </table>
           </div>
           </div>
-          <div class="btn-wrap mt-4">
+          <div v-if="agreements.data?.length > 0" class="btn-wrap mt-4">
             <pagination
               :items="agreements"
               :setItems="getAgreements"
@@ -374,11 +380,6 @@
           </div>
         </template>
         <alert v-else :className="'light'">
-          <loader
-            v-if="pending"
-            :className="'overlay'"
-            :showPendingText="true"
-          />
           <p v-if="hasAgreements" class="mb-0">
             {{ $t("nothing_was_found_for_your_query") }}
           </p>
@@ -438,7 +439,12 @@
     <template v-slot:body_content>
       <template v-if="currentAgreement">
         <div class="custom-grid">
-          <tabs :tabs="tabs_data" :activeTabIndex="0" :showTabHeader="true" />
+          <tabs
+            :tabs="tabs_data"
+            :activeTabIndex="agreementTabIndex"
+            :showTabHeader="true"
+            @update:activeTabIndex="agreementTabIndex = $event"
+          />
         </div>
       </template>
       <template v-else>
@@ -678,7 +684,9 @@ import modal from "@/components/ui/modal.vue";
 import scrollFadeContainer from "../../components/ui/scrollFadeContainer.vue";
 import documentTab from "../../components/documents/tabs/documentTab.vue";
 import tabs from "../../components/ui/tabs.vue";
-import loader from "../../components/ui/loader.vue";
+import agreementListSkeleton from "../../components/documents/agreementListSkeleton.vue";
+import agreementRowSkeleton from "../../components/documents/agreementRowSkeleton.vue";
+import agreementCardSkeleton from "../../components/documents/agreementCardSkeleton.vue";
 import alert from "../../components/ui/alert.vue";
 import steps from "@/components/ui/steps.vue";
 import stepName from "../../components/ui/stepName.vue";
@@ -720,6 +728,11 @@ const agreementModalIsVisible = ref(false);
 const pending = ref(false);
 const pendingModal = ref(false);
 const pendingPage = ref(true);
+
+// Сколько строк-заглушек показывать при загрузке: как в текущем списке, от 3 до 10
+const skeletonRows = computed(() =>
+  Math.min(Math.max(agreements.value?.data?.length || 0, 3), 10),
+);
 const modalClass = ref("modal-lg");
 const searchFormRef = ref(null);
 const searchFilter = ref(false);
@@ -803,20 +816,58 @@ const sortDirection = ref("desc"); // Направление сортировк�
 
 const modalScrollBox = ref(null);
 
-const originalPoints = ref([]); // Оригинал для сброса
+// Пункты соглашения: типовые по языкам ({ ru: [...], kk: [...] }) и редактируемая копия
+const agreementTypicalPoints = ref({});
 const points = ref([]); // Копия для мутации и отправки на бэкенд
-const previewDocument = ref([]);
+
+// Превью шапки соглашения по языкам (сервер отдаёт на шаге 2),
+// в форму передаётся превью на выбранном языке соглашения
+const previewDocuments = ref({});
+const previewDocument = computed(
+  () =>
+    previewDocuments.value[docData.value?.agreement_lang] ||
+    previewDocuments.value.ru ||
+    "",
+);
+
+// То же для шапки договора медиации — на выбранном языке договора
+const contractPreviewDocuments = ref({});
+const contractPreviewDocument = computed(
+  () =>
+    contractPreviewDocuments.value[docData.value?.contract_lang] ||
+    contractPreviewDocuments.value.ru ||
+    "",
+);
 
 const myTemplates = ref([]);
 
-// Пункты договора медиации: типовые (для сброса) и редактируемая копия
-const originalContractPoints = ref([]);
+// Пункты договора медиации: типовые по языкам ({ ru: [...], kk: [...] }) и редактируемая копия
+const contractTypicalPoints = ref({});
 const contractPoints = ref([]);
 const myContractTemplates = ref([]);
 
 // Глубокая копия без реактивных прокси, чтобы правки в форме
 // не меняли оригинал (типовые пункты или открытое соглашение)
 const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
+
+// Языки, на которых может быть составлен документ (соглашение, договор);
+// по умолчанию — язык интерфейса
+const DOCUMENT_LANGS = ["ru", "kk"];
+const defaultDocumentLang = () =>
+  DOCUMENT_LANGS.includes(localeProperties.value.code)
+    ? localeProperties.value.code
+    : "ru";
+const documentLangOr = (lang) => (DOCUMENT_LANGS.includes(lang) ? lang : "ru");
+
+// Копия типовых пунктов на нужном языке (если перевода нет — русские)
+const typicalPointsFor = (map, lang) =>
+  clonePlain(map[lang]?.length ? map[lang] : map.ru || []);
+
+const typicalContractPoints = (lang = defaultDocumentLang()) =>
+  typicalPointsFor(contractTypicalPoints.value, lang);
+
+const typicalAgreementPoints = (lang = defaultDocumentLang()) =>
+  typicalPointsFor(agreementTypicalPoints.value, lang);
 
 // Сюда будет сохраняться ссылка на редактор, в который кликнули
 const activeEditor = ref(null);
@@ -912,6 +963,10 @@ const createDocData = () => ({
     save: false,
     name: null,
   },
+  // Язык договора (шапка, подписи и суммы прописью в PDF)
+  contract_lang: defaultDocumentLang(),
+  // Язык соглашения (шапка, текст и подписи в PDF)
+  agreement_lang: defaultDocumentLang(),
 });
 
 const addParty = async () => {
@@ -938,11 +993,35 @@ const contractLocked = computed(
 
 provide("contractLocked", contractLocked);
 
+// Открытая вкладка карточки (соглашение / договор). Сохраняется при перезагрузке
+// того же соглашения (например, после подписи), сбрасывается при открытии другого.
+const agreementTabIndex = ref(0);
+const lastAgreementUuid = ref(null);
+
+// Прогресс подписания документа для бейджа на вкладке: «1/3»,
+// зелёный — подписали все, жёлтый — часть, серый — пока никто
+const signingBadge = (document) => {
+  const parties = document?.parties || [];
+  const total = parties.length;
+
+  if (!total) return {};
+
+  const signed = parties.filter((p) => !!p.sigex_sign_id).length;
+
+  return {
+    badge: `${signed}/${total}`,
+    badgeClass:
+      signed === total ? "text-success" : signed > 0 ? "text-warning" : "text-inactive",
+    badgeLabel: t("pages.documents.signed_progress", { signed, total }),
+  };
+};
+
 const tabs_data = computed(() => [
   {
     name: "agreement",
     title: t("pages.documents.agreement.title"),
     icon: "pi pi-file",
+    ...signingBadge(currentAgreement.value.agreement),
     component: documentTab,
     props: {
       type: "agreement",
@@ -957,6 +1036,7 @@ const tabs_data = computed(() => [
     name: "contract",
     title: t("pages.documents.contract.title"),
     icon: "pi pi-file",
+    ...signingBadge(currentAgreement.value.contract),
     component: documentTab,
     props: {
       type: "contract",
@@ -976,7 +1056,8 @@ const openModal = (action) => {
     case "create":
       canEdit.value = true;
       docData.value = createDocData();
-      contractPoints.value = clonePlain(originalContractPoints.value);
+      contractPoints.value = typicalContractPoints(docData.value.contract_lang);
+      points.value = typicalAgreementPoints(docData.value.agreement_lang);
       break;
 
     case "edit":
@@ -1012,6 +1093,9 @@ const openModal = (action) => {
           save: false,
           name: null,
         },
+        // Документы без сохранённого языка — русские
+        contract_lang: documentLangOr(currentAgreement.value.contract.data?.lang),
+        agreement_lang: documentLangOr(currentAgreement.value.agreement.lang),
         mediator_id: currentAgreement.value.agreement.mediator_id,
       };
 
@@ -1023,7 +1107,7 @@ const openModal = (action) => {
       // Договоры, созданные до появления редактора, не содержат пунктов — берём типовые
       contractPoints.value = currentAgreement.value.contract.data?.points?.length
         ? clonePlain(currentAgreement.value.contract.data.points)
-        : clonePlain(originalContractPoints.value);
+        : typicalContractPoints(docData.value.contract_lang);
 
       agreementModalIsVisible.value = false;
       break;
@@ -1043,13 +1127,15 @@ const closeModal = () => {
   errors.value = [];
   modalIsVisible.value = false;
   agreementModalIsVisible.value = false;
+  // Карточка закрыта — при следующем открытии начинаем с первой вкладки
+  lastAgreementUuid.value = null;
 
   setTimeout(() => {
     currentAgreement.value = null;
     docData.value = null;
     mode.value = null;
-    points.value = clonePlain(originalPoints.value);
-    contractPoints.value = clonePlain(originalContractPoints.value);
+    points.value = typicalAgreementPoints();
+    contractPoints.value = typicalContractPoints();
   }, 200);
 };
 
@@ -1070,8 +1156,8 @@ const closeEditModal = () => {
   setTimeout(() => {
     docData.value = null;
     mode.value = null;
-    points.value = clonePlain(originalPoints.value);
-    contractPoints.value = clonePlain(originalContractPoints.value);
+    points.value = typicalAgreementPoints();
+    contractPoints.value = typicalContractPoints();
   }, 200);
 };
 
@@ -1199,6 +1285,9 @@ const notifyApiError = async (err, { keepsData = false } = {}) => {
   });
 };
 
+// Поиск по ИИН: подставляет ФИО, адрес и телефон из базы.
+// Выбор, сделанный в форме для этого соглашения (тип субъекта, доверенность,
+// участие в договоре), не трогаем: в базе он остался от прошлых соглашений.
 const getUserById = async (partyIndex, iin, attorney) => {
   if (iin.length === 12) {
     pendingModal.value = true;
@@ -1207,19 +1296,35 @@ const getUserById = async (partyIndex, iin, attorney) => {
       .get("/users/get/" + iin)
       .then((res) => {
         pendingModal.value = false;
-        if (res.data.user) {
-          const user = res.data.user;
+        const party = docData.value.agreement_parties[partyIndex];
 
-          if (attorney === false) {
-            docData.value.agreement_parties[partyIndex] = defu(
-              user,
-              createParty(),
-            );
-          } else {
-            docData.value.agreement_parties[partyIndex].data.attorney.person =
-              defu(user, createParty());
-          }
+        if (!party) return;
+
+        if (!res.data.user) {
+          toast.info({
+            title: t("pages.documents.iin_search.not_found_title"),
+            message: t("pages.documents.iin_search.not_found"),
+          });
+          return;
         }
+
+        const found = defu(res.data.user, createParty());
+
+        if (attorney === false) {
+          found.data.is_legal = party.data.is_legal;
+          found.data.attorney = party.data.attorney;
+          found.data.contract = party.data.contract;
+
+          // Объект стороны сохраняем — меняем его поля, чтобы форма не пересоздавалась
+          Object.assign(party, found);
+        } else {
+          party.data.attorney.person = found;
+        }
+
+        toast.success({
+          title: t("pages.documents.iin_search.found_title"),
+          message: t("pages.documents.iin_search.found"),
+        });
       })
       .catch((err) => {
         // Поиск по ИИН — вспомогательный: при ошибке данные можно ввести вручную
@@ -1309,13 +1414,13 @@ const getAttributes = async () => {
       mediators.value = res.data.mediators;
       documentStatuses.value = res.data.document_statuses || [];
 
-      const pointsData = res.data.typical_points;
+      // Типовые пункты соглашения на всех языках: { ru: [...], kk: [...] }
+      agreementTypicalPoints.value = res.data.typical_points || {};
+      points.value = typicalAgreementPoints();
 
-      originalPoints.value = structuredClone(pointsData);
-      points.value = structuredClone(pointsData);
-
-      originalContractPoints.value = res.data.contract_typical_points || [];
-      contractPoints.value = clonePlain(originalContractPoints.value);
+      // Типовые пункты договора на всех языках: { ru: [...], kk: [...] }
+      contractTypicalPoints.value = res.data.contract_typical_points || {};
+      contractPoints.value = typicalContractPoints();
     })
     .catch((err) => {
       // Справочники грузятся при открытии страницы, без них формы не работают
@@ -1375,6 +1480,12 @@ const getAgreements = async (url) => {
 };
 
 const getAgreement = async (uuid) => {
+  // Другое соглашение — открываем с первой вкладки; то же (перезагрузка после подписи) — оставляем
+  if (uuid !== lastAgreementUuid.value) {
+    agreementTabIndex.value = 0;
+    lastAgreementUuid.value = uuid;
+  }
+
   agreementModalIsVisible.value = true;
   pendingModal.value = true;
   await $axiosPlugin
@@ -1420,7 +1531,15 @@ const saveAgreement = async () => {
         modalScrollBox.value.scrollToTop(true);
 
         if (res.data.preview) {
-          previewDocument.value = res.data.preview;
+          // { ru: '<html>', kk: '<html>' }; старый формат (строка) — как русский
+          previewDocuments.value =
+            typeof res.data.preview === "string"
+              ? { ru: res.data.preview }
+              : res.data.preview;
+        }
+
+        if (res.data.step === 2) {
+          contractPreviewDocuments.value = res.data.contract_preview || {};
         }
       } else {
         closeModal();
@@ -1466,7 +1585,22 @@ const selectTemplate = async () => {
     (t) => docData.value.custom_template.id === t.template_id,
   );
 
-  if (template && template.data) {
+  if (!template) return;
+
+  // Выбран существующий шаблон — это уже не создание нового
+  // (режим создания включается и при смене языка, когда шаблона на нём нет)
+  docData.value.custom_template.new = false;
+  docData.value.custom_template.save = false;
+
+  // Название — чтобы «Сохранить изменения в шаблоне» не требовало вводить его заново
+  docData.value.custom_template.name = template.template_name;
+
+  // Соглашение составляется на языке выбранного шаблона
+  if (template.lang) {
+    docData.value.agreement_lang = documentLangOr(template.lang);
+  }
+
+  if (template.data) {
     // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
     // перемонтировались с данными шаблона
     points.value = [];
@@ -1478,7 +1612,47 @@ const selectTemplate = async () => {
 provide("banks", banks);
 provide("colors", colors);
 provide("previewDocument", previewDocument);
+provide("contractPreviewDocument", contractPreviewDocument);
 provide("points", points);
+
+// Смена языка соглашения: шапка, текст и подписи PDF будут на нём.
+// Если выбран шаблон на другом языке — берём шаблон с тем же названием на новом
+// языке, а если такого нет — сбрасываем шаблон и подставляем типовые пункты
+// (в «Своём шаблоне» это становится созданием нового шаблона).
+const setAgreementLang = async (lang) => {
+  docData.value.agreement_lang = documentLangOr(lang);
+  lang = docData.value.agreement_lang;
+
+  const template = docData.value.custom_template;
+
+  if (template?.id) {
+    const current = myTemplates.value.find((t) => t.template_id === template.id);
+
+    // Шаблон уже на этом языке (или шаблоны ещё не загружены) — текст не трогаем
+    if (!current || current.lang === lang) return;
+
+    const twin = myTemplates.value.find(
+      (t) => t.lang === lang && t.template_name === current.template_name,
+    );
+
+    if (twin) {
+      template.id = twin.template_id;
+      await selectTemplate();
+      return;
+    }
+
+    template.id = null;
+    template.name = null;
+    template.new = true;
+    template.save = true;
+  }
+
+  points.value = [];
+  await nextTick();
+  points.value = typicalAgreementPoints(docData.value.agreement_lang);
+};
+
+provide("setAgreementLang", setAgreementLang);
 provide("myTemplates", myTemplates);
 provide("selectTemplate", selectTemplate);
 provide("getMyAgreementTemplates", getMyAgreementTemplates);
@@ -1503,7 +1677,7 @@ const selectContractTemplate = async (templateId) => {
 
   const source = template?.data?.length
     ? template.data
-    : originalContractPoints.value;
+    : typicalContractPoints(docData.value?.contract_lang);
 
   // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
   // перемонтировались с новым текстом

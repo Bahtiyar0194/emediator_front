@@ -1,38 +1,44 @@
 <template>
-  <dropdownMenu :dropdownArrow="true">
-    <template v-slot:btn_content>
-      <span>{{ localeProperties.short_name }}</span>
-    </template>
-
-    <template v-slot:menu_content>
-      <li v-for="l in locales" :key="l.code">
-        <button @click="changeLocale(l.code)">
-          {{ l.name }}
-        </button>
-      </li>
-    </template>
-  </dropdownMenu>
+  <!-- Переключатель языка интерфейса: сегменты «Қаз | Рус» -->
+  <div class="locale-switch" role="group" :aria-label="localeNames">
+    <button
+      v-for="l in locales"
+      :key="l.code"
+      type="button"
+      class="locale-switch-item"
+      :class="{ active: l.code === locale }"
+      :aria-pressed="l.code === locale ? 'true' : 'false'"
+      :title="l.name"
+      @click="changeLocale(l.code)"
+    >
+      {{ l.short_name }}
+    </button>
+  </div>
 </template>
 <script setup>
+import { computed } from "vue";
 import { useNuxtApp } from "nuxt/app";
-import dropdownMenu from "./dropdownMenu";
 import { useRouter } from "nuxt/app";
 
-const { localeProperties, locales, setLocale } = useI18n();
+const { locale, locales, setLocale } = useI18n();
 const authUser = useSanctumUser();
 const router = useRouter();
-//const { refreshIdentity } = useSanctumAuth();
 const { $axiosPlugin } = useNuxtApp();
 
+// Подпись группы для экранного диктора: «Қазақша / Русский»
+const localeNames = computed(() => locales.value.map((l) => l.name).join(" / "));
+
 const changeLocale = async (value) => {
+  // Уже выбран — не перезагружаем страницу
+  if (value === locale.value) return;
+
   setLocale(value);
 
   if (authUser.value) {
     await $axiosPlugin
       .post("auth/change_language/" + value)
-      .then((response) => {
+      .then(() => {
         window.location.reload();
-        //refreshIdentity();
       })
       .catch((err) => {
         if (err.response) {

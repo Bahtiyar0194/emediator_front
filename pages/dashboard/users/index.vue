@@ -148,14 +148,11 @@
       </div>
 
       <div class="col-span-12" :class="searchFilter && 'lg:col-span-9'">
-        <template v-if="users.data?.length > 0">
+        <!-- Во время загрузки (и первой тоже) — таблица со строками-заглушками -->
+        <template v-if="users.data?.length > 0 || pending">
+          <span v-if="pending" class="sr-only" role="status">{{ $t("loading") }}</span>
           <div class="table table-striped table-sm selectable">
-            <loader
-              v-if="pending"
-              :className="'overlay'"
-              :showPendingText="true"
-            />
-            <table ref="tableRef">
+            <table ref="tableRef" :aria-busy="pending ? 'true' : null">
               <thead>
                 <tr>
                   <sortTableHead
@@ -174,7 +171,11 @@
               </thead>
 
               <tbody>
+                <template v-if="pending">
+                  <userRowSkeleton v-for="n in skeletonRows" :key="n" />
+                </template>
                 <tr
+                  v-else
                   v-for="user in users.data"
                   :key="user.user_id"
                   @click="getUser(user.user_id)"
@@ -200,7 +201,7 @@
               </tbody>
             </table>
           </div>
-          <div class="btn-wrap mt-4">
+          <div v-if="users.data?.length > 0" class="btn-wrap mt-4">
             <pagination
               :items="users"
               :setItems="getUsers"
@@ -210,11 +211,6 @@
         </template>
 
         <alert v-else :className="'light'">
-          <loader
-            v-if="pending"
-            :className="'overlay'"
-            :showPendingText="true"
-          />
           <p class="mb-0">{{ $t("nothing_was_found_for_your_query") }}</p>
         </alert>
       </div>
@@ -579,7 +575,7 @@ import { useRouter } from "nuxt/app";
 import { useLocationSelect } from "../../../composables/useLocationSelect";
 import { createDataCollection } from "../../../utils/partyFormData";
 import modal from "../../../components/ui/modal.vue";
-import loader from "../../../components/ui/loader.vue";
+import userRowSkeleton from "../../../components/users/userRowSkeleton.vue";
 import alert from "../../../components/ui/alert.vue";
 import userAvatar from "../../../components/ui/userAvatar.vue";
 import stickyBox from "../../../components/ui/stickyBox.vue";
@@ -604,6 +600,11 @@ const perPage = ref(10);
 const authUser = useSanctumUser();
 const { refreshIdentity } = useSanctumAuth();
 const users = ref([]);
+
+// Сколько строк-заглушек показывать при загрузке: как в текущем списке, от 3 до 10
+const skeletonRows = computed(() =>
+  Math.min(Math.max(users.value?.data?.length || 0, 3), 10),
+);
 const user = ref(null);
 const roles = ref([]);
 const attributes = ref([]);

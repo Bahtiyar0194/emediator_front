@@ -3,6 +3,22 @@
     <div class="col-span-12">
       <h2>{{ $t('pages.documents.agreement.alt_title') }}</h2>
     </div>
+
+    <!-- Язык соглашения: на нём будут шапка, текст и подписи PDF -->
+    <div class="col-span-12 lg:col-span-4">
+      <div class="form-group-border select active label-active">
+        <i class="pi pi-language"></i>
+        <select
+          :value="docData.agreement_lang"
+          @change="setAgreementLang($event.target.value)"
+        >
+          <option v-for="lang in documentLangs" :key="lang.code" :value="lang.code">
+            {{ lang.name }}
+          </option>
+        </select>
+        <label>{{ $t("pages.documents.agreement.language") }}</label>
+      </div>
+    </div>
     <stepName :num="1" :title="$t('pages.documents.select_agreement_type')" />
 
     <div
@@ -46,6 +62,7 @@
 <script setup>
 import { useAgreementTypeSelect } from "../../composables/useAgreementTypeSelect";
 import stepName from "../ui/stepName.vue";
+import { documentLangs } from "../../utils/documentLangs";
 const props = defineProps({
   errors: {
     type: Object,
@@ -66,6 +83,8 @@ const props = defineProps({
 });
 
 const { errors, agreementTypes, docData, mode } = toRefs(props);
+
+const setAgreementLang = inject("setAgreementLang");
 
 const getAgreementTypeColumnClass = (selectionCount) => {
   if (selectionCount <= 1) {

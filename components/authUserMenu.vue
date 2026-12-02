@@ -1,56 +1,54 @@
 <template>
-  <dropdownMenu :dropdownArrow="true">
+  <dropdownMenu
+    v-if="authUser"
+    :dropdownArrow="true"
+    menuClass="user-menu"
+    buttonClass="user-chip"
+  >
     <template v-slot:btn_content>
-      <div class="flex items-center gap-x-1 sm:gap-x-1.5">
-        <userAvatar
-          v-if="authUser"
-          :padding="0.5"
-          :className="'w-8 h-8'"
-          :user="authUser"
-        />
-        <div v-if="authUser" class="hidden sm:block text-left">
-          <span class="font-medium">{{
-            authUser?.first_name.charAt(0).toUpperCase() +
-            authUser?.first_name.slice(1).toLowerCase()
-          }}</span>
-          <p class="text-inactive mb-0 -mt-0.5 text-[10px]">
-            {{ authUser.current_role_name }}
-          </p>
-        </div>
-      </div>
+      <userAvatar :padding="0" :className="'w-9 h-9 text-sm'" :user="authUser" />
+      <span class="user-chip-text">
+        <span class="user-chip-name">{{ firstName }}</span>
+        <span class="user-chip-role">{{ authUser.current_role_name }}</span>
+      </span>
     </template>
 
-    <template v-if="authUser" v-slot:menu_content>
-      <li v-if="authUser.roles.length > 1">
-        <div>
-          <p class="mb-2.5">{{ $t("pages.users.user_mode") }}:</p>
-
-          <div
-            v-for="role in authUser.roles"
-            :key="role.role_type_id"
-            class="mt-1.5"
-          >
-            <label class="custom-radio">
-              <input
-                type="radio"
-                @change="changeUserMode(role.role_type_id)"
-                :checked="authUser.current_role_id == role.role_type_id"
-                name="user_mode"
-              />
-              <span>{{ role.user_role_type_name }}</span>
-            </label>
-          </div>
+    <template v-slot:menu_content>
+      <!-- Кто вошёл -->
+      <li class="user-menu-head">
+        <userAvatar :padding="0" :className="'w-11 h-11 text-base'" :user="authUser" />
+        <div class="min-w-0">
+          <p class="user-menu-name">{{ fullName }}</p>
+          <p class="user-menu-role">{{ authUser.current_role_name }}</p>
         </div>
       </li>
-      <li>
-        <button @click="logout()">
-          <i class="pi pi-user"></i>
-          {{ $t("pages.profile.title") }}
+
+      <!-- Смена роли — если ролей несколько -->
+      <li v-if="authUser.roles.length > 1" class="user-menu-section">
+        <p class="user-menu-label">{{ $t("pages.users.user_mode") }}</p>
+        <button
+          v-for="role in authUser.roles"
+          :key="role.role_type_id"
+          type="button"
+          class="user-menu-item"
+          :class="{ active: isCurrentRole(role) }"
+          role="menuitemradio"
+          :aria-checked="isCurrentRole(role) ? 'true' : 'false'"
+          @click="!isCurrentRole(role) && changeUserMode(role.role_type_id)"
+        >
+          <i class="pi pi-user" aria-hidden="true"></i>
+          <span class="flex-1 text-left">{{ role.user_role_type_name }}</span>
+          <i
+            v-if="isCurrentRole(role)"
+            class="pi pi-check user-menu-check"
+            aria-hidden="true"
+          ></i>
         </button>
       </li>
-      <li>
-        <nuxt-link :to="localePath('/logout')">
-          <i class="pi pi-sign-out"></i>
+
+      <li class="user-menu-section">
+        <nuxt-link :to="localePath('/logout')" class="user-menu-item danger">
+          <i class="pi pi-sign-out" aria-hidden="true"></i>
           {{ $t("pages.logout.title") }}
         </nuxt-link>
       </li>
@@ -58,6 +56,7 @@
   </dropdownMenu>
 </template>
 <script setup>
+import { computed } from "vue";
 import { useRouter } from "nuxt/app";
 import dropdownMenu from "./ui/dropdownMenu.vue";
 import userAvatar from "./ui/userAvatar.vue";
@@ -67,10 +66,25 @@ const { $axiosPlugin } = useNuxtApp();
 const { refreshIdentity } = useSanctumAuth();
 const router = useRouter();
 
+const capitalize = (value) =>
+  value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : "";
+
+const firstName = computed(() => capitalize(authUser.value?.first_name));
+
+const fullName = computed(() =>
+  [authUser.value?.last_name, authUser.value?.first_name, authUser.value?.given_name]
+    .filter(Boolean)
+    .map(capitalize)
+    .join(" "),
+);
+
+const isCurrentRole = (role) =>
+  authUser.value?.current_role_id == role.role_type_id;
+
 const changeUserMode = async (role_type_id) => {
   await $axiosPlugin
     .post("auth/change_mode/" + role_type_id)
-    .then((response) => {
+    .then(() => {
       refreshIdentity();
     })
     .catch((err) => {

@@ -54,6 +54,7 @@ export default {
     invite: "Пригласить",
     search: "Искать",
     accept: "Принять",
+    step: 'Шаг',
     step_num: "Шаг {num}",
 
     operator: "Оператор",
@@ -100,6 +101,8 @@ export default {
     natural_person: 'Физическое лицо',
     personal_data: 'Персональные данные',
     legal_entity_data: 'Сведения о юридическом лице',
+    head_of_organization: 'Руководитель организации',
+    organization_address: 'Адрес организации',
     content: "Содержание",
 
     theme: {
@@ -201,6 +204,7 @@ export default {
     },
 
     pagination: {
+        title: "Навигация по страницам",
         first_page_title: "Перейти на первую страницу",
         previous_page_title: "Перейти на предыдущую страницу",
         next_page_title: "Перейти на следующую страницу",
@@ -226,11 +230,13 @@ export default {
         },
         iin: {
             title: 'ИИН',
-            required: 'Заполните ИИН'
+            required: 'Заполните ИИН',
+            invalid: 'ИИН должен состоять из 12 цифр'
         },
         bin: {
             title: 'БИН или ИИН',
-            required: 'Заполните БИН или ИИН'
+            required: 'Заполните БИН или ИИН',
+            invalid: 'БИН или ИИН должен состоять из 12 цифр'
         },
         company_name: {
             title: 'Полное наименование юр-лица',
@@ -240,6 +246,7 @@ export default {
         phone: {
             title: 'Телефон',
             required: 'Заполните номер телефона',
+            invalid: 'Введите номер телефона полностью',
             last4: {
                 title: 'Последние 4 цифры номера телефона',
                 required: 'Введите последние 4 цифры номера телефона',
@@ -270,7 +277,8 @@ export default {
         },
         street: {
             title: 'Улица, микрорайон',
-            required: 'Заполните улицу, микрорайон'
+            required: 'Заполните улицу, микрорайон',
+            invalid: 'Улица, микрорайон: от 2 до 100 символов'
         },
         house: {
             title: '№ дома',
@@ -400,6 +408,7 @@ export default {
                 cost: 'Стоимость услуг медиатора',
                 text: 'Текст договора',
                 typical: 'Типовой договор медиации',
+                language: 'Язык договора',
                 placeholders_hint: 'Суммы подставляются в текст автоматически: {prepayment} — предоплата, {award} — вознаграждение. Не удаляйте эти метки, если суммы должны быть в договоре.',
                 points_required: 'Договор должен содержать хотя бы один пункт',
                 locked: {
@@ -431,6 +440,7 @@ export default {
                 form: 'Формирование соглашения',
                 preview: 'Предпросмотр',
                 show_all: 'Показать все соглашения',
+                language: 'Язык соглашения',
                 search_query: 'ФИО, ИИН стороны или тип',
                 any_status: 'Любой статус',
                 summary: {
@@ -498,6 +508,7 @@ export default {
             },
 
             parties: 'Стороны',
+            signed_progress: 'Подписали {signed} из {total}',
             party: 'Сторона',
             party_1: 'Сторона 1',
             party_2: 'Сторона 2',
@@ -505,6 +516,18 @@ export default {
             party_4: 'Сторона 4',
             party_5: 'Сторона 5',
             add_party: 'Добавить сторону',
+            party_card: {
+                expand: 'Развернуть',
+                collapse: 'Свернуть',
+                has_errors: 'Есть ошибки',
+                not_filled: 'Данные не заполнены',
+            },
+            iin_search: {
+                found_title: 'Данные найдены',
+                found: 'ФИО, адрес и телефон подставлены из системы — проверьте их.',
+                not_found_title: 'ИИН не найден',
+                not_found: 'Человека с таким ИИН ещё нет в системе — заполните данные вручную.',
+            },
 
             select_agreement_type: 'Выбор типа соглашения',
 

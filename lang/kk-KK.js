@@ -54,6 +54,7 @@ export default {
     invite: "Шақыру",
     search: "Іздеу",
     accept: "Қабылдау",
+    step: 'Қадам',
     step_num: "Қадам {num}",
 
     operator: "Оператор",
@@ -100,6 +101,8 @@ export default {
     natural_person: 'Жеке тұлға',
     personal_data: 'Жеке деректер',
     legal_entity_data: 'Заңды тұлғаның деректері',
+    head_of_organization: 'Ұйым басшысы',
+    organization_address: 'Ұйымның мекенжайы',
     content: "Мазмұны",
 
     theme: {
@@ -201,6 +204,7 @@ export default {
     },
 
     pagination: {
+        title: "Беттер бойынша навигация",
         first_page_title: "Бірінші бетке өту",
         previous_page_title: "Алдыңғы бетке өту",
         next_page_title: "Келесі бетке өту",
@@ -226,11 +230,13 @@ export default {
         },
         iin: {
             title: 'ЖСН',
-            required: 'ЖСН енгізілу қажет'
+            required: 'ЖСН енгізілу қажет',
+            invalid: 'ЖСН 12 цифрдан тұруы керек'
         },
         bin: {
             title: 'БСН немесе ЖСН',
-            required: 'БСН немесе ЖСН енгізілу қажет'
+            required: 'БСН немесе ЖСН енгізілу қажет',
+            invalid: 'БСН немесе ЖСН 12 цифрдан тұруы керек'
         },
         company_name: {
             title: 'Заңды тұлғаның толық атауы',
@@ -240,6 +246,7 @@ export default {
         phone: {
             title: 'Телефон',
             required: 'Телефонды енгізу қажет',
+            invalid: 'Телефон нөмірін толық енгізіңіз',
             last4: {
                 title: 'Телефон нөмірінің соңғы 4 саны',
                 required: 'Телефон нөмірінің соңғы 4 санын енгізіңіз',
@@ -271,7 +278,8 @@ export default {
         },
         street: {
             title: 'Көше, шағын-аудан',
-            required: 'Көше, шағын-аудан енгізілу қажет'
+            required: 'Көше, шағын-аудан енгізілу қажет',
+            invalid: 'Көше, шағын-аудан: 2-ден 100 таңбаға дейін'
         },
         house: {
             title: 'Үй №',
@@ -402,6 +410,7 @@ export default {
                 cost: 'Медиатор қызметтерінің құны',
                 text: 'Шарттың мәтіні',
                 typical: 'Үлгілік медиация шарты',
+                language: 'Шарттың тілі',
                 placeholders_hint: 'Сомалар мәтінге автоматты түрде қойылады: {prepayment} — алдын ала төлем, {award} — сыйақы. Сомалар шартта болуы керек болса, бұл белгілерді өшірмеңіз.',
                 points_required: 'Шартта кемінде бір тармақ болуы керек',
                 locked: {
@@ -433,6 +442,7 @@ export default {
                 form: 'Келісімді құру',
                 preview: 'Алдын-ала көру',
                 show_all: 'Барлық келісімдерді көрсету',
+                language: 'Келісімнің тілі',
                 search_query: 'Тараптың ТАӘ, ЖСН немесе түрі',
                 any_status: 'Кез келген мәртебе',
                 summary: {
@@ -501,6 +511,7 @@ export default {
 
 
             parties: 'Тараптар',
+            signed_progress: '{total} тараптың {signed} қол қойды',
             party: 'Тарап',
             party_1: 'Бірінші тарап',
             party_2: 'Екінші тарап',
@@ -508,6 +519,18 @@ export default {
             party_4: 'Төртінші тарап',
             party_5: 'Бесінші тарап',
             add_party: 'Тарап қосу',
+            party_card: {
+                expand: 'Ашу',
+                collapse: 'Жию',
+                has_errors: 'Қателер бар',
+                not_filled: 'Деректер толтырылмаған',
+            },
+            iin_search: {
+                found_title: 'Деректер табылды',
+                found: 'Т.А.Ә., мекенжай және телефон жүйеден алынды — оларды тексеріңіз.',
+                not_found_title: 'ЖСН табылмады',
+                not_found: 'Мұндай ЖСН-і бар адам жүйеде әлі жоқ — деректерді қолмен толтырыңыз.',
+            },
 
             select_agreement_type: 'Келісім түрін таңдау',
 

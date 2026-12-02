@@ -1,18 +1,17 @@
 <template>
   <div>
-    <div class="db__header">
-      <div class="w-32 lg:w-56">
-        <!-- <img class="w-full" src="~/public/logo.svg"> -->
-        <span class="font-medium text-corp sm:text-xl md:text-2xl"
-          >E-Mediator</span
-        >
-      </div>
+    <header class="db__header">
+      <nuxt-link :to="localePath('/dashboard')" class="db__brand">
+        <span class="db__brand-mark" aria-hidden="true">E</span>
+        <span class="db__brand-name">E-Mediator</span>
+      </nuxt-link>
 
-      <div class="btn-wrap items-center">
+      <div class="db__header-actions">
         <selectLocale />
+        <span class="db__header-divider" aria-hidden="true"></span>
         <authUserMenu />
       </div>
-    </div>
+    </header>
     <div class="flex">
       <div
         class="db__sidebar__menu"
@@ -57,6 +56,22 @@
     </div>
 
     <toastContainer />
+
+    <!-- Политика конфиденциальности: открывается из согласия при подписании (signButtons) -->
+    <modal
+      :show="policyModalIsVisible"
+      :onClose="() => (policyModalIsVisible = false)"
+      :className="'modal-full'"
+      :showLoader="false"
+      :closeOnClickSelf="true"
+    >
+      <template v-slot:header_content>
+        <h3>{{ $t("pages.privacy-policy.title") }}</h3>
+      </template>
+      <template v-slot:body_content>
+        <policyContent />
+      </template>
+    </modal>
   </div>
 </template>
 
@@ -67,10 +82,18 @@ import { useRoute } from "nuxt/app";
 import roleProvider from "../components/ui/roleProvider.vue";
 import breadcrumb from "../components/ui/breadcrumb.vue";
 import toastContainer from "../components/ui/toastContainer.vue";
+import modal from "../components/ui/modal.vue";
+import policyContent from "../components/privacy-policy/content.vue";
 
 const authUser = useSanctumUser();
 const menuWrapper = ref(null);
 const showMenu = ref(false);
+
+const policyModalIsVisible = ref(false);
+
+provide("openPolicyModal", () => {
+  policyModalIsVisible.value = true;
+});
 
 const dashboardMenu = [
   {
