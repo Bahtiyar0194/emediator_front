@@ -1,64 +1,75 @@
 <template>
   <div v-if="props.showTabHeader === true" class="col-span-12">
-<div class="w-full flex md:justify-end">
+    <div class="tab-header" :class="`tab-header-${props.align}`">
       <div
-      class="tab-header-wrap"
-      role="tablist"
-      aria-orientation="horizontal"
-    >
-      <button
-        v-for="tab in props.tabs"
-        :key="tab.name"
-        :ref="(el) => setTabButtonRef(tab.name, el)"
-        type="button"
-        class="tab-header-item"
-        role="tab"
-        :id="getTabId(tab.name)"
-        :aria-selected="activeTab === tab.name ? 'true' : 'false'"
-        :aria-controls="getPanelId(tab.name)"
-        :tabindex="activeTab === tab.name ? 0 : -1"
-        :class="[
-          { active: activeTab === tab.name },
-          tab.className ? tab.className : '',
-        ]"
-        @click="selectTab(tab.name)"
-        @keydown="handleTabKeydown($event, tab.name)"
-        style="position: relative; z-index: 2; background: transparent"
+        ref="headerRef"
+        class="tab-header-wrap"
+        role="tablist"
+        aria-orientation="horizontal"
       >
-        <i :class="tab.icon"></i>
-        <span>{{ tab.title }}</span>
-      </button>
+        <button
+          v-for="tab in props.tabs"
+          :key="tab.name"
+          :ref="(el) => setTabButtonRef(tab.name, el)"
+          type="button"
+          class="tab-header-item"
+          role="tab"
+          :id="getTabId(tab.name)"
+          :aria-selected="activeTab === tab.name ? 'true' : 'false'"
+          :aria-controls="getPanelId(tab.name)"
+          :tabindex="activeTab === tab.name ? 0 : -1"
+          :class="[{ active: activeTab === tab.name }, tab.className || '']"
+          @click="selectTab(tab.name)"
+          @keydown="handleTabKeydown($event, tab.name)"
+        >
+          <i v-if="tab.icon" :class="tab.icon" aria-hidden="true"></i>
+          <span class="tab-header-title">{{ tab.title }}</span>
+          <span
+            v-if="tab.badge !== undefined && tab.badge !== null && tab.badge !== ''"
+            class="tab-badge"
+            :class="tab.badgeClass || ''"
+            :title="tab.badgeLabel || null"
+          >
+            {{ tab.badge }}
+            <span v-if="tab.badgeLabel" class="sr-only">{{ tab.badgeLabel }}</span>
+          </span>
+        </button>
 
-      <div class="tab-bg-slider" :style="sliderStyle"></div>
+        <!-- Подложка активной вкладки: двигается под выбранную кнопку -->
+        <div
+          class="tab-bg-slider"
+          :class="{ 'tab-bg-slider-ready': sliderReady, 'no-transition': !sliderAnimated }"
+          :style="sliderStyle"
+          aria-hidden="true"
+        ></div>
+      </div>
     </div>
-</div>
   </div>
+
   <div class="col-span-12">
-    <div
-      class="tab-body"
-      :style="{ height: currentHeight }"
-      style="overflow: hidden; transition: height 0.3s ease"
-    >
+    <div class="tab-body" :style="{ height: currentHeight }">
       <div
         class="tab-slider"
-        :style="{
-          transform: `translateX(-${activeIndex * 100}%)`,
-          display: 'flex',
-          alignItems: 'flex-start',
-        }"
+        :style="{ transform: `translateX(-${Math.max(activeIndex, 0) * 100}%)` }"
       >
+        <!--
+          Неактивные панели остаются в DOM (для анимации сдвига), но помечены inert:
+          их нельзя сфокусировать с клавиатуры и экранный диктор их не читает.
+          Содержимое монтируется лениво — при первом открытии вкладки — и потом сохраняется.
+        -->
         <div
           v-for="tab in props.tabs"
           :key="tab.name"
           :ref="(el) => setPanelRef(tab.name, el)"
           class="tab-body-item"
-          style="width: 100%; flex-shrink: 0"
           role="tabpanel"
           :id="getPanelId(tab.name)"
           :aria-labelledby="getTabId(tab.name)"
+          :inert="activeTab !== tab.name ? true : null"
+          :aria-hidden="activeTab !== tab.name ? 'true' : null"
         >
           <component
-            v-if="tab.component"
+            v-if="tab.component && (!props.lazy || visitedTabs.has(tab.name))"
             :is="tab.component"
             v-bind="tab.props"
           />
@@ -69,8 +80,26 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
+import {
+  ref,
+  computed,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  getCurrentInstance,
+} from "vue";
 
+/**
+ * Вкладки.
+ *
+ * Элемент tabs: {
+ *   name, title, icon?, component?, props?, className?,
+ *   badge?       — короткое значение справа от названия (например, «1/3»),
+ *   badgeClass?  — класс цвета бейджа (text-success, text-warning…),
+ *   badgeLabel?  — полный текст бейджа для подсказки и экранного диктора
+ * }
+ */
 const props = defineProps({
   tabs: {
     type: Array,
@@ -86,70 +115,30 @@ const props = defineProps({
     required: false,
     default: true,
   },
+  // Монтировать содержимое вкладки только при первом открытии
+  lazy: {
+    type: Boolean,
+    required: false,
+    default: true,
+  },
+  // Выравнивание заголовков на десктопе: start | end
+  align: {
+    type: String,
+    required: false,
+    default: "end",
+  },
 });
+
+const emit = defineEmits(["update:activeTabIndex", "change"]);
 
 const instance = getCurrentInstance();
 const tabsId = `tabs-${instance?.uid ?? "group"}`;
+
+const headerRef = ref(null);
 const tabButtonRefs = ref({});
-
-const sliderWidth = ref(0);
-const sliderHeight = ref(0);
-const sliderLeft = ref(0);
-const sliderTop = ref(0);
-
 const panelRefs = ref({});
-const currentHeight = ref("auto");
-let resizeObserver = null;
 
-const setPanelRef = (tabName, element) => {
-  if (!element) {
-    delete panelRefs.value[tabName];
-    return;
-  }
-  panelRefs.value[tabName] = element;
-
-  // Как только элемент появился в DOM, подписываем Observer на него
-  if (resizeObserver) {
-    resizeObserver.observe(element);
-  }
-};
-
-// Функция обновления высоты
-const updateHeight = () => {
-  const activePanel = panelRefs.value[activeTab.value];
-  if (activePanel) {
-    currentHeight.value = `${activePanel.offsetHeight}px`;
-  }
-};
-
-// Инициализируем Observer, который слушает изменения любых размеров
-if (typeof window !== "undefined" && "ResizeObserver" in window) {
-  resizeObserver = new ResizeObserver((entries) => {
-    for (let entry of entries) {
-      // Если изменился размер именно ТЕКУЩЕГО активного таба — обновляем высоту
-      const changedTabName = Object.keys(panelRefs.value).find(
-        (key) => panelRefs.value[key] === entry.target,
-      );
-
-      if (changedTabName === activeTab.value) {
-        updateHeight();
-      }
-    }
-  });
-}
-
-const updateSliderPosition = () => {
-  nextTick(() => {
-    const activeBtn = tabButtonRefs.value[activeTab.value];
-    if (activeBtn) {
-      // Считываем ВСЕ геометрические параметры кнопки
-      sliderWidth.value = activeBtn.offsetWidth;
-      sliderHeight.value = activeBtn.offsetHeight;
-      sliderLeft.value = activeBtn.offsetLeft;
-      sliderTop.value = activeBtn.offsetTop;
-    }
-  });
-};
+/* ---------- Активная вкладка ---------- */
 
 const getInitialActiveTab = () => {
   if (!props.tabs.length) {
@@ -166,6 +155,18 @@ const getInitialActiveTab = () => {
 
 const activeTab = ref(getInitialActiveTab());
 
+// Вкладки, которые уже открывали (их содержимое смонтировано и сохраняется)
+const visitedTabs = ref(new Set(activeTab.value ? [activeTab.value] : []));
+
+const activeIndex = computed(() =>
+  props.tabs.findIndex((tab) => tab.name === activeTab.value),
+);
+
+const selectTab = (tabName) => {
+  if (activeTab.value === tabName) return;
+  activeTab.value = tabName;
+};
+
 watch(
   () => props.activeTabIndex,
   () => {
@@ -174,33 +175,133 @@ watch(
 );
 
 watch(
-  () => props.tabs,
+  () => props.tabs.map((tab) => tab.name).join("|"),
   () => {
     if (!props.tabs.length) {
       activeTab.value = null;
       return;
     }
 
-    const hasCurrentTab = props.tabs.some(
-      (tab) => tab.name === activeTab.value,
-    );
-    if (!hasCurrentTab) {
+    if (!props.tabs.some((tab) => tab.name === activeTab.value)) {
       activeTab.value = getInitialActiveTab();
     }
+
+    nextTick(updateSliderPosition);
   },
-  { deep: true },
 );
 
-// Если вручную переключили таб — тоже обновляем
-watch(activeTab, () => {
-  nextTick(() => {
-    updateHeight();
-  });
+watch(activeTab, (tabName) => {
+  if (tabName) {
+    visitedTabs.value = new Set([...visitedTabs.value, tabName]);
+  }
+
+  sliderAnimated.value = true;
   updateSliderPosition();
+  scrollActiveTabIntoView();
+  nextTick(updateHeight);
+
+  emit("update:activeTabIndex", activeIndex.value);
+  emit("change", tabName);
 });
 
-const getTabId = (tabName) => `${tabsId}-tab-${tabName}`;
-const getPanelId = (tabName) => `${tabsId}-panel-${tabName}`;
+/* ---------- Высота области содержимого ---------- */
+
+const currentHeight = ref("auto");
+
+const updateHeight = () => {
+  const activePanel = panelRefs.value[activeTab.value];
+  if (activePanel) {
+    currentHeight.value = `${activePanel.offsetHeight}px`;
+  }
+};
+
+/* ---------- Подложка активной вкладки ---------- */
+
+const sliderWidth = ref(0);
+const sliderHeight = ref(0);
+const sliderLeft = ref(0);
+const sliderTop = ref(0);
+const sliderReady = ref(false); // скрыта, пока не измерена (без «выезда» из нулевой ширины)
+const sliderAnimated = ref(false); // первое позиционирование — без анимации
+
+const updateSliderPosition = () => {
+  nextTick(() => {
+    const activeBtn = tabButtonRefs.value[activeTab.value];
+    if (!activeBtn) return;
+
+    sliderWidth.value = activeBtn.offsetWidth;
+    sliderHeight.value = activeBtn.offsetHeight;
+    sliderLeft.value = activeBtn.offsetLeft;
+    sliderTop.value = activeBtn.offsetTop;
+    sliderReady.value = activeBtn.offsetWidth > 0;
+  });
+};
+
+const sliderStyle = computed(() => ({
+  width: `${sliderWidth.value}px`,
+  height: `${sliderHeight.value}px`,
+  transform: `translate(${sliderLeft.value}px, ${sliderTop.value}px)`,
+}));
+
+// Если заголовки не помещаются и прокручиваются — показываем активный
+const scrollActiveTabIntoView = () => {
+  nextTick(() => {
+    tabButtonRefs.value[activeTab.value]?.scrollIntoView?.({
+      block: "nearest",
+      inline: "nearest",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  });
+};
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Отслеживание размеров ---------- */
+
+// Один observer на заголовки и панели: подложка пересчитывается при любом изменении
+// ширины кнопок (шрифты, смена языка, бейджи), высота — при изменении активной панели
+let resizeObserver = null;
+
+if (typeof window !== "undefined" && "ResizeObserver" in window) {
+  resizeObserver = new ResizeObserver((entries) => {
+    let headerChanged = false;
+
+    for (const entry of entries) {
+      if (entry.target === headerRef.value) {
+        headerChanged = true;
+        continue;
+      }
+
+      if (entry.target === panelRefs.value[activeTab.value]) {
+        updateHeight();
+      }
+    }
+
+    if (headerChanged) {
+      updateSliderPosition();
+    }
+  });
+}
+
+const setPanelRef = (tabName, element) => {
+  const previous = panelRefs.value[tabName];
+
+  if (previous && previous !== element) {
+    resizeObserver?.unobserve(previous);
+  }
+
+  if (!element) {
+    delete panelRefs.value[tabName];
+    return;
+  }
+
+  if (previous !== element) {
+    panelRefs.value[tabName] = element;
+    resizeObserver?.observe(element);
+  }
+};
 
 const setTabButtonRef = (tabName, element) => {
   if (!element) {
@@ -211,17 +312,10 @@ const setTabButtonRef = (tabName, element) => {
   tabButtonRefs.value[tabName] = element;
 };
 
-const selectTab = (tabName) => {
-  activeTab.value = tabName;
-};
+/* ---------- Клавиатура (паттерн WAI-ARIA Tabs) ---------- */
 
-const focusTabButton = (tabName) => {
-  const tabButton = tabButtonRefs.value[tabName];
-
-  if (tabButton) {
-    tabButton.focus();
-  }
-};
+const getTabId = (tabName) => `${tabsId}-tab-${tabName}`;
+const getPanelId = (tabName) => `${tabsId}-panel-${tabName}`;
 
 const handleTabKeydown = (event, currentTabName) => {
   const tabNames = props.tabs.map((tab) => tab.name);
@@ -249,36 +343,27 @@ const handleTabKeydown = (event, currentTabName) => {
 
   const nextTabName = tabNames[nextIndex];
   selectTab(nextTabName);
-  nextTick(() => focusTabButton(nextTabName));
+  nextTick(() => tabButtonRefs.value[nextTabName]?.focus());
 };
 
-const activeIndex = computed(() =>
-  props.tabs.findIndex((tab) => tab.name === activeTab.value),
-);
+/* ---------- Жизненный цикл ---------- */
 
-// Стили, которые теперь поддерживают и сдвиг вниз, и изменение высоты
-const sliderStyle = computed(() => ({
-  width: `${sliderWidth.value}px`,
-  height: `${sliderHeight.value}px`,
-  transform: `translate(${sliderLeft.value}px, ${sliderTop.value}px)`,
-}));
-
-// На случай, если табы загружаются асинхронно (например, PDF рендерится не сразу)
-// Можно вызвать updateHeight() после монтирования или по кастомному событию
 onMounted(() => {
-  updateHeight();
+  if (headerRef.value) {
+    resizeObserver?.observe(headerRef.value);
+  }
 
+  updateHeight();
   updateSliderPosition();
-  if (typeof window !== "undefined") {
+
+  // Без ResizeObserver (очень старые браузеры) — хотя бы по изменению окна
+  if (!resizeObserver && typeof window !== "undefined") {
     window.addEventListener("resize", updateSliderPosition);
   }
 });
 
-// Не забываем очистить память при уничтожении компонента
 onBeforeUnmount(() => {
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
+  resizeObserver?.disconnect();
 
   if (typeof window !== "undefined") {
     window.removeEventListener("resize", updateSliderPosition);

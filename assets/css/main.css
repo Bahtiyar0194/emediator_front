@@ -679,12 +679,12 @@ input[type=text]:disabled, input[type=number]:disabled {
    @apply text-inactive;
 }
 
+/* ===== Таблицы (.table > table) ===== */
 .table{
-    @apply w-full relative overflow-x-auto rounded-xl shadow-md flex border-inactive;
+    @apply w-full relative flex overflow-x-auto rounded-2xl border;
     background-color: var(--surface-color);
     border-color: var(--border-color);
-    box-shadow: var(--shadow-card);
-    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-soft);
 }
 
 .table:has(.overlay) {
@@ -696,87 +696,90 @@ input[type=text]:disabled, input[type=number]:disabled {
 }
 
 .table table{
-    @apply w-full overflow-hidden relative;
+    @apply w-full relative border-separate;
+    border-spacing: 0;
+    /* Цвет — на таблицу, а не на ячейки: классы цвета на <td> (статусы) должны побеждать */
+    color: var(--text-color);
 }
 
-.table table thead{
-    @apply border-b-inactive bg-active;
-    background-color: var(--surface-muted);
-}
-
-.table table tbody tr{
-    @apply bg-active;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.table table tbody tr:nth-child(odd){
-    @apply bg-inactive;
-    background-color: color-mix(in srgb, var(--surface-muted) 76%, transparent);
-}
-
-.table table thead tr th{
-    @apply px-4 py-3 text-left font-medium tracking-wider;
+/* Шапка: мелкие заглавные подписи на приглушённом фоне */
+.table table thead th{
+    @apply px-4 py-3 text-left align-middle text-xs font-semibold uppercase tracking-wider whitespace-nowrap select-none;
     color: var(--text-muted);
+    background-color: var(--surface-muted);
+    border-bottom: 1px solid var(--border-strong);
+    transition: color 0.2s ease;
 }
 
+/* Сортируемая колонка (components/ui/sortTableHead.vue) */
+.table table thead th.sortable:hover{
+    color: var(--text-color);
+}
+
+.table table thead th.sorted{
+    @apply text-corp;
+}
+
+.table table tbody td{
+    @apply px-4 py-3 align-middle;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.table table tbody tr:last-child > td{
+    @apply border-b-0;
+}
+
+/* Полосы — едва заметные, чтобы не спорить с подсветкой строки */
+.table.table-striped table tbody tr:nth-child(even) > td{
+    background-color: color-mix(in srgb, var(--surface-muted) 55%, transparent);
+}
+
+/* Кликабельные строки: подсветка и акцентная полоса слева */
 .table.selectable table tbody tr{
-    @apply cursor-pointer duration-200;
+    @apply cursor-pointer outline-none;
 }
 
-.table.selectable table tbody tr:hover,
-.table.selectable table tbody tr:focus-visible{
-    @apply bg-corp-100;
+.table.selectable table tbody tr:hover > td,
+.table.selectable table tbody tr:focus-visible > td{
+    background-color: var(--accent-soft);
 }
 
-.table.selectable table tbody tr:focus-visible{
-    @apply outline-none;
-    box-shadow: inset 0 0 0 2px theme('colors.accent.300');
+.table.selectable table tbody tr:hover > td:first-child,
+.table.selectable table tbody tr:focus-visible > td:first-child{
+    box-shadow: inset 3px 0 0 var(--accent-color);
 }
 
-.table.selectable.success table tbody tr:hover{
-    @apply bg-success-100;
+/* Фокус с клавиатуры: рамка сверху и снизу строки (у первой ячейки — плюс полоса) */
+.table.selectable table tbody tr:focus-visible > td{
+    box-shadow: inset 0 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
 }
 
-.table.selectable table tbody tr:hover > td{
-    @apply text-dark-500;
+.table.selectable table tbody tr:focus-visible > td:first-child{
+    box-shadow: inset 3px 0 0 var(--accent-color), inset 0 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
 }
 
-.table table tbody tr td{
-    @apply px-4 py-3;
-    border-color: var(--border-color);
+.table.selectable.success table tbody tr:hover > td{
+    background-color: rgb(34 197 94 / 12%);
 }
 
-.table.table-sm table thead tr th{
-    @apply px-3 py-2 text-sm;
+.table.selectable.success table tbody tr:hover > td:first-child{
+    box-shadow: inset 3px 0 0 theme('colors.green.500');
 }
 
-.table.table-sm table tbody tr td{
-    @apply px-3 py-2 text-sm;
+/* Компактная */
+.table.table-sm table thead th{
+    @apply px-3 py-2.5;
 }
 
-.table.bordered{
-    @apply border-inactive;
+.table.table-sm table tbody td{
+    @apply px-3 py-2.5 text-sm;
 }
 
-.table.bordered table tbody tr{
-    @apply border-b-inactive;
-}
-
-.table.bordered table tbody tr:last-child{
-    @apply border-none;
-}
-
-.table.bordered table thead tr th,
-.table.bordered table thead tr td,
-.table.bordered table tbody tr th,
-.table.bordered table tbody tr td{
-    @apply border-r-inactive;
-}
-.table.bordered table thead tr th:last-child,
-.table.bordered table thead tr td:last-child,
-.table.bordered table tbody tr th:last-child,
-.table.bordered table tbody tr td:last-child{
-    @apply border-none;
+/* С вертикальными разделителями */
+.table.bordered table thead th:not(:last-child),
+.table.bordered table tbody td:not(:last-child){
+    border-right: 1px solid var(--border-color);
 }
 
 form code{
@@ -1375,12 +1378,132 @@ select.error:has(option:checked:disabled) {
     animation: 0.75s linear infinite spinner-border;
 }
 
-.pagination-wrap{
-    @apply flex items-center flex-wrap gap-x-2 gap-y-4;
+/* ===== Пагинация (components/ui/pagination.vue) ===== */
+.pagination-bar{
+    /* Высота «капсулы» страниц: кнопка 2.25rem + отступы 2×0.25rem + рамка 2×1px.
+       Под неё же подогнан select лимита */
+    --pagination-h: calc(2.25rem + 0.5rem + 2px);
+    @apply flex w-full flex-col items-center gap-3;
 }
 
+/* Планшет и шире: «Показано» слева, страницы строго по центру, лимит справа */
+@media (min-width: 768px){
+    .pagination-bar{
+        @apply grid w-full items-center gap-4;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .pagination-info{
+        @apply justify-self-start;
+    }
+
+    .pagination{
+        grid-column: 2;
+    }
+
+    .pagination-limit{
+        grid-column: 3;
+        @apply justify-self-end;
+    }
+}
+
+.pagination-info{
+    @apply mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+/* Кнопки страниц в общей «капсуле» */
 .pagination{
-    @apply flex flex-wrap gap-2 items-start;
+    @apply flex items-center gap-1 p-1 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    box-shadow: var(--shadow-soft);
+}
+
+.pagination-btn{
+    @apply inline-flex items-center justify-center min-w-[2.25rem] h-9 px-2 rounded-lg text-sm font-medium tabular-nums cursor-pointer select-none outline-none;
+    color: var(--text-color);
+    background-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagination-btn > i{
+    @apply text-xs;
+}
+
+.pagination-btn:not(:disabled):not(.active):hover{
+    @apply text-corp;
+    background-color: var(--accent-soft);
+}
+
+.pagination-btn:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.pagination-btn.active{
+    @apply text-white font-semibold cursor-default bg-corp;
+    box-shadow: 0 6px 14px -8px rgb(86 164 255 / 80%);
+}
+
+.pagination-btn:disabled{
+    @apply cursor-not-allowed opacity-35;
+}
+
+.pagination-dots{
+    @apply inline-flex items-end justify-center w-6 h-9 pb-2 text-sm select-none;
+    color: var(--text-muted);
+}
+
+/* «3 / 10» — только на телефоне, вместо списка номеров */
+.pagination-counter{
+    @apply hidden px-2 text-sm font-semibold tabular-nums whitespace-nowrap;
+    color: var(--text-color);
+}
+
+@media (max-width: 639px){
+    .pagination-num,
+    .pagination-dots{
+        @apply hidden;
+    }
+
+    .pagination-counter{
+        @apply inline-block;
+    }
+}
+
+/* Лимит на страницу: подпись слева, компактный select справа */
+.pagination-limit{
+    @apply flex items-center gap-2 mb-0 text-sm whitespace-nowrap;
+    color: var(--text-muted);
+}
+
+.pagination-limit-select{
+    @apply relative inline-flex items-center;
+}
+
+.pagination-limit-select > select{
+    @apply pl-3 pr-8 rounded-xl border text-sm font-medium cursor-pointer appearance-none outline-none;
+    height: var(--pagination-h);
+    /* Фиксированная ширина: не зависит от самого длинного варианта; «Без ограничении» — с многоточием */
+    @apply w-[7.5rem] truncate;
+    color: var(--text-color);
+    border-color: var(--border-strong);
+    background-color: var(--surface-color);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagination-limit-select > select:hover{
+    @apply border-accent-300;
+}
+
+.pagination-limit-select > select:focus-visible{
+    @apply border-accent-300;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.pagination-limit-select > i{
+    @apply absolute right-3 text-[10px] pointer-events-none;
+    color: var(--text-muted);
 }
 
 .per-page-select{
@@ -1793,60 +1916,272 @@ select.error:has(option:checked:disabled) {
     @apply text-corp;
 }
 
-.steps{
-    @apply relative;
+/* ===== Карточка подписанта (components/documents/userSignCard.vue) ===== */
+.sign-card-list{
+  @apply flex flex-col gap-3 list-none p-0 m-0;
 }
 
-.steps > .progress{
-    @apply absolute my-0 top-5 border-0
+/* В списке с разделителями (pages/document.vue) карточка сама себе граница */
+.list-group > li.sign-card-item{
+  @apply py-1.5 border-0;
 }
 
-.steps-wrap{
-    @apply flex justify-between items-baseline w-full mb-4;
+.sign-card{
+  @apply relative rounded-xl border p-3 sm:p-4 overflow-hidden;
+  --sign-color: theme('colors.amber.500');
+  --sign-soft: rgb(245 158 11 / 12%);
+  border-color: var(--border-color);
+  background-color: var(--surface-color);
 }
 
-.step-item{
-    @apply bg-active flex items-center justify-center flex-col gap-y-2 text-center font-medium text-xs md:text-base w-min md:w-auto z-10 text-inactive px-2 lg:px-4;
+.sign-card.signed{
+  --sign-color: theme('colors.green.500');
+  --sign-soft: rgb(34 197 94 / 12%);
 }
 
-.step-item.xs{
-    @apply text-[10px] md:text-xs 
+/* Цветная полоса статуса слева */
+.sign-card::before{
+  content: "";
+  @apply absolute left-0 top-0 bottom-0 w-1;
+  background-color: var(--sign-color);
 }
 
-.step-item:first-child{
-    @apply pl-0;
+.sign-card-head{
+  @apply flex items-center gap-2 mb-2;
 }
 
-.step-item:last-child{
-    @apply pr-0;
+.sign-card-icon{
+  @apply flex shrink-0 items-center justify-center w-7 h-7 rounded-full;
+  color: var(--sign-color);
+  background-color: var(--sign-soft);
 }
 
-.step-icon{
-    @apply rounded-full bg-active border-inactive text-inactive w-10 h-10 flex justify-center items-center text-xl text-center;
+.sign-card-icon > i{
+  @apply text-xs font-bold;
 }
 
-.step-item.xs .step-icon{
-    @apply w-8 h-8 text-lg;
+.sign-card-role{
+  @apply flex-1 min-w-0 truncate text-xs font-semibold uppercase tracking-wider;
+  color: var(--text-muted);
 }
 
-.step-item.current, .step-item.completed{
-    @apply text-active;
+.sign-card-status{
+  @apply shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap;
+  color: var(--sign-color);
+  background-color: var(--sign-soft);
 }
 
-.step-item.current .step-icon{
-    @apply bg-inactive text-active;
+.sign-card-body{
+  @apply flex flex-col gap-1;
 }
 
-.step-item.completed .step-icon{
-    @apply bg-success border-success text-white;
+.sign-card-name{
+  @apply mb-0 font-semibold leading-snug break-words;
+  color: var(--text-color);
 }
 
-.step-item.failed .step-icon{
-    @apply bg-danger border-danger text-white;
+.sign-card-meta{
+  @apply flex flex-wrap items-baseline gap-1.5 mb-0 text-xs;
+  color: var(--text-muted);
 }
 
-.step-item.warning .step-icon{
-    @apply bg-warning border-warning text-white;
+.sign-card-meta > b{
+  @apply font-semibold tabular-nums;
+  color: var(--text-color);
+}
+
+/* Представитель — вложенный блок под доверителем */
+.sign-card-attorney{
+  @apply flex flex-col gap-1 mt-2 rounded-lg p-2.5;
+  background-color: var(--surface-muted);
+}
+
+.sign-card-sublabel{
+  @apply flex items-center gap-1.5 text-xs font-medium;
+  color: var(--text-muted);
+}
+
+.sign-card-date{
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-2 mb-0 pt-2 border-t text-xs;
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+.sign-card-date > b{
+  @apply font-semibold tabular-nums;
+  color: var(--text-color);
+}
+
+/* ===== Шаги мастера (components/ui/steps.vue) ===== */
+.stepper{
+  @apply relative mb-5 mt-1 rounded-2xl border px-3 py-4 sm:px-5 sm:py-5;
+  --stepper-dot: 2.5rem;
+  --stepper-gap: 0.5rem;
+  --stepper-done: theme('colors.green.500');
+  /* Ровный фон карточки без градиента */
+  border-color: var(--border-color);
+  background-color: var(--surface-muted);
+}
+
+.stepper.compact{
+  --stepper-dot: 2.25rem;
+}
+
+.stepper-list{
+  @apply flex items-start list-none p-0 m-0;
+}
+
+.stepper-item{
+  @apply relative flex-1 flex flex-col items-center gap-2.5 text-center min-w-0;
+}
+
+/* Линия от кружка до следующего кружка, с отступом от обоих */
+.stepper-line{
+  @apply absolute h-[3px] rounded-full overflow-hidden;
+  top: calc(var(--stepper-dot) / 2 - 1.5px);
+  left: calc(50% + var(--stepper-dot) / 2 + var(--stepper-gap));
+  right: calc(-50% + var(--stepper-dot) / 2 + var(--stepper-gap));
+  background-color: var(--border-strong);
+}
+
+.stepper-line::after{
+  content: "";
+  @apply absolute inset-0 rounded-full origin-left;
+  background: linear-gradient(90deg, var(--stepper-done), var(--accent-color));
+  transform: scaleX(0);
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stepper-item.completed .stepper-line::after{
+  transform: scaleX(1);
+}
+
+/* От текущего шага к следующему — начало пути */
+.stepper-item.current .stepper-line::after{
+  background: linear-gradient(90deg, var(--accent-color), transparent);
+  transform: scaleX(0.5);
+}
+
+.stepper-dot{
+  @apply relative z-10 flex shrink-0 items-center justify-center rounded-full text-sm font-semibold select-none;
+  width: var(--stepper-dot);
+  height: var(--stepper-dot);
+  color: var(--text-muted);
+  background-color: var(--surface-color);
+  border: 2px solid var(--border-strong);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stepper-dot > i{
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stepper-item.current .stepper-dot{
+  @apply text-white;
+  border-color: transparent;
+  background: linear-gradient(135deg, #8cc2ff, var(--accent-color) 55%, #2f86f0);
+  /* Градиент — на весь круг, включая прозрачную рамку: иначе он повторяется
+     под рамкой и внутри круга виден квадратный стык */
+  background-origin: border-box;
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 10px 22px -10px rgb(86 164 255 / 75%);
+}
+
+/* Мягкая пульсация вокруг текущего шага */
+.stepper-item.current .stepper-dot::before{
+  content: "";
+  @apply absolute inset-0 rounded-full pointer-events-none;
+  animation: stepper-pulse 2.4s ease-out infinite;
+}
+
+@keyframes stepper-pulse{
+  0%{ box-shadow: 0 0 0 0 rgb(86 164 255 / 45%); }
+  70%, 100%{ box-shadow: 0 0 0 12px rgb(86 164 255 / 0%); }
+}
+
+.stepper-item.completed .stepper-dot{
+  @apply text-white;
+  border-color: transparent;
+  background-color: var(--stepper-done);
+  box-shadow: 0 8px 18px -10px rgb(34 197 94 / 75%);
+}
+
+.stepper-text{
+  @apply flex flex-col items-center gap-0.5 px-1 min-w-0 max-w-[13rem];
+}
+
+.stepper-caption{
+  @apply text-[11px] font-semibold uppercase tracking-wider leading-4;
+  color: var(--text-muted);
+}
+
+.stepper-item.current .stepper-caption{
+  @apply text-corp;
+}
+
+.stepper-item.completed .stepper-caption{
+  color: var(--stepper-done);
+}
+
+.stepper-label{
+  @apply text-sm font-medium leading-snug;
+  color: var(--text-muted);
+}
+
+.stepper.compact .stepper-label{
+  @apply text-[13px];
+}
+
+.stepper-item.current .stepper-label{
+  @apply font-semibold;
+  color: var(--text-color);
+}
+
+.stepper-item.completed .stepper-label{
+  color: var(--text-color);
+}
+
+/* Подпись текущего шага — только на телефоне */
+.stepper-current{
+  @apply hidden;
+}
+
+.stepper-current .stepper-caption{
+  @apply text-corp;
+}
+
+.stepper-current .stepper-label{
+  @apply font-semibold;
+  color: var(--text-color);
+}
+
+@media (max-width: 639px){
+  .stepper,
+  .stepper.compact{
+    --stepper-dot: 2rem;
+    --stepper-gap: 0.375rem;
+    @apply py-3;
+  }
+
+  .stepper-text{
+    @apply hidden;
+  }
+
+  .stepper-current{
+    @apply flex flex-col items-center gap-0.5 mt-3 mb-0 pt-3 border-t text-center;
+    border-color: var(--border-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .stepper-dot,
+  .stepper-line::after{
+    transition: none;
+  }
+
+  .stepper-item.current .stepper-dot::before{
+    animation: none;
+  }
 }
 
 .tasks-list-group{
@@ -2125,54 +2460,110 @@ select.error:has(option:checked:disabled) {
     @apply text-corp;
 }
 
+/* ---------- Вкладки (components/ui/tabs.vue) ---------- */
+
+.tab-header{
+    @apply flex w-full;
+}
+
+.tab-header.tab-header-end{
+    @apply md:justify-end;
+}
+
+.tab-header.tab-header-start{
+    @apply md:justify-start;
+}
+
+/* На телефоне вкладки идут столбиком, каждая на всю ширину — названия и бейджи
+   не сжимаются и не переносятся. На десктопе — горизонтальный ряд; если вкладок
+   слишком много и они не помещаются, ряд прокручивается по горизонтали. */
 .tab-header-wrap{
-    @apply flex flex-wrap gap-y-1 border-inactive w-full md:max-w-fit p-1 rounded-xl overflow-hidden relative;
+    @apply relative flex flex-col md:flex-row w-full md:w-auto md:max-w-full p-1 gap-0.5 md:gap-0 rounded-xl border-inactive md:overflow-x-auto;
+    scrollbar-width: none;
+}
+
+.tab-header-wrap::-webkit-scrollbar{
+    display: none;
 }
 
 .tab-header-item{
-    @apply px-3 py-2 hover:cursor-pointer text-active flex items-center relative font-medium max-md:w-full max-md:justify-center;
+    @apply relative z-[2] flex w-full md:w-auto shrink-0 items-center justify-center gap-1.5 px-3 py-2.5 md:py-2 rounded-lg font-medium text-center leading-tight text-active bg-transparent cursor-pointer;
+    transition: color 0.2s ease;
+}
+
+.tab-header-item:not(.active):hover{
+    @apply text-corp;
 }
 
 .tab-header-item.active{
-    @apply text-white cursor-default; 
+    @apply text-white cursor-default;
 }
 
-.tab-header-item > span{
-    @apply ml-1;
+.tab-header-item:focus-visible{
+    @apply outline-none;
+    box-shadow: inset 0 0 0 2px theme('colors.accent.300');
 }
 
 .tab-header-item > i{
-    @apply text-lg;
+    @apply text-lg shrink-0;
 }
 
-.tab-header-item > span.count-badge{
-    @apply text-corp font-medium;
+/* Название в одну строку; перенос — только если оно не влезает даже в полную ширину */
+.tab-header-title{
+    @apply min-w-0 md:whitespace-nowrap;
 }
 
-.tab-body {
-    overflow: hidden;
-    width: 100%;
+/* Бейдж на вкладке (например, прогресс подписания «1/3»):
+   цвет — из класса статуса, фон — полупрозрачный от него же */
+.tab-badge{
+    @apply inline-flex items-center shrink-0 px-1.5 rounded-full text-xs font-semibold leading-5 whitespace-nowrap;
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
 }
 
-.tab-slider {
-    display: flex;
-    width: 100%;
-    transition: transform .3s ease;
+.tab-header-item.active .tab-badge{
+    @apply text-white;
+    background-color: rgb(255 255 255 / 22%);
 }
 
-.tab-body-item {
-    width: 100%;
-    flex-shrink: 0;
+/* Подложка активной вкладки */
+.tab-bg-slider{
+    @apply absolute top-0 left-0 z-[1] bg-success rounded-lg pointer-events-none opacity-0;
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.15s ease;
 }
 
-.tab-bg-slider {
-  /* Плавная анимация для всех изменений: размеров и позиции */
-  transition: 
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
-    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.tab-bg-slider.tab-bg-slider-ready{
+    @apply opacity-100;
+}
 
-     @apply absolute top-0 left-0 bg-success rounded-lg pointer-events-none
+/* Первое позиционирование — сразу на месте, без «выезда» */
+.tab-bg-slider.no-transition{
+    transition: opacity 0.15s ease;
+}
+
+.tab-body{
+    @apply w-full overflow-hidden;
+    transition: height 0.3s ease;
+}
+
+.tab-slider{
+    @apply flex w-full items-start;
+    transition: transform 0.3s ease;
+}
+
+.tab-body-item{
+    @apply w-full shrink-0;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .tab-bg-slider,
+    .tab-body,
+    .tab-slider{
+        transition: none;
+    }
 }
 
 .progress{

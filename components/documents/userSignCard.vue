@@ -1,89 +1,53 @@
 <template>
-  <li>
-    <div class="flex">
-      <div
-        class="step-item xs"
-        :class="props.party.sigex_sign_id ? 'completed' : 'warning'"
-      >
-        <div class="step-icon">
-          <i
-            class="pi"
-            :class="props.party.sigex_sign_id ? 'pi-check' : 'pi-clock'"
-          ></i>
-        </div>
-      </div>
-      <div class="flex flex-col gap-y-1 w-full">
-        <template v-if="isAttorneyIncludes">
-          <span class="text-inactive text-xs">
-            {{
-              props.party.is_mediator === 1
-                ? $t("pages.documents.mediator.title")
-                : $t("pages.documents.party_" + (props.partyIndex + 1))
-            }}:
-          </span>
-
-          <b>{{
-            `${props.party.last_name || ""} ${props.party.first_name || ""} ${props.party.given_name || ""}`.trim()
-          }}</b>
-
-          <div class="flex flex-wrap gap-1">
-            <span class="text-inactive text-xs">
-              {{ $t("form.iin.title") }}:
-            </span>
-            <b class="text-xs">{{ props.party.iin }}</b>
-          </div>
-
-          <hr class="!my-0.5" />
-        </template>
-        <span class="text-inactive text-xs">
-          {{
-            props.party.is_mediator === 1
-              ? $t("pages.documents.mediator.title")
-              : isAttorneyIncludes
-                ? $t("form.attorney.representative", {
-                    index: props.partyIndex + 1,
-                  })
-                : $t("pages.documents.party_" + (props.partyIndex + 1))
-          }}:
+  <li class="sign-card-item">
+    <div class="sign-card" :class="isSigned ? 'signed' : 'pending'">
+      <!-- Роль и статус подписи -->
+      <div class="sign-card-head">
+        <span class="sign-card-icon" aria-hidden="true">
+          <i class="pi" :class="isSigned ? 'pi-check' : 'pi-clock'"></i>
         </span>
-        <b>{{ displayFullName }}</b>
+        <span class="sign-card-role">{{ roleLabel }}</span>
+        <span class="sign-card-status">
+          {{
+            $t(
+              isSigned
+                ? "pages.documents.sign.signed"
+                : "pages.documents.sign.pending",
+            )
+          }}
+        </span>
+      </div>
 
-        <div class="flex flex-wrap gap-x-4 gap-y-2">
-          <div class="flex flex-wrap gap-1">
-            <span class="text-inactive text-xs">
-              {{ $t("form.iin.title") }}:
-            </span>
-            <b class="text-xs">{{ displayIin }}</b>
-          </div>
+      <div class="sign-card-body">
+        <!-- Сторона (при подписании по доверенности — доверитель) -->
+        <p class="sign-card-name">{{ fullName(props.party) }}</p>
+        <p class="sign-card-meta">
+          <span>{{ $t("form.iin.title") }}</span>
+          <b>{{ props.party.iin || "—" }}</b>
+        </p>
 
-          <div class="flex gap-1">
-            <span class="text-inactive text-xs">
-              {{ $t("pages.documents.sign.status") }}:
-            </span>
-            <b
-              class="text-xs"
-              :class="
-                props.party.sigex_sign_id ? 'text-success' : 'text-warning'
-              "
-              >{{
-                $t(
-                  props.party.sigex_sign_id
-                    ? "pages.documents.sign.signed"
-                    : "pages.documents.sign.pending",
-                )
-              }}</b
-            >
-          </div>
-
-          <div v-if="props.party.signed_at" class="flex gap-1">
-            <span class="text-inactive text-xs">
-              {{ $t("pages.documents.sign.at") }}:
-            </span>
-            <b class="text-xs">{{
-              new Date(props.party.signed_at).toLocaleString()
-            }}</b>
-          </div>
+        <!-- Представитель, который подписывает за сторону -->
+        <div v-if="attorneyPerson" class="sign-card-attorney">
+          <span class="sign-card-sublabel">
+            <i class="pi pi-user-edit" aria-hidden="true"></i>
+            {{
+              $t("form.attorney.representative", {
+                index: props.partyIndex + 1,
+              })
+            }}
+          </span>
+          <p class="sign-card-name">{{ fullName(attorneyPerson) }}</p>
+          <p class="sign-card-meta">
+            <span>{{ $t("form.iin.title") }}</span>
+            <b>{{ attorneyPerson.iin || "—" }}</b>
+          </p>
         </div>
+
+        <p v-if="props.party.signed_at" class="sign-card-date">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          <span>{{ $t("pages.documents.sign.at") }}:</span>
+          <b>{{ new Date(props.party.signed_at).toLocaleString() }}</b>
+        </p>
       </div>
     </div>
   </li>
@@ -91,6 +55,8 @@
 
 <script setup>
 import { computed } from "vue";
+
+const { t } = useI18n();
 
 const props = defineProps({
   party: {
@@ -103,27 +69,22 @@ const props = defineProps({
   },
 });
 
-// Проверка: идет ли подписание по доверенности
-const isAttorneyIncludes = computed(() => {
-  return props.party.data?.attorney?.includes === true;
-});
+const isSigned = computed(() => Boolean(props.party.sigex_sign_id));
 
-// Определяем, откуда брать данные: из корня или из person в доверенности
-const activePerson = computed(() => {
-  if (isAttorneyIncludes.value && props.party.data?.attorney?.person) {
-    return props.party.data.attorney.person;
-  }
-  return props.party;
-});
+// «Медиатор» или «Сторона N»
+const roleLabel = computed(() =>
+  props.party.is_mediator === 1
+    ? t("pages.documents.mediator.title")
+    : t("pages.documents.party_" + (props.partyIndex + 1)),
+);
 
-// Вычисляемое ФИО
-const displayFullName = computed(() => {
-  const p = activePerson.value;
-  return `${p.last_name || ""} ${p.first_name || ""} ${p.given_name || ""}`.trim();
-});
+// Представитель — если сторона подписывает по доверенности
+const attorneyPerson = computed(() =>
+  props.party.data?.attorney?.includes === true
+    ? props.party.data.attorney.person || null
+    : null,
+);
 
-// Вычисляемый ИИН
-const displayIin = computed(() => {
-  return activePerson.value?.iin || "—";
-});
+const fullName = (p) =>
+  [p?.last_name, p?.first_name, p?.given_name].filter(Boolean).join(" ") || "—";
 </script>

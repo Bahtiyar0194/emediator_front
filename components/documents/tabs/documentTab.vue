@@ -30,7 +30,7 @@
             {{ $t("pages.documents.parties") }}:
             <b>{{ props.document.parties.length }}</b>
           </p>
-          <ul class="list-group nowrap">
+          <ul class="sign-card-list">
             <template
               v-for="(party, partyIndex) in props.document.parties"
               :key="partyIndex"
