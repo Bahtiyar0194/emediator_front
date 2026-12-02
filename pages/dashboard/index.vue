@@ -1,10 +1,11 @@
 <template>
-  <loader
-    v-if="pendingPage"
-    :className="'full-overlay'"
-    :showPendingText="true"
-  />
-  <div class="col-span-12">
+  <!-- Первая загрузка: скелет страницы вместо лоадера -->
+  <div v-if="pendingPage" class="col-span-12">
+    <agreementListSkeleton :rows="5" />
+  </div>
+
+  <!-- v-show, а не v-if: форма фильтра нужна getAgreements() уже при первой загрузке -->
+  <div v-show="!pendingPage" class="col-span-12">
     <div class="custom-grid">
       <div class="col-span-12" v-if="hasAgreements">
         <div class="btn-wrap">
@@ -178,7 +179,8 @@
       </div>
 
       <div class="col-span-12" :class="searchFilter && 'lg:col-span-9'">
-        <template v-if="agreements.data?.length > 0">
+        <!-- Во время загрузки показываем заглушки даже при пустом прошлом результате -->
+        <template v-if="agreements.data?.length > 0 || pending">
           <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
           <div class="md:hidden flex gap-2 mb-3">
             <div class="form-group-border select active label-active flex-1">
@@ -215,13 +217,15 @@
           </div>
 
           <!-- Мобильный список карточек -->
-          <div class="md:hidden relative flex flex-col gap-2 rounded-xl">
-            <loader
-              v-if="pending"
-              :className="'overlay'"
-              :showPendingText="true"
-            />
+          <div
+            class="md:hidden relative flex flex-col gap-2 rounded-xl"
+            :aria-busy="pending ? 'true' : null"
+          >
+            <template v-if="pending">
+              <agreementCardSkeleton v-for="n in skeletonRows" :key="n" />
+            </template>
             <button
+              v-else
               v-for="agreement in agreements.data"
               :key="agreement.uuid"
               type="button"
@@ -287,12 +291,7 @@
           <!-- Таблица для планшета и десктопа -->
           <div class="hidden md:block">
           <div class="table table-striped table-sm selectable">
-            <loader
-              v-if="pending"
-              :className="'overlay'"
-              :showPendingText="true"
-            />
-            <table ref="tableRef">
+            <table ref="tableRef" :aria-busy="pending ? 'true' : null">
               <thead>
                 <tr>
                   <sortTableHead
@@ -311,7 +310,11 @@
               </thead>
 
               <tbody>
+                <template v-if="pending">
+                  <agreementRowSkeleton v-for="n in skeletonRows" :key="n" />
+                </template>
                 <tr
+                  v-else
                   v-for="agreement in agreements.data"
                   :key="agreement.uuid"
                   tabindex="0"
@@ -365,7 +368,7 @@
             </table>
           </div>
           </div>
-          <div class="btn-wrap mt-4">
+          <div v-if="agreements.data?.length > 0" class="btn-wrap mt-4">
             <pagination
               :items="agreements"
               :setItems="getAgreements"
@@ -374,11 +377,6 @@
           </div>
         </template>
         <alert v-else :className="'light'">
-          <loader
-            v-if="pending"
-            :className="'overlay'"
-            :showPendingText="true"
-          />
           <p v-if="hasAgreements" class="mb-0">
             {{ $t("nothing_was_found_for_your_query") }}
           </p>
@@ -683,7 +681,9 @@ import modal from "@/components/ui/modal.vue";
 import scrollFadeContainer from "../../components/ui/scrollFadeContainer.vue";
 import documentTab from "../../components/documents/tabs/documentTab.vue";
 import tabs from "../../components/ui/tabs.vue";
-import loader from "../../components/ui/loader.vue";
+import agreementListSkeleton from "../../components/documents/agreementListSkeleton.vue";
+import agreementRowSkeleton from "../../components/documents/agreementRowSkeleton.vue";
+import agreementCardSkeleton from "../../components/documents/agreementCardSkeleton.vue";
 import alert from "../../components/ui/alert.vue";
 import steps from "@/components/ui/steps.vue";
 import stepName from "../../components/ui/stepName.vue";
@@ -725,6 +725,11 @@ const agreementModalIsVisible = ref(false);
 const pending = ref(false);
 const pendingModal = ref(false);
 const pendingPage = ref(true);
+
+// Сколько строк-заглушек показывать при загрузке: как в текущем списке, от 3 до 10
+const skeletonRows = computed(() =>
+  Math.min(Math.max(agreements.value?.data?.length || 0, 3), 10),
+);
 const modalClass = ref("modal-lg");
 const searchFormRef = ref(null);
 const searchFilter = ref(false);
