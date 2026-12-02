@@ -2256,6 +2256,16 @@ select.error:has(option:checked:disabled) {
     }
 }
 
+/* Пояснение под полями формы */
+.field-hint{
+    @apply flex items-start gap-1.5 mb-0 px-1 text-xs;
+    color: var(--text-muted);
+}
+
+.field-hint > i{
+    @apply mt-0.5 shrink-0;
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;

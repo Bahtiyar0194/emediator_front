@@ -1,8 +1,6 @@
 <template>
   <div class="custom-grid">
-    <div class="col-span-12">
-      <h2>{{ $t('pages.documents.agreement.alt_title') }}</h2>
-    </div>
+    <!-- Название шага уже есть в индикаторе мастера — отдельный заголовок не нужен -->
 
     <!-- Язык соглашения: на нём будут шапка, текст и подписи PDF -->
     <div class="col-span-12 lg:col-span-4">

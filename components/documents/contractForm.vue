@@ -1,8 +1,6 @@
 <template>
   <div class="custom-grid">
-    <div class="col-span-12">
-      <h2>{{ $t("pages.documents.contract.alt_title") }}</h2>
-    </div>
+    <!-- Название шага уже есть в индикаторе мастера — отдельный заголовок не нужен -->
 
     <!-- Договор уже подписан: он сохраняется без изменений, редактировать нечего -->
     <template v-if="contractLocked">
@@ -120,6 +118,14 @@
       </div>
     </div>
 
+    <!-- Как язык и основа договора влияют друг на друга -->
+    <div class="col-span-12 -mt-2">
+      <p class="field-hint">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ $t("pages.documents.contract.language_hint") }}
+      </p>
+    </div>
+
     <!-- Выбранный шаблон: переименовать или удалить -->
     <div v-if="selectedTemplate" class="col-span-12">
       <div class="template-actions">
@@ -186,7 +192,7 @@
     <div v-if="undoState" class="col-span-12">
       <div class="undo-bar" role="status">
         <i class="pi pi-replay text-corp" aria-hidden="true"></i>
-        <span class="undo-bar-text">{{ $t("pages.documents.contract.replaced") }}</span>
+        <span class="undo-bar-text">{{ undoState.message }}</span>
         <button type="button" class="btn btn-sm btn-outline-primary" @click="undoReplace">
           <i class="pi pi-undo"></i>
           {{ $t("pages.documents.contract.undo") }}
@@ -629,8 +635,32 @@ const takeSnapshot = () => ({
 });
 
 // Предлагаем вернуть текст, только если было что терять
+// Что именно произошло: каким текстом заменён договор и сменился ли язык
+const describeReplacement = (snapshot) => {
+  const lang = docData.value.contract_lang;
+  const langName = documentLangs.find((item) => item.code === lang)?.name || lang;
+  const template = myContractTemplates.value.find(
+    (tpl) => tpl.template_id === docData.value.contract_template.id,
+  );
+
+  const parts = [
+    template
+      ? t("pages.documents.contract.replaced_template", { name: template.template_name })
+      : t("pages.documents.contract.replaced_typical", { lang: langName }),
+  ];
+
+  // Язык переключился сам — вслед за выбранным шаблоном
+  if (template && snapshot.lang !== lang) {
+    parts.push(t("pages.documents.contract.lang_switched", { lang: langName }));
+  }
+
+  return parts.join(" ");
+};
+
 const offerUndo = (snapshot) => {
-  undoState.value = hasText(snapshot.points) ? snapshot : null;
+  undoState.value = hasText(snapshot.points)
+    ? { ...snapshot, message: describeReplacement(snapshot) }
+    : null;
 };
 
 const undoReplace = async () => {
