@@ -30,7 +30,7 @@
         </TransitionGroup>
       </div>
 
-      <div v-if="mode === 'create'" class="col-span-12">
+      <div class="col-span-12">
         <div class="custom-grid">
           <div class="col-span-12">
             <label class="custom-checkbox">

@@ -950,6 +950,7 @@ const createDocData = () => ({
     id: null,
     new: false,
     save: false,
+    as_new: false,
     name: null,
   },
   agreement_data: {},
@@ -1083,6 +1084,7 @@ const openModal = (action) => {
           id: currentAgreement.value.agreement.custom_template_id || null,
           new: false,
           save: false,
+          as_new: false,
           name: currentAgreement.value.agreement.template_name || null,
         },
         agreement_data: clonePlain(currentAgreement.value.agreement.data || {}),
@@ -1593,6 +1595,7 @@ const selectTemplate = async () => {
   // (режим создания включается и при смене языка, когда шаблона на нём нет)
   docData.value.custom_template.new = false;
   docData.value.custom_template.save = false;
+  docData.value.custom_template.as_new = false;
 
   // Название — чтобы «Сохранить изменения в шаблоне» не требовало вводить его заново
   docData.value.custom_template.name = template.template_name;
@@ -1647,6 +1650,7 @@ const setAgreementLang = async (lang) => {
     template.name = null;
     template.new = true;
     template.save = true;
+    template.as_new = false;
   }
 
   points.value = [];

@@ -62,6 +62,17 @@
     </div>
   </div>
 
+  <!-- Выбранный шаблон: переименовать или удалить -->
+  <div v-if="selectedTemplate" class="col-span-12">
+    <templateActions
+      :template="selectedTemplate"
+      endpoint="/agreement/agreement_templates"
+      i18n-prefix="pages.documents.agreement.custom_template"
+      @renamed="onTemplateRenamed"
+      @deleted="onTemplateDeleted"
+    />
+  </div>
+
   <template
     v-if="docData.custom_template.id || docData.custom_template.new === true"
   >
@@ -97,12 +108,25 @@
           </TransitionGroup>
         </div>
 
-        <div v-if="docData.custom_template.new === false" class="col-span-12">
+        <!-- Соглашение по шаблону: не сохранять / сохранить изменения в нём / сохранить как новый -->
+        <div v-if="selectedTemplate" class="col-span-12">
+          <div
+            class="flex flex-col gap-2"
+            role="radiogroup"
+            :aria-label="$t('pages.documents.agreement.custom_template.save_section')"
+          >
+            <label v-for="option in saveModes" :key="option.value" class="custom-radio">
+              <input v-model="saveMode" type="radio" :name="`${uid}-save-mode`" :value="option.value" />
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Новый текст без шаблона: сохранить ли его шаблоном -->
+        <div v-else class="col-span-12">
           <label class="custom-checkbox">
             <input type="checkbox" v-model="docData.custom_template.save" />
-            <span>{{
-              $t("pages.documents.agreement.custom_template.save_changes")
-            }}</span>
+            <span>{{ $t("pages.documents.agreement.custom_template.save") }}</span>
           </label>
         </div>
 
@@ -133,12 +157,14 @@
 </template>
 
 <script setup>
-import { inject, onBeforeUnmount, onMounted } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted } from "vue";
 import pointItem from "../pointItem.vue";
 import stepName from "../../ui/stepName.vue";
 import previewAgreement from "../previewAgreement.vue";
+import templateActions from "../templateActions.vue";
 import textEditorToolbar from "../../ui/textEditorToolbar.vue";
 import { templateLabel } from "../../../utils/documentLangs";
+import { uniqueId } from "../../../utils/uniqueId";
 
 const props = defineProps({
   errors: {
@@ -162,13 +188,62 @@ const myTemplates = inject("myTemplates");
 const selectTemplate = inject("selectTemplate");
 const getMyAgreementTemplates = inject("getMyAgreementTemplates");
 
+const { t } = useI18n();
+const uid = uniqueId("agreement-template");
+
 const itemRefs = ref({});
 
 provide("itemRefs", itemRefs);
 
 const addTemplate = () => {
-  docData.value.custom_template.new = true;
-  docData.value.custom_template.save = true;
+  Object.assign(docData.value.custom_template, { id: null, new: true, save: true, as_new: false, name: null });
+};
+
+const selectedTemplate = computed(
+  () => myTemplates.value.find((tpl) => tpl.template_id === docData.value.custom_template.id) || null,
+);
+
+// none — не сохранять; changes — изменения в выбранном; new — как новый шаблон
+const saveMode = computed({
+  get: () => {
+    const template = docData.value.custom_template;
+    if (!template.save) return "none";
+    return template.as_new ? "new" : "changes";
+  },
+  set: (mode) => {
+    const template = docData.value.custom_template;
+    template.save = mode !== "none";
+    template.as_new = mode === "new";
+
+    // Новому шаблону — название «… (копия)», изменениям — название выбранного
+    template.name =
+      mode === "new"
+        ? `${selectedTemplate.value?.template_name || ""} (${t("pages.documents.agreement.custom_template.copy_suffix")})`.trim()
+        : selectedTemplate.value?.template_name || null;
+  },
+});
+
+const saveModes = computed(() => [
+  { value: "none", label: t("pages.documents.agreement.custom_template.save_none") },
+  {
+    value: "changes",
+    label: `${t("pages.documents.agreement.custom_template.save_changes")} «${selectedTemplate.value?.template_name || ""}»`,
+  },
+  { value: "new", label: t("pages.documents.agreement.custom_template.save_as_new") },
+]);
+
+// Переименовали выбранный шаблон — название для «Сохранить изменения» тоже обновляем
+const onTemplateRenamed = (name) => {
+  if (saveMode.value !== "new") {
+    docData.value.custom_template.name = name;
+  }
+};
+
+// Удалили шаблон — текст соглашения остаётся, но уже не связан с шаблоном:
+// его можно сохранить новым шаблоном или отправить без шаблона
+const onTemplateDeleted = (templateId) => {
+  myTemplates.value = myTemplates.value.filter((tpl) => tpl.template_id !== templateId);
+  Object.assign(docData.value.custom_template, { id: null, new: true, save: false, as_new: false, name: null });
 };
 
 onMounted(() => {

@@ -128,64 +128,13 @@
 
     <!-- Выбранный шаблон: переименовать или удалить -->
     <div v-if="selectedTemplate" class="col-span-12">
-      <div class="template-actions">
-        <!-- Переименование -->
-        <template v-if="templateAction === 'rename'">
-          <div class="form-group-border active flex-1 min-w-[14rem]">
-            <i class="pi pi-pencil" aria-hidden="true"></i>
-            <input
-              :id="`${uid}-rename`"
-              ref="renameInput"
-              v-model="renameValue"
-              type="text"
-              placeholder=" "
-              :aria-invalid="renameError ? 'true' : null"
-              @keydown.enter.prevent="renameTemplate"
-              @keydown.esc.prevent="templateAction = null"
-            />
-            <label :for="`${uid}-rename`" :class="{ 'label-error': renameError }">
-              {{ renameError || $t("pages.documents.contract.custom_template.name") }}
-            </label>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" :disabled="templatePending" @click="renameTemplate">
-            <i class="pi pi-check"></i>
-            {{ $t("save") }}
-          </button>
-          <button type="button" class="btn btn-light btn-sm" @click="templateAction = null">
-            {{ $t("cancel") }}
-          </button>
-        </template>
-
-        <!-- Подтверждение удаления -->
-        <template v-else-if="templateAction === 'delete'">
-          <p class="template-actions-text text-danger" role="alert">
-            <i class="pi pi-exclamation-triangle mr-1" aria-hidden="true"></i>
-            {{ $t("pages.documents.contract.custom_template.delete_confirm", { name: selectedTemplate.template_name }) }}
-          </p>
-          <button type="button" class="btn btn-danger btn-sm" :disabled="templatePending" @click="deleteTemplate">
-            <i class="pi pi-trash"></i>
-            {{ $t("delete") }}
-          </button>
-          <button type="button" class="btn btn-light btn-sm" @click="templateAction = null">
-            {{ $t("cancel") }}
-          </button>
-        </template>
-
-        <template v-else>
-          <p class="template-actions-text">
-            <i class="pi pi-file text-corp mr-1" aria-hidden="true"></i>
-            <b>{{ selectedTemplate.template_name }}</b>
-          </p>
-          <button type="button" class="btn btn-light btn-sm" @click="startRename">
-            <i class="pi pi-pencil"></i>
-            {{ $t("pages.documents.contract.custom_template.rename") }}
-          </button>
-          <button type="button" class="btn btn-outline-danger btn-sm" @click="templateAction = 'delete'">
-            <i class="pi pi-trash"></i>
-            {{ $t("pages.documents.contract.custom_template.delete") }}
-          </button>
-        </template>
-      </div>
+      <templateActions
+        :template="selectedTemplate"
+        endpoint="/agreement/contract_templates"
+        i18n-prefix="pages.documents.contract.custom_template"
+        @renamed="onTemplateRenamed"
+        @deleted="onTemplateDeleted"
+      />
     </div>
 
     <!-- Текст только что заменён (язык или основа договора) — прежний можно вернуть -->
@@ -351,6 +300,7 @@ import textEditorToolbar from "../ui/textEditorToolbar.vue";
 import { documentLangs, templateLabel } from "../../utils/documentLangs";
 import { amountForContract, MAX_AMOUNT_DIGITS } from "../../utils/amountInWords";
 import pointsView from "./pointsView.vue";
+import templateActions from "./templateActions.vue";
 import previewAgreement from "./previewAgreement.vue";
 import { uniqueId } from "../../utils/uniqueId";
 
@@ -475,8 +425,6 @@ const goToSection = async (id) => {
 
 /* ---------- Шаблон: переименование, удаление, режим сохранения ---------- */
 
-const { $axiosPlugin } = useNuxtApp();
-const toast = useToast();
 
 const selectedTemplate = computed(
   () =>
@@ -510,86 +458,20 @@ const saveModes = computed(() => [
   { value: "new", label: t("pages.documents.contract.custom_template.save_as_new") },
 ]);
 
-const templateAction = ref(null);
-const templatePending = ref(false);
-const renameValue = ref("");
-const renameError = ref(null);
-const renameInput = ref(null);
-
-// Другой шаблон — закрываем начатое переименование или удаление
-watch(
-  () => docData.value.contract_template.id,
-  () => {
-    templateAction.value = null;
-  },
-);
-
-const startRename = async () => {
-  renameValue.value = selectedTemplate.value?.template_name || "";
-  renameError.value = null;
-  templateAction.value = "rename";
-  await nextTick();
-  renameInput.value?.focus();
-};
-
-const apiErrorText = (err) =>
-  err?.response?.data?.message || err?.response?.data?.name?.[0] || t("an_error_occurred");
-
-const renameTemplate = async () => {
-  const template = selectedTemplate.value;
-  if (!template || templatePending.value) return;
-
-  templatePending.value = true;
-  renameError.value = null;
-
-  try {
-    const res = await $axiosPlugin.post(
-      `/agreement/contract_templates/${template.template_id}/rename`,
-      { name: renameValue.value },
-    );
-
-    template.template_name = res.data.template_name;
-
-    // Название для «Сохранить изменения» тоже обновляем
-    if (saveMode.value === "changes" || !docData.value.contract_template.save) {
-      docData.value.contract_template.name = res.data.template_name;
-    }
-
-    templateAction.value = null;
-    toast.success({ title: t("pages.documents.contract.custom_template.renamed") });
-  } catch (err) {
-    if (err?.response?.status === 422) {
-      renameError.value = err.response.data.name?.[0] || t("an_error_occurred");
-    } else {
-      toast.error({ title: t("an_error_occurred"), message: apiErrorText(err) });
-    }
-  } finally {
-    templatePending.value = false;
+// Переименовали выбранный шаблон — название для «Сохранить изменения» тоже обновляем
+const onTemplateRenamed = (name) => {
+  if (saveMode.value === "changes" || !docData.value.contract_template.save) {
+    docData.value.contract_template.name = name;
   }
 };
 
-const deleteTemplate = async () => {
-  const template = selectedTemplate.value;
-  if (!template || templatePending.value) return;
+// Удалили шаблон — текст договора остаётся, он просто больше не связан с шаблоном
+const onTemplateDeleted = (templateId) => {
+  myContractTemplates.value = myContractTemplates.value.filter(
+    (tpl) => tpl.template_id !== templateId,
+  );
 
-  templatePending.value = true;
-
-  try {
-    await $axiosPlugin.post(`/agreement/contract_templates/${template.template_id}/delete`);
-
-    myContractTemplates.value = myContractTemplates.value.filter(
-      (tpl) => tpl.template_id !== template.template_id,
-    );
-
-    // Текст договора остаётся — он просто больше не связан с шаблоном
-    Object.assign(docData.value.contract_template, { id: null, save: false, as_new: false, name: null });
-    templateAction.value = null;
-    toast.success({ title: t("pages.documents.contract.custom_template.deleted") });
-  } catch (err) {
-    toast.error({ title: t("an_error_occurred"), message: apiErrorText(err) });
-  } finally {
-    templatePending.value = false;
-  }
+  Object.assign(docData.value.contract_template, { id: null, save: false, as_new: false, name: null });
 };
 
 const onSelectTemplate = (value) => {
