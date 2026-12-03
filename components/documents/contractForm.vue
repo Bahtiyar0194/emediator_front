@@ -224,11 +224,7 @@
     </div>
 
     <!-- Шапка договора: стороны и медиатор, как в PDF -->
-    <div
-      v-if="contractPreviewDocument"
-      class="col-span-12"
-      v-html="sanitize(contractPreviewDocument)"
-    ></div>
+    <previewAgreement doctype="contract" open />
 
     <!-- Метки сумм: нет нужной — сумма не попадёт в договор; незнакомая — вероятно, опечатка -->
     <div v-if="tokenWarnings.length" class="col-span-12">
@@ -353,9 +349,9 @@ import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
 import textEditorToolbar from "../ui/textEditorToolbar.vue";
 import { documentLangs, templateLabel } from "../../utils/documentLangs";
-import { sanitize } from "../../utils/sanitize";
 import { amountForContract, MAX_AMOUNT_DIGITS } from "../../utils/amountInWords";
 import pointsView from "./pointsView.vue";
+import previewAgreement from "./previewAgreement.vue";
 import { uniqueId } from "../../utils/uniqueId";
 
 const props = defineProps({
@@ -410,7 +406,6 @@ const formatTenge = (value) => {
 
 const contractLocked = inject("contractLocked", ref(false));
 const contractPoints = inject("contractPoints");
-const contractPreviewDocument = inject("contractPreviewDocument", ref(""));
 const myContractTemplates = inject("myContractTemplates");
 const getMyContractTemplates = inject("getMyContractTemplates");
 const selectContractTemplate = inject("selectContractTemplate");

@@ -3514,3 +3514,86 @@ select.error:has(option:checked:disabled) {
 .ProseMirror table p {
   user-select: text;
 }
+/* ===== Выбор типа соглашения (agreementForm.vue) ===== */
+.type-list{
+    @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3;
+}
+
+/* Карточка-радиокнопка: иконка, название типа, раздел права или пояснение */
+.type-card{
+    @apply relative flex items-center gap-3 p-3 sm:p-4 rounded-xl border cursor-pointer select-none;
+    border-color: var(--border-strong);
+    background-color: var(--surface-color);
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.type-card:hover{
+    border-color: theme('colors.accent.300');
+}
+
+.type-card:has(input:focus-visible){
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.type-card.selected{
+    border-color: theme('colors.accent.300');
+    background-color: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px theme('colors.accent.300');
+}
+
+.type-card-icon{
+    @apply flex items-center justify-center w-10 h-10 rounded-lg shrink-0 text-lg text-corp;
+    background-color: var(--accent-soft);
+}
+
+.type-card.selected .type-card-icon{
+    background-color: var(--surface-color);
+}
+
+.type-card-info{
+    @apply flex flex-col gap-0.5 min-w-0 flex-1;
+}
+
+.type-card-name{
+    @apply font-semibold leading-snug break-words;
+    color: var(--text-color);
+}
+
+.type-card-hint{
+    @apply text-sm leading-snug;
+    color: var(--text-muted);
+}
+
+.type-card-mark{
+    @apply text-xl shrink-0 text-corp opacity-0;
+    transition: opacity 0.2s ease;
+}
+
+.type-card.selected .type-card-mark{
+    @apply opacity-100;
+}
+
+/* Шапка соглашения в форме (previewAgreement.vue): сворачиваемая */
+.header-preview{
+    @apply rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.header-preview > summary{
+    @apply flex items-center gap-2 px-4 py-3 font-semibold cursor-pointer select-none rounded-xl outline-none;
+    color: var(--text-color);
+}
+
+.header-preview > summary:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.header-preview[open] > summary{
+    @apply rounded-b-none border-b;
+    border-color: var(--border-color);
+}
+
+.header-preview-body{
+    @apply px-4 py-3 overflow-x-auto;
+}

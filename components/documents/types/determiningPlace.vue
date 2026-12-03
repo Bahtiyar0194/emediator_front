@@ -1,4 +1,6 @@
 <template>
+  <previewAgreement />
+
   <stepName
     :num="2"
     :title="$t('pages.documents.attributes.alimony_data.children.title')"
@@ -158,6 +160,7 @@
 
 <script setup>
 import stepName from "../../ui/stepName.vue";
+import previewAgreement from "../previewAgreement.vue";
 import { onBeforeUnmount, onMounted } from "vue";
 
 const props = defineProps({

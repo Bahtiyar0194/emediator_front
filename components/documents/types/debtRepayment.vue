@@ -1,4 +1,6 @@
 <template>
+  <previewAgreement />
+
   <stepName
     :num="2"
     :title="$t('pages.documents.attributes.basis_for_issuing_loan.title')"
@@ -224,6 +226,7 @@
 
 <script setup>
 import stepName from "../../ui/stepName.vue";
+import previewAgreement from "../previewAgreement.vue";
 
 const props = defineProps({
   errors: {

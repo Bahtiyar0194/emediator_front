@@ -1,10 +1,14 @@
 <template>
   <stepName :num="2" :title="$t('pages.documents.agreement.form')" />
-  <div
-    v-if="previewDocument"
-    class="col-span-12"
-    v-html="sanitize(previewDocument)"
-  ></div>
+  <previewAgreement open />
+
+  <!-- Ошибка текста: нет пунктов или пустой пункт («Пункт 1.1 соглашения пустой…») -->
+  <div v-if="errors['points']" class="col-span-12">
+    <p class="text-danger mb-0" role="alert">
+      <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+      {{ errors["points"][0] }}
+    </p>
+  </div>
 
   <div class="col-span-12" v-if="points.length">
     <div class="custom-grid">
@@ -65,9 +69,9 @@
 </template>
 
 <script setup>
-import { sanitize } from "../../../utils/sanitize";
 import pointItem from "../pointItem.vue";
 import stepName from "../../ui/stepName.vue";
+import previewAgreement from "../previewAgreement.vue";
 import textEditorToolbar from "../../ui/textEditorToolbar.vue";
 
 const props = defineProps({
@@ -87,7 +91,6 @@ const props = defineProps({
 
 const { errors, mode, docData } = toRefs(props);
 
-const previewDocument = inject("previewDocument", ref([]));
 const points = inject("points", ref([]));
 
 const itemRefs = ref({});

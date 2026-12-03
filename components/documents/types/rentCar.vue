@@ -1,4 +1,6 @@
 <template>
+  <previewAgreement />
+
   <stepName :num="2" :title="$t('pages.documents.attributes.car_data.title')" />
 
   <div class="col-span-12 lg:col-span-4">
@@ -233,6 +235,7 @@
 
 <script setup>
 import stepName from "../../ui/stepName.vue";
+import previewAgreement from "../previewAgreement.vue";
 
 const props = defineProps({
   errors: {

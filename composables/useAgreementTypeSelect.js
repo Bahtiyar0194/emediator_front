@@ -1,5 +1,10 @@
-import { ref, shallowRef, defineAsyncComponent } from "vue";
+import { computed, ref, shallowRef, defineAsyncComponent } from "vue";
 
+/**
+ * Выбор типа соглашения из дерева «отрасль права → раздел → тип».
+ * Дерево разворачивается в плоский список конечных типов (у которых есть форма):
+ * каждый показывается карточкой, а путь до него — подписью («Гражданское право › Аренда»).
+ */
 export function useAgreementTypeSelect({
     treeRef,       // agreementTypes
     modeRef,
@@ -7,55 +12,38 @@ export function useAgreementTypeSelect({
     errorsRef,     // errors
     modelKey = "agreement_type_id",
 }) {
-    const selections = ref([]);
     const currentComponent = shallowRef(null);
     const modalProps = ref({});
 
-    // 🔹 Инициализация
-    const init = () => {
-        currentComponent.value = null;
+    // Конечные типы в порядке дерева: { id, name, component, path: ['Гражданское право', 'Аренда'] }
+    const leaves = computed(() => {
+        const result = [];
 
-        if (!Array.isArray(treeRef.value) || !treeRef.value.length) return;
+        const walk = (nodes, path) => {
+            for (const node of nodes || []) {
+                if (node.childs?.length) {
+                    walk(node.childs, [...path, node.agreement_type_name]);
+                } else if (node.agreement_type_component) {
+                    result.push({
+                        id: node.agreement_type_id,
+                        name: node.agreement_type_name,
+                        component: node.agreement_type_component,
+                        path,
+                    });
+                }
+            }
+        };
 
-        selections.value = [
-            {
-                options: treeRef.value,
-                selectedId: "",
-            },
-        ];
+        walk(Array.isArray(treeRef.value) ? treeRef.value : [], []);
 
-        if (modelRef.value[modelKey]) {
-            restore();
-        }
-    };
+        return result;
+    });
 
-    // 🔹 Выбор типа
-    const onSelect = (levelIndex) => {
-        currentComponent.value = null;
+    const selectedLeaf = computed(
+        () => leaves.value.find((leaf) => leaf.id === modelRef.value[modelKey]) || null,
+    );
 
-        const selectedLevel = selections.value[levelIndex];
-
-        const selectedOption = selectedLevel.options.find(
-            (opt) => opt.agreement_type_id === selectedLevel.selectedId
-        );
-
-        // удалить уровни ниже
-        selections.value.splice(levelIndex + 1);
-
-        if (selectedOption?.childs?.length) {
-            modelRef.value[modelKey] = "";
-            selections.value.push({
-                options: selectedOption.childs,
-                selectedId: "",
-            });
-        } else if (selectedOption?.agreement_type_component) {
-            modelRef.value[modelKey] = selectedLevel.selectedId;
-
-            openComponent(selectedOption.agreement_type_component);
-        }
-    };
-
-    // 🔹 Открытие динамического компонента
+    // Открытие формы выбранного типа
     const openComponent = (componentName) => {
         currentComponent.value = defineAsyncComponent(
             () => import(`../components/documents/types/${componentName}.vue`)
@@ -68,55 +56,35 @@ export function useAgreementTypeSelect({
         };
     };
 
-    // 🔹 Восстановление при редактировании
-    const restore = () => {
-        const targetId = modelRef.value[modelKey];
-        if (!targetId) return;
+    const select = (leaf) => {
+        if (!leaf || leaf.id === modelRef.value[modelKey]) return;
 
-        const buildPath = (nodes, path = []) => {
-            for (const node of nodes) {
-                const newPath = [...path, node];
+        // Сначала закрываем прежнюю форму: она очищает свои данные (agreement_data) при закрытии
+        currentComponent.value = null;
+        modelRef.value[modelKey] = leaf.id;
 
-                if (node.agreement_type_id === targetId) {
-                    return newPath;
-                }
+        if (errorsRef.value?.[modelKey]) {
+            delete errorsRef.value[modelKey];
+        }
 
-                if (node.childs?.length) {
-                    const result = buildPath(node.childs, newPath);
-                    if (result) return result;
-                }
-            }
-            return null;
-        };
+        openComponent(leaf.component);
+    };
 
-        const path = buildPath(treeRef.value);
-        if (!path) return;
+    // Инициализация и восстановление выбранного типа при редактировании
+    const init = () => {
+        currentComponent.value = null;
 
-        selections.value = [];
-        let currentOptions = treeRef.value;
-
-        path.forEach((node) => {
-            selections.value.push({
-                options: currentOptions,
-                selectedId: node.agreement_type_id,
-            });
-
-            currentOptions = node.childs || [];
-        });
-
-        const last = path[path.length - 1];
-
-        if (last?.agreement_type_component) {
-            openComponent(last.agreement_type_component);
+        if (selectedLeaf.value) {
+            openComponent(selectedLeaf.value.component);
         }
     };
 
     return {
-        selections,
+        leaves,
+        selectedLeaf,
         currentComponent,
         modalProps,
         init,
-        onSelect,
-        restore,
+        select,
     };
 }
