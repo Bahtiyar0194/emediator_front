@@ -759,6 +759,38 @@
       </div>
     </template>
   </modal>
+  <!-- Редактирование сбросит уже поставленные подписи -->
+  <modal
+    :show="editResetConfirmVisible"
+    :onClose="() => (editResetConfirmVisible = false)"
+    :className="'modal-lg'"
+    :showLoader="false"
+    :showPendingText="false"
+    :closeOnClickSelf="true"
+  >
+    <template v-slot:header_content>
+      <h4>{{ $t("pages.documents.tab.edit_reset.title") }}</h4>
+    </template>
+    <template v-slot:body_content>
+      <p>{{ $t("pages.documents.tab.edit_reset.text") }}</p>
+      <ul class="edit-reset-list">
+        <li v-for="item in signaturesLostOnEdit" :key="item.key">
+          <b>{{ item.title }}:</b> {{ item.names.join(", ") }}
+        </li>
+      </ul>
+      <p class="text-inactive text-sm">{{ $t("pages.documents.tab.edit_reset.hint") }}</p>
+      <div class="btn-wrap justify-end mt-4">
+        <button type="button" class="btn btn-light" @click="editResetConfirmVisible = false">
+          {{ $t("cancel") }}
+        </button>
+        <button type="button" class="btn btn-outline-danger" @click="confirmEditReset">
+          <i class="pi pi-pencil"></i>
+          {{ $t("pages.documents.tab.edit_reset.confirm") }}
+        </button>
+      </div>
+    </template>
+  </modal>
+
   <!-- Закрытие мастера с несохранёнными изменениями -->
   <modal
     :show="closeConfirmVisible"
@@ -1233,6 +1265,65 @@ const signingBadge = (document) => {
   };
 };
 
+const isInitiator = computed(
+  () => authUser.value?.user_id === currentAgreement.value?.agreement?.initiator_id,
+);
+
+const allSigned = (document) => {
+  const parties = document?.parties || [];
+  return parties.length > 0 && parties.every((p) => !!p.sigex_sign_id);
+};
+
+const contractFullySigned = computed(() => allSigned(currentAgreement.value?.contract));
+
+/* ---------- Редактирование сбрасывает подписи ---------- */
+
+// Кто подписал и потеряет подпись после правки: соглашение пересоздаётся всегда,
+// договор — если он ещё не подписан всеми (подписанный сервер не трогает)
+const signerName = (party) => {
+  const person =
+    party.data?.attorney?.includes === true && party.data.attorney.person
+      ? party.data.attorney.person
+      : party;
+  return [person.last_name, person.first_name, person.given_name].filter(Boolean).join(" ");
+};
+
+const signaturesLostOnEdit = computed(() => {
+  const agreement = currentAgreement.value?.agreement;
+  const contract = currentAgreement.value?.contract;
+  if (!agreement) return [];
+
+  const lost = [];
+  const add = (document, titleKey) => {
+    const names = (document?.parties || []).filter((p) => !!p.sigex_sign_id).map(signerName);
+    if (names.length) {
+      lost.push({ key: titleKey, title: t(`pages.documents.${titleKey}.title`), names: [...new Set(names)] });
+    }
+  };
+
+  if (!contractFullySigned.value) add(contract, "contract");
+  add(agreement, "agreement");
+
+  return lost;
+});
+
+const editResetConfirmVisible = ref(false);
+
+// «Редактировать» во вкладке: если подписи пропадут — сначала предупреждаем
+const requestEdit = () => {
+  if (signaturesLostOnEdit.value.length) {
+    editResetConfirmVisible.value = true;
+    return;
+  }
+
+  openModal("edit");
+};
+
+const confirmEditReset = () => {
+  editResetConfirmVisible.value = false;
+  openModal("edit");
+};
+
 // Ход подписания в шапке окна соглашения: «Договор 1/2 · Соглашение 0/3»
 const signingSummary = computed(() =>
   ["contract", "agreement"]
@@ -1261,7 +1352,14 @@ const tabs_data = computed(() => [
       type: "agreement",
       document: currentAgreement.value.agreement,
       editable: !agreementFullySigned.value,
-      openModal,
+      isInitiator: isInitiator.value,
+      contractSigned: contractFullySigned.value,
+      fileTitle:
+        currentAgreement.value.agreement.template_name ||
+        currentAgreement.value.agreement.agreement_type_name ||
+        "",
+      createdAt: currentAgreement.value.agreement.created_at || "",
+      openModal: requestEdit,
       openSignModal,
       openVerifySignModal,
     },
@@ -1276,7 +1374,10 @@ const tabs_data = computed(() => [
       type: "contract",
       document: currentAgreement.value.contract,
       editable: !agreementFullySigned.value,
-      openModal,
+      isInitiator: isInitiator.value,
+      fileTitle: t("pages.documents.contract.title"),
+      createdAt: currentAgreement.value.agreement.created_at || "",
+      openModal: requestEdit,
       openSignModal,
       openVerifySignModal,
     },

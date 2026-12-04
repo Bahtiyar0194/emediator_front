@@ -2650,6 +2650,45 @@ select.error:has(option:checked:disabled) {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300;
 }
 
+/* ===== Вкладка документа в окне соглашения (documentTab.vue) ===== */
+.doc-status{
+    @apply flex items-start gap-3 p-4 rounded-xl border;
+    background-color: var(--surface-muted);
+    border-color: var(--border-color);
+}
+
+.doc-status > .pi{
+    @apply text-xl mt-0.5 shrink-0;
+    color: var(--text-muted);
+}
+
+/* Нужна подпись текущего пользователя */
+.doc-status.action{
+    @apply bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30;
+}
+
+.doc-status.action > .pi{
+    @apply text-amber-600 dark:text-amber-300;
+}
+
+.doc-status.done > .pi{
+    @apply text-green-600 dark:text-green-400;
+}
+
+.doc-status-title{
+    @apply mb-0 font-semibold;
+}
+
+.doc-status-text{
+    @apply mb-0 mt-1 text-sm break-words;
+    color: var(--text-muted);
+}
+
+/* Подписи, которые снимет редактирование */
+.edit-reset-list{
+    @apply flex flex-col gap-1 mb-3 pl-5 list-disc;
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;
