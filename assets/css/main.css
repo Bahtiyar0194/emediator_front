@@ -2013,13 +2013,31 @@ select.error:has(option:checked:disabled) {
     @apply flex items-center gap-1;
 }
 
-.party-card-order > .btn{
-    @apply px-2.5;
+/* Квадратные кнопки со скруглёнными углами */
+.party-card-order > .btn-square{
+    @apply inline-flex items-center justify-center w-9 h-9 p-0 rounded-lg;
 }
 
-/* Список сторон (partiesForm.vue): подсказка о порядке и свернуть / развернуть все */
-.parties-toolbar{
-    @apply flex flex-wrap items-center justify-between gap-3;
+/* Пояснения карточками (partiesForm.vue — внизу списка сторон) */
+.hint-cards{
+    @apply grid grid-cols-1 md:grid-cols-2 gap-3;
+}
+
+.hint-card{
+    @apply flex items-start gap-3 p-4 rounded-xl border;
+    background-color: var(--surface-muted);
+    border-color: var(--border-color);
+}
+
+.hint-card-icon{
+    @apply flex items-center justify-center shrink-0 w-9 h-9 rounded-lg;
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+}
+
+.hint-card-text{
+    @apply mb-0 text-sm leading-relaxed;
+    color: var(--text-muted);
 }
 
 .parties-list{

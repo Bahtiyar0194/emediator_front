@@ -20,31 +20,17 @@
       </alert>
     </div>
 
-    <!-- Порядок сторон важен для текста соглашения; свернуть / развернуть все -->
-    <div class="col-span-12">
-      <div class="parties-toolbar">
-        <div class="flex flex-col gap-1 flex-1 min-w-[14rem]">
-          <p class="field-hint">
-            <i class="pi pi-info-circle" aria-hidden="true"></i>
-            {{ $t("pages.documents.party_card.order_hint") }}
-          </p>
-          <!-- Что значит галочка «Участвует в договоре медиации» в шапке каждой стороны -->
-          <p :id="contractHintId" class="field-hint">
-            <i class="pi pi-file-edit" aria-hidden="true"></i>
-            {{ $t("pages.documents.party_card.contract_hint") }}
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" class="btn btn-light btn-sm" @click="setAllCollapsed(true)">
-            <i class="pi pi-angle-double-up"></i>
-            {{ $t("pages.documents.party_card.collapse_all") }}
-          </button>
-          <button type="button" class="btn btn-light btn-sm" @click="setAllCollapsed(false)">
-            <i class="pi pi-angle-double-down"></i>
-            {{ $t("pages.documents.party_card.expand_all") }}
-          </button>
-        </div>
-      </div>
+    <!-- Свернуть / развернуть все стороны — одна кнопка -->
+    <div v-if="docData.agreement_parties.length > 1" class="col-span-12 flex justify-end">
+      <button
+        type="button"
+        class="btn btn-light btn-sm"
+        :aria-expanded="allCollapsed ? 'false' : 'true'"
+        @click="setAllCollapsed(!allCollapsed)"
+      >
+        <i :class="allCollapsed ? 'pi pi-angle-double-down' : 'pi pi-angle-double-up'"></i>
+        {{ $t(allCollapsed ? "pages.documents.party_card.expand_all" : "pages.documents.party_card.collapse_all") }}
+      </button>
     </div>
 
     <TransitionGroup name="party" tag="div" class="col-span-12 parties-list">
@@ -86,13 +72,30 @@
         {{ $t("pages.documents.party_card.limit_reached", { max: MAX_PARTIES }) }}
       </p>
     </div>
+
+    <!-- Пояснения — внизу, перед переходом к следующему шагу -->
+    <div class="col-span-12 hint-cards">
+      <div class="hint-card">
+        <span class="hint-card-icon" aria-hidden="true">
+          <i class="pi pi-sort-alt"></i>
+        </span>
+        <p class="hint-card-text">{{ $t("pages.documents.party_card.order_hint") }}</p>
+      </div>
+      <!-- Что значит галочка «Участвует в договоре медиации» в шапке каждой стороны -->
+      <div class="hint-card">
+        <span class="hint-card-icon" aria-hidden="true">
+          <i class="pi pi-file-edit"></i>
+        </span>
+        <p :id="contractHintId" class="hint-card-text">{{ $t("pages.documents.party_card.contract_hint") }}</p>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import partyForm from "./partyForm.vue";
 import alert from "../ui/alert.vue";
-import { provide, ref, toRefs, unref, watch, onMounted } from "vue";
+import { computed, provide, ref, toRefs, unref, watch, onMounted } from "vue";
 import { MAX_PARTIES } from "../../utils/partyFormData";
 import { uniqueId } from "../../utils/uniqueId";
 
@@ -204,6 +207,13 @@ const setCollapsed = (party, value) => {
   value ? next.add(partyKey(party)) : next.delete(partyKey(party));
   collapsedKeys.value = next;
 };
+
+// Все стороны свёрнуты — кнопка предлагает развернуть, иначе свернуть
+const allCollapsed = computed(
+  () =>
+    docData.value.agreement_parties.length > 0 &&
+    docData.value.agreement_parties.every((party) => collapsedKeys.value.has(partyKey(party))),
+);
 
 const setAllCollapsed = (value) => {
   collapsedKeys.value = value

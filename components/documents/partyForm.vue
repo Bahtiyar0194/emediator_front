@@ -30,32 +30,6 @@
       </button>
 
       <div class="party-card-actions">
-        <!-- Порядок сторон: от него зависят роли в тексте соглашения (Сторона-1, Сторона-2…) -->
-        <div v-if="moveParty && docData.agreement_parties.length > 1" class="party-card-order">
-          <button
-            ref="moveUpButton"
-            type="button"
-            class="btn btn-light btn-sm"
-            :disabled="props.partyIndex === 0 || removing"
-            :aria-label="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
-            :title="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
-            @click="move(-1)"
-          >
-            <i class="pi pi-arrow-up"></i>
-          </button>
-          <button
-            ref="moveDownButton"
-            type="button"
-            class="btn btn-light btn-sm"
-            :disabled="props.partyIndex === docData.agreement_parties.length - 1 || removing"
-            :aria-label="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
-            :title="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
-            @click="move(1)"
-          >
-            <i class="pi pi-arrow-down"></i>
-          </button>
-        </div>
-
         <!-- Участие в договоре медиации — на виду, а не в конце формы -->
         <label
           class="custom-checkbox"
@@ -70,6 +44,32 @@
           />
           <span>{{ $t("pages.documents.contract.includes") }}</span>
         </label>
+
+        <!-- Порядок сторон: от него зависят роли в тексте соглашения (Сторона-1, Сторона-2…) -->
+        <div v-if="moveParty && docData.agreement_parties.length > 1" class="party-card-order">
+          <button
+            ref="moveUpButton"
+            type="button"
+            class="btn btn-light btn-sm btn-square"
+            :disabled="props.partyIndex === 0 || removing"
+            :aria-label="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
+            :title="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
+            @click="move(-1)"
+          >
+            <i class="pi pi-arrow-up"></i>
+          </button>
+          <button
+            ref="moveDownButton"
+            type="button"
+            class="btn btn-light btn-sm btn-square"
+            :disabled="props.partyIndex === docData.agreement_parties.length - 1 || removing"
+            :aria-label="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
+            :title="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
+            @click="move(1)"
+          >
+            <i class="pi pi-arrow-down"></i>
+          </button>
+        </div>
 
         <button
           v-if="docData.agreement_parties.length > 2"
