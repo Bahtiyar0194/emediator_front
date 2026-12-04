@@ -1,5 +1,13 @@
 <template>
   <div class="custom-grid">
+    <!-- Зачем этот шаг: медиатор — сторона договора медиации и ведёт процедуру -->
+    <div class="col-span-12">
+      <p class="field-hint">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ $t("pages.documents.mediator.select.hint") }}
+      </p>
+    </div>
+
     <!-- Договор подписан — медиатор зафиксирован: показываем его карточкой, без выбора -->
     <template v-if="contractLocked">
       <div class="col-span-12">
@@ -14,6 +22,19 @@
         </p>
       </div>
     </template>
+
+    <!-- Справочники ещё грузятся — заглушки вместо «нет медиаторов» -->
+    <div v-else-if="loading" class="col-span-12">
+      <div class="mediator-list" aria-busy="true">
+        <div v-for="n in 4" :key="n" class="mediator-card locked">
+          <span class="skeleton w-12 h-12 !rounded-full shrink-0"></span>
+          <span class="flex flex-col gap-2 flex-1">
+            <span class="skeleton h-4 w-3/4"></span>
+            <span class="skeleton h-3 w-1/2"></span>
+          </span>
+        </div>
+      </div>
+    </div>
 
     <template v-else>
       <!-- Поиск — когда медиаторов больше, чем помещается на экран без прокрутки -->
@@ -32,7 +53,7 @@
       </div>
 
       <!-- Ошибка выбора: не выбран — «Выберите медиатора»; выбран, но отклонён сервером
-           (заблокирован, нет в реестре) — текст сервера -->
+           (заблокирован, нет в реестре, сторона соглашения) — текст сервера -->
       <div v-if="errorMessage" class="col-span-12">
         <alert :className="'danger'">
           <p :id="`${uid}-error`" class="mb-0" role="alert">
@@ -52,10 +73,10 @@
         </alert>
       </div>
 
-      <!-- Поиск скрыл выбранного медиатора — напоминаем, кто выбран -->
-      <div v-if="selectedMediator && !selectedVisible" class="col-span-12">
-        <p class="text-sm text-inactive mb-0">
-          <i class="pi pi-check-circle mr-1 text-corp" aria-hidden="true"></i>
+      <!-- Кто выбран — всегда над списком: выбранный может быть далеко внизу или скрыт поиском -->
+      <div v-if="selectedMediator" class="col-span-12">
+        <p class="mediator-selected" role="status">
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
           {{ $t("pages.documents.mediator.select.selected", { name: fullName(selectedMediator) }) }}
         </p>
       </div>
@@ -84,25 +105,40 @@
             />
             <userAvatar :padding="0" :className="'w-12 h-12 text-base'" :user="mediator" />
             <mediatorInfo :mediator="mediator" />
-            <i class="pi pi-check-circle mediator-card-mark" aria-hidden="true"></i>
+            <!-- Пустой кружок у всех — видно, что карточку можно выбрать -->
+            <i
+              class="pi mediator-card-mark"
+              :class="mediator.user_id === docData.mediator_id ? 'pi-check-circle' : 'pi-circle'"
+              aria-hidden="true"
+            ></i>
           </label>
         </div>
 
-        <!-- Медиаторов нет совсем — или их скрыл поиск -->
-        <p v-else class="text-inactive mb-0">
-          {{
-            mediators.length
-              ? $t("nothing_was_found_for_your_query")
-              : $t("pages.documents.mediator.select.empty")
-          }}
-        </p>
+        <!-- Поиск ничего не нашёл -->
+        <div v-else-if="mediators.length" class="flex flex-wrap items-center gap-3">
+          <p class="text-inactive mb-0">{{ $t("nothing_was_found_for_your_query") }}</p>
+          <button type="button" class="btn btn-sm btn-light" @click="search = ''">
+            <i class="pi pi-times"></i>
+            {{ $t("pages.documents.mediator.select.reset_search") }}
+          </button>
+        </div>
+
+        <!-- Медиаторов нет совсем — куда обратиться -->
+        <alert v-else :className="'light'">
+          <p class="mb-1">{{ $t("pages.documents.mediator.select.empty") }}</p>
+          <p class="mb-0 text-sm">
+            <a :href="`mailto:${$contacts.email}`">{{ $contacts.email }}</a>
+            ·
+            <a :href="`tel:${$contacts.phone}`">{{ $contacts.phone_format }}</a>
+          </p>
+        </alert>
       </div>
     </template>
   </div>
 </template>
 
 <script setup>
-import { computed, h, ref, toRefs, watch } from "vue";
+import { computed, h, onMounted, ref, toRefs, unref, watch } from "vue";
 import userAvatar from "../ui/userAvatar.vue";
 import alert from "../ui/alert.vue";
 import { uniqueId } from "../../utils/uniqueId";
@@ -113,17 +149,25 @@ const props = defineProps({
     required: true,
   },
   mediators: {
-    type: Array,
+    type: [Array, Object],
     required: true,
   },
   docData: {
     type: Object,
     required: true,
   },
+  // Справочники (и список медиаторов) ещё загружаются
+  loading: {
+    type: [Boolean, Object],
+    default: false,
+  },
 });
 
-const { errors, mediators, docData } = toRefs(props);
+const { errors, docData } = toRefs(props);
 const { t } = useI18n();
+const authUser = useSanctumUser();
+
+const loading = computed(() => Boolean(unref(props.loading)));
 
 // Договор уже подписан — медиатор в нём зафиксирован
 const contractLocked = inject("contractLocked", ref(false));
@@ -134,16 +178,25 @@ const search = ref("");
 
 const fullName = (m) => [m.last_name, m.first_name, m.given_name].filter(Boolean).join(" ");
 
-// Поиск по ФИО и названиям объединения, без учёта регистра
+const isMe = (m) => Boolean(authUser.value?.user_id) && m.user_id === authUser.value.user_id;
+
+// Текущий пользователь-медиатор — первым: чаще всего процедуру ведёт он сам
+const mediators = computed(() => {
+  const list = unref(props.mediators) || [];
+  const me = list.find(isMe);
+  return me ? [me, ...list.filter((m) => m !== me)] : list;
+});
+
+// Поиск по ФИО, объединению и номеру сертификата, без учёта регистра
 const filteredMediators = computed(() => {
   const query = search.value.trim().toLocaleLowerCase();
 
   if (!query) return mediators.value;
 
   return mediators.value.filter((m) =>
-    [fullName(m), m.association_name_short, m.association_name_full]
+    [fullName(m), m.association_name_short, m.association_name_full, m.cert_num]
       .filter(Boolean)
-      .some((text) => text.toLocaleLowerCase().includes(query)),
+      .some((text) => String(text).toLocaleLowerCase().includes(query)),
   );
 });
 
@@ -151,16 +204,22 @@ const selectedMediator = computed(() =>
   mediators.value.find((m) => m.user_id === docData.value.mediator_id) || null,
 );
 
-// Выбранный медиатор виден в списке (не скрыт поиском)
-const selectedVisible = computed(() =>
-  filteredMediators.value.some((m) => m.user_id === docData.value.mediator_id),
-);
-
 // Медиатор выбран (например, в редактируемом соглашении), но среди доступных его нет:
 // заблокирован или исключён из реестра
 const selectedUnavailable = computed(
   () => Boolean(docData.value.mediator_id) && mediators.value.length > 0 && !selectedMediator.value,
 );
+
+// Медиатор создаёт соглашение — сразу выбираем его самого (выбор можно сменить)
+const preselectMe = () => {
+  if (docData.value.mediator_id || contractLocked.value) return;
+
+  const me = mediators.value.find(isMe);
+  if (me) docData.value.mediator_id = me.user_id;
+};
+
+onMounted(preselectMe);
+watch(() => unref(props.mediators), preselectMe);
 
 // Выбрали другого медиатора — прежняя ошибка к нему не относится (сервер проверит заново
 // на «Далее»). Иначе после «Выберите медиатора» и выбора остаётся «Заполните поле…».
@@ -190,16 +249,20 @@ const formatDate = (value) => {
   return day && month && year ? `${day}.${month}.${year}` : value;
 };
 
-// Текст карточки: ФИО, объединение (полное название — в подсказке), сертификат
+// Текст карточки: ФИО (и «Вы»), объединение — коротко и полностью, сертификат
 const mediatorInfo = (componentProps) => {
   const m = componentProps.mediator;
-  const association = m.association_name_short || m.association_name_full;
+  const short = m.association_name_short;
+  const full = m.association_name_full;
 
   return h("span", { class: "mediator-card-info" }, [
-    h("span", { class: "mediator-card-name" }, fullName(m)),
-    association
-      ? h("span", { class: "mediator-card-association", title: m.association_name_full || null }, association)
-      : null,
+    h("span", { class: "mediator-card-name" }, [
+      fullName(m),
+      isMe(m) ? h("span", { class: "mediator-card-me" }, t("pages.documents.sign_card.you")) : null,
+    ]),
+    short || full ? h("span", { class: "mediator-card-association" }, short || full) : null,
+    // Полное название — отдельной строкой (не только в подсказке): видно на телефоне и с клавиатуры
+    short && full && full !== short ? h("span", { class: "mediator-card-association-full" }, full) : null,
     m.cert_num
       ? h(
           "span",

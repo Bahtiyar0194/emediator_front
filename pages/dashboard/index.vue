@@ -1775,6 +1775,7 @@ const documentSteps = computed(() => [
       errors,
       mediators,
       docData,
+      loading: attributesPending,
     },
     modalSize: "modal-4xl",
   },
@@ -1816,7 +1817,12 @@ const backToStep = (step) => {
   modalScrollBox.value?.scrollToTop(true);
 };
 
+// Справочники ещё грузятся (например, список медиаторов в мастере)
+const attributesPending = ref(true);
+
 const getAttributes = async () => {
+  attributesPending.value = true;
+
   await $axiosPlugin
     .get(`/agreement/get_attributes?lang=${localeProperties.value.code}`)
     .then((res) => {
@@ -1841,6 +1847,9 @@ const getAttributes = async () => {
     .catch((err) => {
       // Справочники грузятся при открытии страницы, без них формы не работают
       redirectToErrorPage(err);
+    })
+    .finally(() => {
+      attributesPending.value = false;
     });
 };
 

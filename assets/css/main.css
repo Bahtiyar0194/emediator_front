@@ -2109,8 +2109,31 @@ select.error:has(option:checked:disabled) {
 }
 
 .mediator-card-association{
-    @apply text-sm truncate;
+    @apply text-sm line-clamp-2;
     color: var(--text-muted);
+}
+
+/* Полное название объединения — второй строкой, мельче */
+.mediator-card-association-full{
+    @apply text-xs line-clamp-2;
+    color: var(--text-muted);
+}
+
+/* «Вы» у карточки текущего пользователя */
+.mediator-card-me{
+    @apply inline-block ml-2 px-2 py-0.5 rounded-full text-xs font-semibold align-middle;
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+}
+
+/* Кто выбран — над списком */
+.mediator-selected{
+    @apply flex items-center gap-2 mb-0 text-sm font-medium;
+    color: var(--text-color);
+}
+
+.mediator-selected > .pi{
+    @apply text-corp;
 }
 
 .mediator-card-cert{
@@ -2119,13 +2142,16 @@ select.error:has(option:checked:disabled) {
 }
 
 /* Отметка выбора справа: видна только у выбранной карточки */
+/* Пустой кружок у всех карточек, галочка — у выбранной */
 .mediator-card-mark{
-    @apply text-xl shrink-0 text-corp opacity-0;
-    transition: opacity 0.2s ease;
+    @apply text-xl shrink-0;
+    color: var(--border-strong);
+    transition: color 0.2s ease;
 }
 
-.mediator-card.selected .mediator-card-mark{
-    @apply opacity-100;
+.mediator-card.selected .mediator-card-mark,
+.mediator-card.locked .mediator-card-mark{
+    @apply text-corp;
 }
 
 /* Разделитель групп кнопок на панели редактора (textEditorToolbar.vue) */
