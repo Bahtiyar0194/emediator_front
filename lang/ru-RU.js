@@ -176,7 +176,7 @@ export default {
         server_error: 'Ошибка на стороне сервера',
         network_error: 'Не удалось связаться с сервером. Проверьте подключение к интернету и попробуйте ещё раз.',
         data_kept: 'Введённые данные сохранены — можно попробовать ещё раз.',
-        canceled_by_user: 'Отменено пользоваетелем',
+        canceled_by_user: 'Отменено пользователем',
         failed_to_connect_ncalayer: 'Не удалось подключиться к NCALayer',
         signature_was_not_accept: 'Сервер не принял подпись',
         page_is_not_available: "Эта страница недоступна для данной роли",
@@ -347,9 +347,21 @@ export default {
             sign_in: 'Войти',
             sign: {
                 sign_with_ncalayer: 'Войти через NCALayer',
-                sign_with_ncalayer_description: 'Только через компьютер или ноутбук',
+                sign_with_ncalayer_description: 'Ключ ЭЦП на этом компьютере',
                 sign_with_qr_code: 'Войти через QR код',
-                sign_with_qr_code_description: 'С помощью смартфона через eGov Mobile или eGov Business',
+                sign_with_qr_code_description: 'Отсканируйте смартфоном в eGov Mobile или eGov Business',
+                sign_with_app: 'Войти через eGov Mobile или eGov Business',
+                sign_with_app_description: 'Приложение на этом телефоне',
+                consent_required: 'Чтобы продолжить, отметьте согласие на обработку персональных данных.',
+                choose_app: 'Откройте приложение на этом телефоне',
+                qr_scan: 'Отсканируйте QR код в приложении eGov Mobile или eGov Business',
+                qr_scan_other: 'Или отсканируйте QR код с другого телефона',
+                qr_alt: 'QR код для подписи в eGov Mobile или eGov Business',
+                qr_waiting: 'Ждём подпись в приложении…',
+                get_app: 'Где скачать приложение',
+                retry: 'Попробовать снова',
+                details: 'Подробности',
+                error_code: 'Код ошибки: {code}',
             },
 
             consent: {
@@ -362,8 +374,10 @@ export default {
 
             select_links: {
                 title: 'Кликните по одной из этих кнопок для подписания в соответствующем приложении на этом устройстве',
-                item_1: 'Подписать в eGov Mobile как физическое лицо',
-                item_2: 'Подписать в eGov Business как юридическое лицо'
+                item_1: 'Открыть eGov Mobile',
+                item_1_hint: 'как физическое лицо',
+                item_2: 'Открыть eGov Business',
+                item_2_hint: 'как юридическое лицо'
             }
         },
 
@@ -568,6 +582,7 @@ export default {
             party_3: 'Сторона 3',
             party_4: 'Сторона 4',
             party_5: 'Сторона 5',
+            party_num: 'Сторона {num}',
             add_party: 'Добавить сторону',
             party_card: {
                 contract_hint: '«Участвует в договоре медиации» — сторона войдёт в договор медиации с медиатором и подпишет его. Отметьте хотя бы одну сторону.',
@@ -634,6 +649,7 @@ export default {
                 at: 'Дата и время подписания',
                 sign_with_ncalayer: 'Подписать через NCALayer',
                 sign_with_qr_code: 'Подписать через QR код',
+                sign_with_app: 'Подписать в eGov Mobile или eGov Business',
                 verify: {
                     title: 'Проверка подписей',
                     title_alt: 'Проверить подпись',

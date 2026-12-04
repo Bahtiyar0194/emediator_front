@@ -14,13 +14,14 @@
       :signWithNCALayer="signWithNCALayer"
       :getQR="getQR"
       :clearQR="clearQR"
-      :reloadPage="reloadPage"
+      :retry="retry"
     />
   </div>
 </template>
 
 <script setup>
 import { NCALayerClient } from "ncalayer-js-client";
+import { connectNCALayer } from "../utils/ncaLayer";
 import loader from "../components/ui/loader.vue";
 import selectLocale from "../components/ui/selectLocale.vue";
 import signButtons from "../components/sign/signButtons.vue";
@@ -37,7 +38,7 @@ const authQR = ref(null);
 const nonce = ref(null);
 const pending = ref(true);
 const signError = ref(null);
-const ncaLayer = ref(new NCALayerClient());
+const ncaLayer = ref(null);
 
 useHead({
   title: t("pages.auth.title"),
@@ -49,32 +50,33 @@ definePageMeta({
   middleware: ["sanctum:guest"],
 });
 
+// Nonce у SIGEX живёт недолго: берём свежий прямо перед входом,
+// а не при открытии страницы — иначе после ожидания вход не проходит
 const getNonce = async () => {
-  pending.value = true;
+  nonce.value = null;
 
-  await $axiosPlugin
-    .post("/auth/get_token")
-    .then((res) => {
-      if (res.data.message) {
-        signError.value = {
-          message: t("errors.signature_was_not_accept"),
-          description: res.data.message,
-          status: res.status,
-        };
-        return;
-      }
-      nonce.value = res.data.nonce;
-    })
-    .catch((err) => {
+  try {
+    const res = await $axiosPlugin.post("/auth/get_token");
+
+    if (res.data.message || !res.data.nonce) {
       signError.value = {
-        message: t("errors.server_error"),
-        description: err?.response.data.message || err?.message,
-        status: null,
+        message: t("errors.signature_was_not_accept"),
+        description: res.data.message,
+        status: res.status,
       };
-    })
-    .finally(() => {
-      pending.value = false;
-    });
+      return false;
+    }
+
+    nonce.value = res.data.nonce;
+    return true;
+  } catch (err) {
+    signError.value = {
+      message: t("errors.server_error"),
+      description: err?.response?.data?.message || err?.message,
+      status: err?.response?.status || null,
+    };
+    return false;
+  }
 };
 
 const auth = async (nonce, signature) => {
@@ -95,27 +97,31 @@ const auth = async (nonce, signature) => {
       }
     });
   } catch (err) {
-    if (err.response.status) {
-      signError.value = {
-        message: t("errors.server_error"),
-        description: err.response.data.message,
-        status: err.response.status,
-      };
-      pending.value = false;
-    }
+    signError.value = {
+      message: t("errors.server_error"),
+      description: err?.response?.data?.message || err?.message,
+      status: err?.response?.status || null,
+    };
+    pending.value = false;
   }
 };
 
 const signWithNCALayer = async () => {
   pending.value = true;
+
   try {
-    await ncaLayer.value.connect();
+    await connectNCALayer(ncaLayer);
   } catch (err) {
     signError.value = {
       message: t("errors.failed_to_connect_ncalayer"),
       description: err.toString(),
       status: null,
     };
+    pending.value = false;
+    return;
+  }
+
+  if (!(await getNonce())) {
     pending.value = false;
     return;
   }
@@ -129,20 +135,16 @@ const signWithNCALayer = async () => {
       NCALayerClient.basicsSignerAuthAny, // здесь используется ключ авторизации
     );
   } catch (err) {
-    if (err.canceledByUser) {
+    // Отмена в окне NCALayer — не ошибка: просто остаёмся на выборе способа
+    if (!err.canceledByUser) {
       signError.value = {
-        message: t("errors.canceled_by_user"),
-        description: err.toString(),
-        status: null,
-      };
-    } else {
-      signError.value = {
-        message: "Error",
+        message: t("an_error_occurred"),
         description: err.toString(),
         status: null,
       };
     }
     pending.value = false;
+    return;
   }
 
   auth(nonce.value, base64EncodedSignature[0] || base64EncodedSignature);
@@ -150,6 +152,12 @@ const signWithNCALayer = async () => {
 
 const getQR = async () => {
   pending.value = true;
+
+  if (!(await getNonce())) {
+    pending.value = false;
+    return;
+  }
+
   await $axiosPlugin
     .post("/auth/get_qr", {
       data: nonce.value,
@@ -162,6 +170,7 @@ const getQR = async () => {
           description: res.data.message,
           status: res.status,
         };
+        pending.value = false;
         return;
       }
 
@@ -173,9 +182,9 @@ const getQR = async () => {
     .catch((err) => {
       signError.value = {
         message: t("errors.server_error"),
-        description: err?.response.data.message,
-        code: err?.response.data.code,
-        status: err?.response.status,
+        description: err?.response?.data?.message || err?.message,
+        code: err?.response?.data?.code,
+        status: err?.response?.status || null,
       };
       pending.value = false;
       return;
@@ -201,9 +210,9 @@ const sendQR = async (dataURL) => {
     .catch((err) => {
       signError.value = {
         message: t("errors.server_error"),
-        description: err?.response.data.message,
-        code: err?.response.data.code,
-        status: err?.response.status,
+        description: err?.response?.data?.message || err?.message,
+        code: err?.response?.data?.code,
+        status: err?.response?.status || null,
       };
       pending.value = false;
       return;
@@ -248,22 +257,31 @@ const signQR = async (signURL) => {
     .catch((err) => {
       signError.value = {
         message: t("errors.server_error"),
-        description: err?.response.data.message,
-        code: err?.response.data.code,
-        status: err?.response.status,
+        description: err?.response?.data?.message || err?.message,
+        code: err?.response?.data?.code,
+        status: err?.response?.status || null,
       };
       pending.value = false;
       return;
     });
 };
 
+// Новый nonce возьмём при следующем выборе способа
 const clearQR = () => {
   authQR.value = null;
-  getNonce();
 };
 
-const reloadPage = () => {
-  window.location.href = "/auth";
+const retry = () => {
+  // Ошибка входа по ссылке из приложения eGov — убираем токен из адреса
+  if (route.query.t) {
+    window.location.href = "/auth";
+    return;
+  }
+
+  signError.value = null;
+  authQR.value = null;
+  nonce.value = null;
+  pending.value = false;
 };
 
 const authByToken = async (token) => {
@@ -302,9 +320,9 @@ const authByToken = async (token) => {
     .catch((err) => {
       signError.value = {
         message: t("errors.server_error"),
-        description: err?.response.data.message,
-        code: err?.response.data.code,
-        status: err?.response.status,
+        description: err?.response?.data?.message || err?.message,
+        code: err?.response?.data?.code,
+        status: err?.response?.status || null,
       };
       pending.value = false;
       return;
@@ -315,7 +333,7 @@ onMounted(() => {
   if (route.query.t) {
     authByToken(route.query.t);
   } else {
-    getNonce();
+    pending.value = false;
   }
 });
 </script>

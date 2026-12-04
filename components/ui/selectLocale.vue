@@ -16,11 +16,11 @@
   </div>
 </template>
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useNuxtApp } from "nuxt/app";
 import { useRouter } from "nuxt/app";
 
-const { locale, locales, setLocale } = useI18n();
+const { locale, locales, setLocale, setLocaleCookie } = useI18n();
 const authUser = useSanctumUser();
 const router = useRouter();
 const { $axiosPlugin } = useNuxtApp();
@@ -28,11 +28,19 @@ const { $axiosPlugin } = useNuxtApp();
 // Подпись группы для экранного диктора: «Қазақша / Русский»
 const localeNames = computed(() => locales.value.map((l) => l.name).join(" / "));
 
-const changeLocale = async (value) => {
-  // Уже выбран — не перезагружаем страницу
-  if (value === locale.value) return;
+const switching = ref(false);
 
-  setLocale(value);
+const changeLocale = async (value) => {
+  // Уже выбран или переключение идёт — не перезагружаем страницу
+  if (value === locale.value || switching.value) return;
+
+  switching.value = true;
+
+  // Cookie с языком записываем до перезагрузки и дожидаемся смены языка.
+  // Иначе запрос уходит со старой cookie: сервер рисует страницу на прежнем языке,
+  // а в браузере она оживает на новом — тексты на одном языке, переключатель на другом.
+  setLocaleCookie(value);
+  await setLocale(value);
 
   if (authUser.value) {
     await $axiosPlugin
@@ -41,6 +49,8 @@ const changeLocale = async (value) => {
         window.location.reload();
       })
       .catch((err) => {
+        switching.value = false;
+
         if (err.response) {
           router.push({
             path: "/error",

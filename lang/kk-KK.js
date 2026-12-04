@@ -349,9 +349,21 @@ export default {
             sign_in: 'Аккаунтқа кіру',
             sign: {
                 sign_with_ncalayer: 'NCALayer арқылы кіру',
-                sign_with_ncalayer_description: 'Тек компьютер немесе ноутбук арқылы кіруге арналған',
+                sign_with_ncalayer_description: 'Осы компьютердегі ЭЦҚ кілті',
                 sign_with_qr_code: 'QR код арқылы кіру',
-                sign_with_qr_code_description: 'Смартфонның көмегімен eGov Mobile немесе eGov Business арқылы кіру',
+                sign_with_qr_code_description: 'Смартфонмен eGov Mobile немесе eGov Business қосымшасында сканерлеңіз',
+                sign_with_app: 'eGov Mobile немесе eGov Business арқылы кіру',
+                sign_with_app_description: 'Осы телефондағы қосымша',
+                consent_required: 'Жалғастыру үшін жеке деректерді өңдеуге келісім белгілеңіз.',
+                choose_app: 'Осы телефондағы қосымшаны ашыңыз',
+                qr_scan: 'QR кодты eGov Mobile немесе eGov Business қосымшасында сканерлеңіз',
+                qr_scan_other: 'Немесе QR кодты басқа телефоннан сканерлеңіз',
+                qr_alt: 'eGov Mobile немесе eGov Business арқылы қол қоюға арналған QR код',
+                qr_waiting: 'Қосымшада қол қойылуын күтіп отырмыз…',
+                get_app: 'Қосымшаны қайдан жүктеуге болады',
+                retry: 'Қайталап көру',
+                details: 'Толығырақ',
+                error_code: 'Қате коды: {code}',
             },
 
             consent: {
@@ -364,8 +376,10 @@ export default {
 
             select_links: {
                 title: 'Осы құрылғымен тиісті қосымша арқылы қол қою үшін осы түймелердің бірін басыңыз',
-                item_1: 'eGov Mobile арқылы жеке тұлға ретінде қол қою',
-                item_2: 'eGov Business арқылы заңды тұлға ретінде қол қою'
+                item_1: 'eGov Mobile ашу',
+                item_1_hint: 'жеке тұлға ретінде',
+                item_2: 'eGov Business ашу',
+                item_2_hint: 'заңды тұлға ретінде'
             }
         },
 
@@ -571,6 +585,7 @@ export default {
             party_3: 'Үшінші тарап',
             party_4: 'Төртінші тарап',
             party_5: 'Бесінші тарап',
+            party_num: '{num}-тарап',
             add_party: 'Тарап қосу',
             party_card: {
                 contract_hint: '«Медиациялық шартқа қатысады» — тарап медиатормен жасалатын медиациялық шартқа кіреді және оған қол қояды. Кемінде бір тарапты белгілеңіз.',
@@ -639,6 +654,7 @@ export default {
                 at: 'Қойылған уақыты',
                 sign_with_ncalayer: 'NCALayer арқылы қол қою',
                 sign_with_qr_code: 'QR код арқылы қол қою',
+                sign_with_app: 'eGov Mobile немесе eGov Business арқылы қол қою',
 
                 verify: {
                     title: 'Қолдарды тексеру',

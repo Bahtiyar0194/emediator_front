@@ -2344,6 +2344,155 @@ select.error:has(option:checked:disabled) {
     @apply mt-0.5 shrink-0;
 }
 
+/* ===== Подпись ЭЦП (signButtons.vue): вход и подписание документов ===== */
+.sign-methods,
+.sign-qr,
+.sign-error{
+    @apply flex flex-col gap-4;
+}
+
+.sign-consent{
+    @apply p-4 rounded-xl border;
+    background-color: var(--surface-muted);
+    border-color: var(--border-color);
+}
+
+/* Галочка по центру первой строки текста: строка 1.5rem, кружок 1rem → отступ 0.25rem */
+.sign-consent .custom-radio-checkbox > span{
+    @apply items-start leading-6;
+}
+
+.sign-consent .custom-radio-checkbox > span::before{
+    @apply mt-1 mr-2;
+}
+
+.sign-consent .custom-radio-checkbox p{
+    @apply leading-6;
+}
+
+/* Согласие не отмечено — заметное сообщение под текстом */
+.sign-consent-error{
+    @apply flex items-start gap-2 mt-3 mb-0 px-3 py-2 rounded-lg text-xs font-normal bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400;
+}
+
+.sign-consent-error > i{
+    @apply mt-0.5 shrink-0;
+}
+
+/* Карточка способа подписи */
+.sign-method{
+    @apply flex flex-col items-center justify-center gap-1 w-full p-4 rounded-xl border text-center outline-none;
+    border-color: var(--border-color);
+    color: var(--text-color);
+    transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.sign-method:hover{
+    border-color: theme('colors.accent.300');
+    background-color: var(--accent-soft);
+}
+
+.sign-method:focus-visible{
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Нет согласия — способ выглядит недоступным, но нажимается и объясняет причину */
+.sign-method.locked{
+    opacity: 0.6;
+}
+
+.sign-method.locked:hover{
+    border-color: var(--border-color);
+    background-color: transparent;
+}
+
+.sign-method-title{
+    @apply font-medium;
+}
+
+.sign-method-hint{
+    @apply text-xs;
+    color: var(--text-muted);
+}
+
+/* Разделитель «или» */
+.sign-or{
+    @apply flex items-center gap-3 text-sm text-center;
+    color: var(--text-muted);
+}
+
+.sign-or::before,
+.sign-or::after{
+    @apply flex-1 h-px;
+    content: "";
+    background-color: var(--border-color);
+}
+
+/* Кнопки приложений eGov (только телефон) */
+.sign-apps{
+    @apply flex flex-col gap-2;
+}
+
+.sign-app{
+    @apply flex items-center gap-3 w-full px-4 py-3 rounded-xl text-white no-underline outline-none;
+    background-color: var(--accent-color);
+    transition: filter 0.2s ease;
+}
+
+.sign-app:hover{
+    @apply text-white;
+    filter: brightness(1.08);
+}
+
+.sign-app:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.sign-app > .pi:first-child{
+    @apply text-xl;
+}
+
+.sign-app-info{
+    @apply flex flex-col flex-1 min-w-0 text-left;
+}
+
+.sign-app-title{
+    @apply font-semibold;
+}
+
+.sign-app-hint{
+    @apply text-xs opacity-85;
+}
+
+.sign-app-arrow{
+    @apply text-sm opacity-80;
+}
+
+.sign-qr-image{
+    @apply block w-full max-w-[280px] mx-auto rounded-lg bg-white p-2;
+}
+
+.sign-waiting{
+    @apply flex items-center justify-center gap-2 mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+/* Технические подробности ошибки — свёрнуты */
+.sign-details{
+    @apply p-3 rounded-lg border text-xs break-words;
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.sign-details > summary{
+    @apply cursor-pointer font-medium;
+}
+
+.sign-details > p{
+    @apply mt-2;
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;

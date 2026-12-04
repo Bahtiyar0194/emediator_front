@@ -1,198 +1,200 @@
 <template>
-  <template v-if="signError">
-    <p class="font-medium text-danger">{{ signError.message }}</p>
-    <p>{{ signError.description }}</p>
-    <p v-if="signError.code">{{ signError.code }}</p>
+  <!-- Ошибка: понятный текст, технические подробности свёрнуты, повтор без перезагрузки -->
+  <div v-if="signError" class="sign-error">
+    <alert :className="'danger'">
+      <p class="mb-0 font-medium" role="alert">
+        <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+        {{ signError.message }}
+      </p>
+    </alert>
 
-    <template
-      v-if="
-        props.document &&
-        props.docMode &&
-        signError?.description &&
-        sigexErrorMessages.some((msg) =>
-          signError.description.trim().includes(msg),
-        )
-      "
-    >
-      <p class="font-medium">
+    <!-- Подписал не тот человек: показываем, кто должен подписать -->
+    <template v-if="isIinMismatch">
+      <p class="font-medium mb-0">
         {{ $t("errors.sigex.iin") }}
       </p>
 
-      <p class="text-inactive">
+      <p class="text-inactive mb-0">
         {{ $t("pages.documents.parties") }}:
         <b>{{ props.document[props.docMode].parties.length }}</b>
       </p>
-      <ul class="list-group sm mb-4">
+
+      <ul class="list-group sm mb-0">
         <li
           v-for="(party, partyIndex) in props.document[props.docMode].parties"
           :key="partyIndex"
         >
-          <template
-            v-if="party.data.attorney && party.data.attorney.includes === true"
-          >
-            <div class="flex flex-col gap-1">
-              <span class="text-inactive text-xs">
-                {{
-                  party.is_mediator === 1
-                    ? $t("pages.documents.mediator.title")
-                    : $t("form.attorney.representative", {
-                        index: partyIndex + 1,
-                      })
-                }}:
-              </span>
-              <b
-                >{{ party.data.attorney.person.last_name || "" }}
-                {{ party.data.attorney.person.first_name || "" }}
-                {{ party.data.attorney.person.given_name || "" }}</b
-              >
-              <div class="flex flex-wrap gap-1">
-                <span class="text-inactive text-xs">
-                  {{ $t("form.iin.title") }}:
-                </span>
-                <b class="text-xs">{{ party.data.attorney.person.iin }}</b>
-              </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-inactive text-xs">{{ signerTitle(party, partyIndex) }}:</span>
+            <b>{{ fullName(signerPerson(party)) }}</b>
+            <div class="flex flex-wrap gap-1">
+              <span class="text-inactive text-xs">{{ $t("form.iin.title") }}:</span>
+              <b class="text-xs">{{ signerPerson(party).iin }}</b>
             </div>
-          </template>
-          <template v-else>
-            <div class="flex flex-col gap-1">
-              <span class="text-inactive text-xs">
-                {{
-                  party.is_mediator === 1
-                    ? $t("pages.documents.mediator.title")
-                    : $t("pages.documents.party_" + (partyIndex + 1))
-                }}:
-              </span>
-              <b
-                >{{ party.last_name || "" }}
-                {{ party.first_name || "" }}
-                {{ party.given_name || "" }}</b
-              >
-              <div class="flex flex-wrap gap-1">
-                <span class="text-inactive text-xs">
-                  {{ $t("form.iin.title") }}:
-                </span>
-                <b class="text-xs">{{ party.iin }}</b>
-              </div>
-            </div>
-          </template>
+          </div>
         </li>
       </ul>
     </template>
-    <button @click="props.reloadPage" class="btn btn-outline-primary">
-      <i class="pi pi-refresh"></i>
-      {{ $t("restart") }}
-    </button>
-  </template>
 
-  <template v-else>
-    <div v-if="signQR">
-      <button class="btn btn-light mb-4" @click="props.clearQR">
+    <details v-if="signError.description || signError.code" class="sign-details">
+      <summary>{{ $t("pages.auth.sign.details") }}</summary>
+      <p v-if="signError.description" class="mb-0">{{ signError.description }}</p>
+      <p v-if="signError.code" class="mb-0">
+        {{ $t("pages.auth.sign.error_code", { code: signError.code }) }}
+      </p>
+    </details>
+
+    <div>
+      <button type="button" class="btn btn-primary" @click="props.retry">
+        <i class="pi pi-refresh"></i>
+        {{ $t("pages.auth.sign.retry") }}
+      </button>
+    </div>
+  </div>
+
+  <!-- QR код получен: на телефоне — сначала кнопки приложений, на компьютере — только QR -->
+  <div v-else-if="signQR" class="sign-qr">
+    <div>
+      <button type="button" class="btn btn-light btn-sm" @click="props.clearQR">
         <i class="pi pi-arrow-left"></i>
         {{ $t("back") }}
       </button>
+    </div>
 
-      <p class="font-medium">
-        <template v-if="localeProperties.code === 'ru'">
-          Отсканируйте этот QR код с помощью приложений
-          <a
-            href="https://egov.kz/cms/ru/information/mobile/mobile_application"
-            target="_blank"
-            >eGov Mobile или eGov Business</a
-          >
-        </template>
+    <template v-if="isMobile">
+      <p class="font-medium mb-0">{{ $t("pages.auth.sign.choose_app") }}</p>
 
-        <template v-if="localeProperties.code === 'kk'">
-          <a
-            href="https://egov.kz/cms/ru/information/mobile/mobile_application"
-            target="_blank"
-            >eGov Mobile немесе eGov Business</a
-          >
-          қосымшасы арқылы осы QR-кодты сканерлеп алыңыз
-        </template>
+      <div class="sign-apps">
+        <a class="sign-app" :href="signQR.eGovMobileLaunchLink">
+          <i class="pi pi-mobile" aria-hidden="true"></i>
+          <span class="sign-app-info">
+            <span class="sign-app-title">{{ $t("pages.auth.select_links.item_1") }}</span>
+            <span class="sign-app-hint">{{ $t("pages.auth.select_links.item_1_hint") }}</span>
+          </span>
+          <i class="pi pi-external-link sign-app-arrow" aria-hidden="true"></i>
+        </a>
+        <a class="sign-app" :href="signQR.eGovBusinessLaunchLink">
+          <i class="pi pi-briefcase" aria-hidden="true"></i>
+          <span class="sign-app-info">
+            <span class="sign-app-title">{{ $t("pages.auth.select_links.item_2") }}</span>
+            <span class="sign-app-hint">{{ $t("pages.auth.select_links.item_2_hint") }}</span>
+          </span>
+          <i class="pi pi-external-link sign-app-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="sign-or">
+        <span>{{ $t("pages.auth.sign.qr_scan_other") }}</span>
+      </div>
+    </template>
+
+    <p v-else class="font-medium text-center mb-0">{{ $t("pages.auth.sign.qr_scan") }}</p>
+
+    <img
+      class="sign-qr-image"
+      :src="'data:image/png;base64,' + signQR.qrCode"
+      :alt="$t('pages.auth.sign.qr_alt')"
+    />
+
+    <p class="sign-waiting" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      {{ $t("pages.auth.sign.qr_waiting") }}
+    </p>
+
+    <p class="text-center text-sm mb-0">
+      <a :href="egovAppsUrl" target="_blank" rel="noopener noreferrer">
+        {{ $t("pages.auth.sign.get_app") }}
+        <i class="pi pi-external-link text-xs" aria-hidden="true"></i>
+      </a>
+    </p>
+  </div>
+
+  <!-- Выбор способа: согласие сверху, затем способы для этого устройства -->
+  <div v-else class="sign-methods">
+    <div class="sign-consent">
+      <label class="custom-radio-checkbox">
+        <input
+          ref="consentInput"
+          v-model="accept"
+          type="checkbox"
+          :aria-invalid="consentMissing ? 'true' : null"
+          :aria-describedby="consentMissing ? `${uid}-consent-error` : null"
+        />
+        <span>
+          <p class="mb-0">
+            {{ $t("pages.auth.consent.text") }}
+            <!-- preventDefault: ссылка открывает политику и не переключает галочку -->
+            <a href="#" @click.prevent="openPolicyModal()">{{ $t("pages.auth.consent.link") }}</a
+            >{{ $t("pages.auth.consent.text_2") }}
+          </p>
+        </span>
+      </label>
+
+      <p
+        v-if="consentMissing"
+        :id="`${uid}-consent-error`"
+        class="sign-consent-error"
+        role="alert"
+      >
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        {{ $t("pages.auth.sign.consent_required") }}
       </p>
-
-      <img
-        class="m-auto w-1/3"
-        :src="'data:image/png;base64,' + signQR.qrCode"
-      />
-
-      <div>
-        <div class="flex justify-center items-center relative my-6">
-          <span class="bg-inactive z-10 px-2">{{ $t("or") }}</span>
-          <hr class="absolute w-full" />
-        </div>
-
-        <p class="font-medium">{{ $t("pages.auth.select_links.title") }}</p>
-
-        <div class="flex flex-col gap-2">
-          <a
-            class="btn btn-sm btn-primary"
-            :href="signQR.eGovMobileLaunchLink"
-            >{{ $t("pages.auth.select_links.item_1") }}</a
-          >
-          <a
-            class="btn btn-sm btn-primary"
-            :href="signQR.eGovBusinessLaunchLink"
-            >{{ $t("pages.auth.select_links.item_2") }}</a
-          >
-        </div>
-      </div>
     </div>
-    <div v-else>
+
+    <!-- Телефон: приложение eGov на этом устройстве (QR для другого — на следующем экране) -->
+    <button
+      v-if="isMobile"
+      type="button"
+      class="sign-method"
+      :class="{ locked: !accept }"
+      :aria-disabled="accept ? null : 'true'"
+      @click="run(props.getQR)"
+    >
+      <img src="/img/auth/qrcode.svg" alt="" width="48" height="48" />
+      <span class="sign-method-title">{{ $t("pages." + props.mode + ".sign.sign_with_app") }}</span>
+      <span class="sign-method-hint">{{ $t("pages.auth.sign.sign_with_app_description") }}</span>
+    </button>
+
+    <!-- Компьютер: NCALayer или QR код для телефона -->
+    <template v-else>
       <button
-        class="border-inactive rounded-xl p-4 flex flex-col justify-center items-center w-full hover:bg-accent-100"
-        @click="accept ? props.signWithNCALayer() : requestConsent()"
+        type="button"
+        class="sign-method"
+        :class="{ locked: !accept }"
+        :aria-disabled="accept ? null : 'true'"
+        @click="run(props.signWithNCALayer)"
       >
-        <img width="90px" src="/img/auth/ncalayer-banner.png" />
-        <span class="font-medium">{{
-          $t("pages." + props.mode + ".sign.sign_with_ncalayer")
-        }}</span>
-        <span class="text-xs"
-          >({{ $t("pages.auth.sign.sign_with_ncalayer_description") }})</span
-        >
+        <img src="/img/auth/ncalayer-banner.png" alt="" width="90" />
+        <span class="sign-method-title">{{ $t("pages." + props.mode + ".sign.sign_with_ncalayer") }}</span>
+        <span class="sign-method-hint">{{ $t("pages.auth.sign.sign_with_ncalayer_description") }}</span>
       </button>
 
-      <div class="flex justify-center items-center relative my-4">
-        <span class="bg-active z-10 px-2">{{ $t("or") }}</span>
-        <hr class="absolute w-full" />
+      <div class="sign-or">
+        <span>{{ $t("or") }}</span>
       </div>
 
       <button
-        class="border-inactive rounded-xl p-4 flex flex-col justify-center items-center w-full hover:bg-accent-100"
-        @click="accept ? props.getQR() : requestConsent()"
+        type="button"
+        class="sign-method"
+        :class="{ locked: !accept }"
+        :aria-disabled="accept ? null : 'true'"
+        @click="run(props.getQR)"
       >
-        <img width="60px" src="/img/auth/qrcode.svg" />
-        <span class="font-medium">{{
-          $t("pages." + props.mode + ".sign.sign_with_qr_code")
-        }}</span>
-        <span class="text-xs"
-          >({{ $t("pages.auth.sign.sign_with_qr_code_description") }})</span
-        >
+        <img src="/img/auth/qrcode.svg" alt="" width="60" height="60" />
+        <span class="sign-method-title">{{ $t("pages." + props.mode + ".sign.sign_with_qr_code") }}</span>
+        <span class="sign-method-hint">{{ $t("pages.auth.sign.sign_with_qr_code_description") }}</span>
       </button>
-
-      <div class="mt-8">
-        <label
-          class="custom-radio-checkbox"
-          :class="request ? 'pulse text-danger' : ''"
-        >
-          <input type="checkbox" v-model="accept" />
-          <span
-            ><p class="leading-5 mb-0">
-              {{ $t("pages.auth.consent.text") }}
-              <a @click="openPolicyModal()">{{
-                $t("pages.auth.consent.link")
-              }}</a
-              >{{ $t("pages.auth.consent.text_2") }}
-            </p></span
-          >
-        </label>
-      </div>
-    </div>
-  </template>
+    </template>
+  </div>
 </template>
 
 <script setup>
-const { localeProperties } = useI18n();
+import { computed, nextTick, ref, toRefs, watch } from "vue";
+import alert from "../ui/alert.vue";
+import { useIsMobile } from "../../composables/useIsMobile";
+import { uniqueId } from "../../utils/uniqueId";
+
+const { t, localeProperties } = useI18n();
 
 const props = defineProps({
   mode: {
@@ -217,7 +219,8 @@ const props = defineProps({
     type: Function,
     required: true,
   },
-  reloadPage: {
+  // Сбросить ошибку и вернуться к выбору способа
+  retry: {
     type: Function,
     required: true,
   },
@@ -237,23 +240,67 @@ const props = defineProps({
 
 const openPolicyModal = inject("openPolicyModal");
 
-const accept = ref(false);
-const request = ref(false);
-
 const { signError, signQR } = toRefs(props);
+
+const uid = uniqueId("sign");
+const isMobile = useIsMobile();
+
+/* ---------- Согласие ---------- */
+
+const accept = ref(false);
+const consentMissing = ref(false);
+const consentInput = ref(null);
+
+watch(accept, (value) => {
+  if (value) consentMissing.value = false;
+});
+
+// Без согласия способ не запускаем: показываем причину и ведём к галочке
+const run = async (action) => {
+  if (!accept.value) {
+    consentMissing.value = true;
+    await nextTick();
+    consentInput.value?.focus();
+    return;
+  }
+
+  action();
+};
+
+/* ---------- Экран QR ---------- */
+
+const egovAppsUrl = computed(
+  () =>
+    `https://egov.kz/cms/${localeProperties.value.code === "kk" ? "kk" : "ru"}/information/mobile/mobile_application`,
+);
+
+/* ---------- Ошибка ---------- */
 
 const sigexErrorMessages = [
   "Signature does not conform to document settings requirements",
   "Signature violates IIN uniqueness requirement configured in the document settings",
 ];
 
-const requestConsent = () => {
-  if (request.value === false) {
-    request.value = true;
+const isIinMismatch = computed(
+  () =>
+    Boolean(props.document && props.docMode && props.document[props.docMode]) &&
+    typeof signError.value?.description === "string" &&
+    sigexErrorMessages.some((msg) => signError.value.description.trim().includes(msg)),
+);
 
-    setTimeout(() => {
-      request.value = false;
-    }, 1000);
-  }
+const hasAttorney = (party) => party.data?.attorney?.includes === true;
+
+// Кто подписывает за сторону: представитель или она сама
+const signerPerson = (party) => (hasAttorney(party) ? party.data.attorney.person : party);
+
+const signerTitle = (party, partyIndex) => {
+  if (party.is_mediator === 1) return t("pages.documents.mediator.title");
+
+  return hasAttorney(party)
+    ? t("form.attorney.representative", { index: partyIndex + 1 })
+    : t("pages.documents.party_num", { num: partyIndex + 1 });
 };
+
+const fullName = (person) =>
+  [person?.last_name, person?.first_name, person?.given_name].filter(Boolean).join(" ");
 </script>

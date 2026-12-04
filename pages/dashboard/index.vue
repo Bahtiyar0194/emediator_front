@@ -550,7 +550,7 @@
         :signWithNCALayer="signWithNCALayer"
         :getQR="getQR"
         :clearQR="clearQR"
-        :reloadPage="reloadPage"
+        :retry="retrySign"
         :document="currentAgreement"
         :docMode="docMode"
       />
@@ -697,6 +697,7 @@ import previewAgreement from "../../components/documents/previewAgreement.vue";
 import { useRouter } from "nuxt/app";
 
 import { NCALayerClient } from "ncalayer-js-client";
+import { connectNCALayer } from "../../utils/ncaLayer";
 
 import { createDataCollection, MAX_PARTIES } from "../../utils/partyFormData";
 
@@ -796,9 +797,8 @@ const banks = ref([]);
 const colors = ref([]);
 const mediators = ref([]);
 
-const signedDocument = ref(null);
 const signQR = ref(null);
-const ncaLayer = ref(new NCALayerClient());
+const ncaLayer = ref(null);
 const signError = ref(null);
 
 const sortKey = ref("agreements.created_at"); // Ключ сортировки
@@ -1767,18 +1767,16 @@ provide("selectContractTemplate", selectContractTemplate);
 const signWithNCALayer = async () => {
   pendingModal.value = true;
 
-  if (!signedDocument.value) {
-    try {
-      await ncaLayer.value.connect();
-    } catch (err) {
-      signError.value = {
-        message: t("errors.failed_to_connect_ncalayer"),
-        description: err.toString(),
-        status: null,
-      };
-      pendingModal.value = false;
-      return;
-    }
+  try {
+    await connectNCALayer(ncaLayer);
+  } catch (err) {
+    signError.value = {
+      message: t("errors.failed_to_connect_ncalayer"),
+      description: err.toString(),
+      status: null,
+    };
+    pendingModal.value = false;
+    return;
   }
 
   let base64EncodedSignature;
@@ -1799,13 +1797,8 @@ const signWithNCALayer = async () => {
       NCALayerClient.basicsSignerSignAny, // здесь используется ключ подписания
     );
   } catch (err) {
-    if (err.canceledByUser) {
-      signError.value = {
-        message: t("errors.canceled_by_user"),
-        description: err.toString(),
-        status: null,
-      };
-    } else {
+    // Отмена в окне NCALayer — не ошибка: просто остаёмся на выборе способа
+    if (!err.canceledByUser) {
       signError.value = {
         message: t("an_error_occurred"),
         description: err?.response?.data?.message || err.toString(),
@@ -1964,7 +1957,6 @@ const sign = async (signature) => {
       closeSignModal();
       getAgreement(currentAgreement.value.agreement.uuid);
       getAgreements();
-      signedDocument.value = currentAgreement.value.agreement.uuid;
     })
     .catch(async (err) => {
       if (err?.response?.status === 401) {
@@ -2050,7 +2042,10 @@ const clearQR = () => {
   signQR.value = null;
 };
 
-function reloadPage() {
-  window.location.reload();
-}
+// Сбросить ошибку подписи и вернуться к выбору способа — без перезагрузки страницы
+const retrySign = () => {
+  signError.value = null;
+  signQR.value = null;
+  pendingModal.value = false;
+};
 </script>
