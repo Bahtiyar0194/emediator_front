@@ -626,6 +626,12 @@ export default {
 
             parties: 'Тараптар',
             signed_progress: '{total} тараптың {signed} қол қойды',
+            sign_card: {
+                you: 'Сіз',
+                bin: 'БСН',
+                head: 'Басшы',
+                signed_by_attorney: 'Өкіл қол қойды',
+            },
             tab: {
                 contract_first: 'Алдымен медиация шартына, содан кейін келісімге қол қойыңыз.',
                 status: {

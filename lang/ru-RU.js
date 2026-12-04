@@ -623,6 +623,12 @@ export default {
 
             parties: 'Стороны',
             signed_progress: 'Подписали {signed} из {total}',
+            sign_card: {
+                you: 'Вы',
+                bin: 'БИН',
+                head: 'Руководитель',
+                signed_by_attorney: 'Подписал представитель',
+            },
             tab: {
                 contract_first: 'Сначала подпишите договор медиации, затем — соглашение.',
                 status: {

@@ -2749,10 +2749,11 @@ select.error:has(option:checked:disabled) {
   @apply py-1.5 border-0;
 }
 
+/* Ожидает подписи — спокойный серый; жёлтый — только у карточки, где нужна ваша подпись */
 .sign-card{
   @apply relative rounded-xl border p-3 sm:p-4 overflow-hidden;
-  --sign-color: theme('colors.amber.500');
-  --sign-soft: rgb(245 158 11 / 12%);
+  --sign-color: theme('colors.slate.400');
+  --sign-soft: rgb(148 163 184 / 14%);
   border-color: var(--border-color);
   background-color: var(--surface-color);
 }
@@ -2760,6 +2761,22 @@ select.error:has(option:checked:disabled) {
 .sign-card.signed{
   --sign-color: theme('colors.green.500');
   --sign-soft: rgb(34 197 94 / 12%);
+}
+
+.sign-card.mine.pending{
+  --sign-color: theme('colors.amber.500');
+  --sign-soft: rgb(245 158 11 / 12%);
+}
+
+/* Ваша карточка — заметнее остальных */
+.sign-card.mine{
+  border-color: var(--sign-color);
+}
+
+.sign-card-me{
+  @apply shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold;
+  background-color: var(--accent-soft);
+  color: var(--accent-color);
 }
 
 /* Цветная полоса статуса слева */
@@ -2770,7 +2787,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .sign-card-head{
-  @apply flex items-center gap-2 mb-2;
+  @apply flex flex-wrap items-center gap-2 mb-2;
 }
 
 .sign-card-icon{
@@ -2783,8 +2800,9 @@ select.error:has(option:checked:disabled) {
   @apply text-xs font-bold;
 }
 
+/* Роль переносится, а не обрезается: казахские подписи бывают длинными */
 .sign-card-role{
-  @apply flex-1 min-w-0 truncate text-xs font-semibold uppercase tracking-wider;
+  @apply flex-1 min-w-0 break-words text-xs font-semibold uppercase tracking-wider;
   color: var(--text-muted);
 }
 
@@ -2815,8 +2833,18 @@ select.error:has(option:checked:disabled) {
 
 /* Представитель — вложенный блок под доверителем */
 .sign-card-attorney{
-  @apply flex flex-col gap-1 mt-2 rounded-lg p-2.5;
+  @apply flex flex-col gap-1 mt-2 rounded-lg p-2.5 border border-transparent;
   background-color: var(--surface-muted);
+}
+
+/* Подписал представитель — его блок отмечен цветом подписи */
+.sign-card-attorney.signer{
+  border-color: var(--sign-color);
+}
+
+/* Руководитель юрлица — мельче названия организации */
+.sign-card-name-sm{
+  @apply text-sm;
 }
 
 .sign-card-sublabel{

@@ -104,6 +104,7 @@
           :key="partyIndex"
           :party="party"
           :partyIndex="partyIndex"
+          :number="partyNumbers[partyIndex]"
         />
       </ul>
     </div>
@@ -193,6 +194,12 @@ const fullName = (person) =>
 const isSigned = (party) => Boolean(party.sigex_sign_id);
 
 const parties = computed(() => props.document.parties || []);
+
+// «Сторона N» без учёта медиатора — как в тексте документа
+const partyNumbers = computed(() => {
+  let count = 0;
+  return parties.value.map((party) => (party.is_mediator === 1 ? null : ++count));
+});
 
 // Стороны, за которые подписывает текущий пользователь
 const myParties = computed(() =>

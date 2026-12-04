@@ -259,6 +259,7 @@
             :key="partyIndex"
             :party="party"
             :partyIndex="partyIndex"
+            :number="partyNumbers[partyIndex]"
           />
         </ul>
       </div>
@@ -342,6 +343,12 @@ const createdDate = computed(() => {
   return Number.isNaN(date.getTime())
     ? ""
     : date.toLocaleDateString(localeProperties.value.code === "kk" ? "kk-KZ" : "ru-RU");
+});
+
+// «Сторона N» без учёта медиатора — как в тексте документа
+const partyNumbers = computed(() => {
+  let count = 0;
+  return (doc.value?.parties || []).map((party) => (party.is_mediator === 1 ? null : ++count));
 });
 
 const signedCount = computed(
