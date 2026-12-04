@@ -2352,7 +2352,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .sign-consent{
-    @apply p-4 rounded-xl border;
+    @apply p-3 rounded-xl border;
     background-color: var(--surface-muted);
     border-color: var(--border-color);
 }
@@ -2377,6 +2377,11 @@ select.error:has(option:checked:disabled) {
 
 .sign-consent-error > i{
     @apply mt-0.5 shrink-0;
+}
+
+/* Способы подписи на компьютере — в ряд */
+.sign-method-grid{
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-3;
 }
 
 /* Карточка способа подписи */
@@ -2476,6 +2481,71 @@ select.error:has(option:checked:disabled) {
 .sign-waiting{
     @apply flex items-center justify-center gap-2 mb-0 text-sm;
     color: var(--text-muted);
+}
+
+/* Код отсканирован — главное теперь подтверждение в приложении */
+.sign-waiting.confirm{
+    @apply font-medium;
+    color: var(--accent-color);
+}
+
+.sign-qr-image.dimmed{
+    opacity: 0.35;
+}
+
+/* QR код устарел */
+.sign-qr-expired{
+    @apply flex flex-col items-center gap-3 p-6 rounded-xl border text-center;
+    background-color: var(--surface-muted);
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.sign-qr-expired > .pi{
+    @apply text-3xl;
+}
+
+/* ===== Страница входа (pages/auth.vue, layouts/auth.vue) ===== */
+.auth-page{
+    @apply min-h-screen w-full flex flex-col items-center justify-center gap-4 px-4 py-6;
+}
+
+.auth-card{
+    @apply w-full max-w-lg;
+}
+
+.auth-brand{
+    @apply flex flex-col items-center gap-1 text-center;
+}
+
+.auth-brand-name{
+    @apply flex items-center gap-2 text-xl font-bold;
+    color: var(--text-color);
+}
+
+.auth-brand-tagline{
+    @apply mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+/* Заголовок страницы — h1 (для диктора и поиска), размером как прежний h3 */
+.auth-title{
+    @apply text-2xl mb-0;
+}
+
+/* Подсказки для новичков под способами входа */
+.auth-help{
+    @apply flex flex-col gap-1.5 mt-4 pt-3 border-t text-xs;
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.auth-help > p{
+    @apply flex items-start gap-2;
+}
+
+.auth-help .pi:first-child{
+    @apply mt-0.5 shrink-0;
 }
 
 /* Технические подробности ошибки — свёрнуты */

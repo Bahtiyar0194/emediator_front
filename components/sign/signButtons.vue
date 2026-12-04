@@ -90,16 +90,30 @@
 
     <p v-else class="font-medium text-center mb-0">{{ $t("pages.auth.sign.qr_scan") }}</p>
 
-    <img
-      class="sign-qr-image"
-      :src="'data:image/png;base64,' + signQR.qrCode"
-      :alt="$t('pages.auth.sign.qr_alt')"
-    />
+    <!-- Код устарел: сам QR не показываем, предлагаем новый -->
+    <div v-if="qrState === 'expired'" class="sign-qr-expired" role="status">
+      <i class="pi pi-clock" aria-hidden="true"></i>
+      <p class="mb-0">{{ $t("pages.auth.sign.qr_expired") }}</p>
+      <button v-if="props.refreshQR" type="button" class="btn btn-primary btn-sm" @click="props.refreshQR">
+        <i class="pi pi-refresh"></i>
+        {{ $t("pages.auth.sign.qr_refresh") }}
+      </button>
+    </div>
 
-    <p class="sign-waiting" role="status">
-      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-      {{ $t("pages.auth.sign.qr_waiting") }}
-    </p>
+    <template v-else>
+      <img
+        class="sign-qr-image"
+        :class="{ dimmed: qrState === 'confirm' }"
+        :src="'data:image/png;base64,' + signQR.qrCode"
+        :alt="$t('pages.auth.sign.qr_alt')"
+      />
+
+      <!-- Отсканировали — ждём подтверждения в приложении -->
+      <p class="sign-waiting" :class="{ confirm: qrState === 'confirm' }" role="status">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        {{ qrState === "confirm" ? $t("pages.auth.sign.qr_confirm") : $t("pages.auth.sign.qr_waiting") }}
+      </p>
+    </template>
 
     <p class="text-center text-sm mb-0">
       <a :href="egovAppsUrl" target="_blank" rel="noopener noreferrer">
@@ -150,13 +164,13 @@
       :aria-disabled="accept ? null : 'true'"
       @click="run(props.getQR)"
     >
-      <img src="/img/auth/qrcode.svg" alt="" width="48" height="48" />
+      <img src="/img/auth/qrcode.svg" alt="" width="44" height="44" />
       <span class="sign-method-title">{{ $t("pages." + props.mode + ".sign.sign_with_app") }}</span>
       <span class="sign-method-hint">{{ $t("pages.auth.sign.sign_with_app_description") }}</span>
     </button>
 
-    <!-- Компьютер: NCALayer или QR код для телефона -->
-    <template v-else>
+    <!-- Компьютер: NCALayer или QR код для телефона — в ряд, чтобы страница входа помещалась на экран -->
+    <div v-else class="sign-method-grid">
       <button
         type="button"
         class="sign-method"
@@ -164,14 +178,10 @@
         :aria-disabled="accept ? null : 'true'"
         @click="run(props.signWithNCALayer)"
       >
-        <img src="/img/auth/ncalayer-banner.png" alt="" width="90" />
+        <img src="/img/auth/ncalayer-banner.png" alt="" width="64" />
         <span class="sign-method-title">{{ $t("pages." + props.mode + ".sign.sign_with_ncalayer") }}</span>
         <span class="sign-method-hint">{{ $t("pages.auth.sign.sign_with_ncalayer_description") }}</span>
       </button>
-
-      <div class="sign-or">
-        <span>{{ $t("or") }}</span>
-      </div>
 
       <button
         type="button"
@@ -180,11 +190,11 @@
         :aria-disabled="accept ? null : 'true'"
         @click="run(props.getQR)"
       >
-        <img src="/img/auth/qrcode.svg" alt="" width="60" height="60" />
+        <img src="/img/auth/qrcode.svg" alt="" width="44" height="44" />
         <span class="sign-method-title">{{ $t("pages." + props.mode + ".sign.sign_with_qr_code") }}</span>
         <span class="sign-method-hint">{{ $t("pages.auth.sign.sign_with_qr_code_description") }}</span>
       </button>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -224,6 +234,16 @@ const props = defineProps({
     type: Function,
     required: true,
   },
+  // Экран QR: waiting — ждём сканирования, confirm — ждём подтверждения в приложении, expired — код устарел
+  qrState: {
+    type: String,
+    default: "waiting",
+  },
+  // Получить новый QR код вместо устаревшего (если не передан — кнопки нет, остаётся «Назад»)
+  refreshQR: {
+    type: Function,
+    default: null,
+  },
 
   document: {
     type: Object,
@@ -240,7 +260,7 @@ const props = defineProps({
 
 const openPolicyModal = inject("openPolicyModal");
 
-const { signError, signQR } = toRefs(props);
+const { signError, signQR, qrState } = toRefs(props);
 
 const uid = uniqueId("sign");
 const isMobile = useIsMobile();

@@ -1,15 +1,20 @@
 <template>
-  <div class="h-screen w-full flex items-center justify-center relative">
-    <div class="custom-container">
-      <div class="grid grid-cols-10">
-        <div class="col-span-12 lg:col-span-4 lg:col-start-4">
-          <div class="card">
-            <NuxtPage />
-          </div>
-        </div>
+  <!-- min-h-screen: на низком экране страницу можно прокрутить, верх карточки не обрезается -->
+  <main class="auth-page relative">
+    <div class="auth-brand">
+      <span class="auth-brand-name">
+        <span class="db__brand-mark" aria-hidden="true">E</span>
+        E-Mediator
+      </span>
+      <p class="auth-brand-tagline">{{ $t("site.description") }}</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="card">
+        <NuxtPage />
       </div>
     </div>
-  </div>
+  </main>
 
   <modal
     :show="policyModalIsVisible"
