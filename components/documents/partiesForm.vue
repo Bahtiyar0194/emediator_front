@@ -3,7 +3,7 @@
     <!-- Ни одна сторона не отмечена для договора — сообщаем сразу, над сторонами -->
     <div v-if="errors['contract.includes']" class="col-span-12">
       <alert :className="'danger'">
-        <p class="mb-0">
+        <p class="mb-0" role="alert">
           <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
           {{ errors['contract.includes'][0] }}
         </p>
@@ -101,6 +101,16 @@ const partyKey = (party) => {
 
   return partyKeys.get(party);
 };
+
+// Отметили сторону для договора — ошибка «Включите хотя бы одну из сторон» больше не актуальна
+watch(
+  () => docData.value.agreement_parties.some((party) => party.data?.contract?.includes === true),
+  (included) => {
+    if (included && errors.value?.["contract.includes"]) {
+      delete errors.value["contract.includes"];
+    }
+  },
+);
 
 // Подсвечиваем только стороны, добавленные после открытия формы,
 // а не все при каждом открытии

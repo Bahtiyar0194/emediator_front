@@ -1290,52 +1290,98 @@ const notifyApiError = async (err, { keepsData = false } = {}) => {
   });
 };
 
+// Поля человека, которые подставляет поиск по ИИН
+const LOOKUP_FIELDS = [
+  ["last_name"],
+  ["first_name"],
+  ["given_name"],
+  ["data", "phone"],
+  ["data", "location", "id"],
+  ["data", "location", "street"],
+  ["data", "location", "house"],
+  ["data", "location", "flat"],
+];
+
+const pickPath = (obj, path) => path.reduce((value, key) => value?.[key], obj);
+
+const lookupValue = (path, value) => {
+  if (value === null || value === undefined) return "";
+  const text = String(value).trim().toLocaleLowerCase();
+  // Телефон сравниваем по цифрам: маска могла отличаться
+  return path[path.length - 1] === "phone" ? text.replace(/\D/g, "") : text;
+};
+
+// Пользователь уже ввёл что-то, что расходится с данными из базы?
+const lookupConflicts = (current, found) =>
+  LOOKUP_FIELDS.some((path) => {
+    const typed = lookupValue(path, pickPath(current, path));
+    const stored = lookupValue(path, pickPath(found, path));
+    return typed !== "" && stored !== "" && typed !== stored;
+  });
+
 // Поиск по ИИН: подставляет ФИО, адрес и телефон из базы.
 // Выбор, сделанный в форме для этого соглашения (тип субъекта, доверенность,
 // участие в договоре), не трогаем: в базе он остался от прошлых соглашений.
+// Если пользователь уже ввёл другие данные — не затираем их молча, а возвращаем
+// { conflict: true, name, apply }: форма спросит, подставлять ли данные из базы.
 const getUserById = async (partyIndex, iin, attorney) => {
-  if (iin.length === 12) {
-    pendingModal.value = true;
+  if (iin?.length !== 12) return null;
 
-    await $axiosPlugin
-      .get("/users/get/" + iin)
-      .then((res) => {
-        pendingModal.value = false;
-        const party = docData.value.agreement_parties[partyIndex];
+  pendingModal.value = true;
 
-        if (!party) return;
+  try {
+    const res = await $axiosPlugin.get("/users/get/" + iin);
+    const party = docData.value.agreement_parties[partyIndex];
 
-        if (!res.data.user) {
-          toast.info({
-            title: t("pages.documents.iin_search.not_found_title"),
-            message: t("pages.documents.iin_search.not_found"),
-          });
-          return;
-        }
+    if (!party) return null;
 
-        const found = defu(res.data.user, createParty());
-
-        if (attorney === false) {
-          found.data.is_legal = party.data.is_legal;
-          found.data.attorney = party.data.attorney;
-          found.data.contract = party.data.contract;
-
-          // Объект стороны сохраняем — меняем его поля, чтобы форма не пересоздавалась
-          Object.assign(party, found);
-        } else {
-          party.data.attorney.person = found;
-        }
-
-        toast.success({
-          title: t("pages.documents.iin_search.found_title"),
-          message: t("pages.documents.iin_search.found"),
-        });
-      })
-      .catch((err) => {
-        // Поиск по ИИН — вспомогательный: при ошибке данные можно ввести вручную
-        pendingModal.value = false;
-        notifyApiError(err, { keepsData: true });
+    if (!res.data.user) {
+      toast.info({
+        title: t("pages.documents.iin_search.not_found_title"),
+        message: t("pages.documents.iin_search.not_found"),
       });
+      return null;
+    }
+
+    const found = defu(res.data.user, createParty());
+    const target = attorney ? party.data.attorney.person : party;
+
+    const apply = () => {
+      const fresh = structuredClone(found);
+
+      if (attorney === false) {
+        fresh.data.is_legal = party.data.is_legal;
+        fresh.data.attorney = party.data.attorney;
+        fresh.data.contract = party.data.contract;
+
+        // Объект стороны сохраняем — меняем его поля, чтобы форма не пересоздавалась
+        Object.assign(party, fresh);
+      } else {
+        party.data.attorney.person = fresh;
+      }
+
+      toast.success({
+        title: t("pages.documents.iin_search.found_title"),
+        message: t("pages.documents.iin_search.found"),
+      });
+    };
+
+    if (lookupConflicts(target, found)) {
+      return {
+        conflict: true,
+        name: [found.last_name, found.first_name, found.given_name].filter(Boolean).join(" "),
+        apply,
+      };
+    }
+
+    apply();
+    return { applied: true };
+  } catch (err) {
+    // Поиск по ИИН — вспомогательный: при ошибке данные можно ввести вручную
+    notifyApiError(err, { keepsData: true });
+    return null;
+  } finally {
+    pendingModal.value = false;
   }
 };
 

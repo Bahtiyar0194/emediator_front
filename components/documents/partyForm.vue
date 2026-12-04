@@ -45,7 +45,7 @@
         </label>
 
         <button
-          v-if="props.partyIndex > 1"
+          v-if="docData.agreement_parties.length > 2"
           type="button"
           class="btn btn-outline-danger btn-sm"
           :disabled="removing"
@@ -202,6 +202,23 @@
           </template>
         </personFields>
 
+        <!-- По ИИН найден человек, но введённые данные отличаются — спрашиваем, а не затираем -->
+        <div v-if="lookup.party" class="col-span-12">
+          <div class="undo-bar" role="status">
+            <i class="pi pi-database text-corp" aria-hidden="true"></i>
+            <span class="undo-bar-text">
+              {{ $t("pages.documents.iin_search.conflict", { name: lookup.party.name }) }}
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-primary" @click="applyLookup('party')">
+              <i class="pi pi-download"></i>
+              {{ $t("pages.documents.iin_search.apply") }}
+            </button>
+            <button type="button" class="btn btn-sm btn-light" @click="lookup.party = null">
+              {{ $t("pages.documents.iin_search.keep") }}
+            </button>
+          </div>
+        </div>
+
         <div class="col-span-12">
           <label class="custom-checkbox">
             <input type="checkbox" v-model="party.data.attorney.includes" />
@@ -219,6 +236,23 @@
             :errors="errors"
             :errorPrefix="key('data.attorney.person')"
           />
+
+          <!-- По ИИН найден человек, но введённые данные отличаются — спрашиваем, а не затираем -->
+          <div v-if="lookup.attorney" class="col-span-12">
+            <div class="undo-bar" role="status">
+              <i class="pi pi-database text-corp" aria-hidden="true"></i>
+              <span class="undo-bar-text">
+                {{ $t("pages.documents.iin_search.conflict", { name: lookup.attorney.name }) }}
+              </span>
+              <button type="button" class="btn btn-sm btn-outline-primary" @click="applyLookup('attorney')">
+                <i class="pi pi-download"></i>
+                {{ $t("pages.documents.iin_search.apply") }}
+              </button>
+              <button type="button" class="btn btn-sm btn-light" @click="lookup.attorney = null">
+                {{ $t("pages.documents.iin_search.keep") }}
+              </button>
+            </div>
+          </div>
 
           <div v-if="attorneyTypes.length > 0" class="col-span-12 lg:col-span-4">
             <div class="form-group-border select active label-active">
@@ -442,12 +476,34 @@ const onAnimationEnd = (event) => {
 
 /* ---------- Поиск по ИИН ---------- */
 
+// Найденный по ИИН человек, чьи данные расходятся с введёнными: { name, apply }
+const lookup = ref({ party: null, attorney: null });
+
+const runLookup = async (kind, iin) => {
+  lookup.value[kind] = null;
+
+  const result = await props.getUserById(props.partyIndex, iin, kind === "attorney");
+
+  if (result?.conflict) {
+    lookup.value[kind] = { name: result.name, apply: result.apply };
+  }
+};
+
+const applyLookup = (kind) => {
+  lookup.value[kind]?.apply();
+  lookup.value[kind] = null;
+};
+
 // Как только введены все 12 цифр. Подстановка данных не меняет ИИН — повторного поиска не будет.
+// ИИН изменили — прежнее предложение подставить данные уже не о нём.
 watch(
   () => party.value?.iin,
   (iin, prevIin) => {
-    if (iin?.length === 12 && iin !== prevIin) {
-      props.getUserById(props.partyIndex, iin, false);
+    if (iin === prevIin) return;
+    lookup.value.party = null;
+
+    if (iin?.length === 12) {
+      runLookup("party", iin);
     }
   },
 );
@@ -455,8 +511,11 @@ watch(
 watch(
   () => party.value?.data?.attorney?.person?.iin,
   (iin, prevIin) => {
-    if (iin?.length === 12 && iin !== prevIin) {
-      props.getUserById(props.partyIndex, iin, true);
+    if (iin === prevIin) return;
+    lookup.value.attorney = null;
+
+    if (iin?.length === 12) {
+      runLookup("attorney", iin);
     }
   },
 );

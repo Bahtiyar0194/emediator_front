@@ -13,7 +13,7 @@
         :aria-invalid="hasError(key('iin')) ? 'true' : null"
       />
       <label :for="`${uid}-iin`" :class="{ 'label-error': hasError(key('iin')) }">
-        {{ errorText(key("iin"), props.person.iin, "form.iin") || $t("form.iin.title") }}
+        {{ iinError || $t("form.iin.title") }}
       </label>
     </div>
   </div>
@@ -77,7 +77,7 @@
 </template>
 
 <script setup>
-import { toRef } from "vue";
+import { computed, toRef } from "vue";
 import addressFields from "./addressFields.vue";
 import { useFieldError } from "../../composables/useFieldError";
 import { uniqueId } from "../../utils/uniqueId";
@@ -111,6 +111,18 @@ const props = defineProps({
 const uid = uniqueId("person");
 const { hasError, errorText } = useFieldError(toRef(props, "errors"));
 const key = (field) => `${props.errorPrefix}.${field}`;
+
+// ИИН в правильном формате, но отклонён сервером (совпадает с другой стороной) —
+// показываем причину сервера, а не «неверный формат»
+const iinError = computed(() => {
+  const serverErrors = props.errors?.[key("iin")];
+
+  if (serverErrors && /^\d{12}$/.test(String(props.person.iin || ""))) {
+    return serverErrors[0];
+  }
+
+  return errorText(key("iin"), props.person.iin, "form.iin");
+});
 
 const nameFields = [
   { name: "last_name", base: "form.last_name" },
