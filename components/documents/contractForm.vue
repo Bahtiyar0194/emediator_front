@@ -83,22 +83,27 @@
       <div class="form-group-border select active label-active">
         <i class="pi pi-language"></i>
         <select
+          :id="`${uid}-lang`"
           :value="docData.contract_lang"
+          :aria-describedby="`${uid}-lang-hint`"
           @change="onUserSelectLang($event.target.value)"
         >
           <option v-for="lang in documentLangs" :key="lang.code" :value="lang.code">
             {{ lang.name }}
           </option>
         </select>
-        <label>{{ $t("pages.documents.contract.language") }}</label>
+        <label :for="`${uid}-lang`">{{ $t("pages.documents.contract.language") }}</label>
       </div>
     </div>
 
-    <div class="col-span-12 lg:col-span-8">
+    <!-- Основа договора — только если есть свои шаблоны: иначе в списке один «Типовой» -->
+    <div v-if="hasTemplates" class="col-span-12 lg:col-span-8">
       <div class="form-group-border select active label-active">
         <i class="pi pi-file"></i>
         <select
+          :id="`${uid}-template`"
           :value="docData.contract_template.id ?? ''"
+          :aria-describedby="`${uid}-lang-hint`"
           @change="onUserSelectTemplate($event.target.value)"
         >
           <option value="">
@@ -112,17 +117,21 @@
             {{ templateLabel(option) }}
           </option>
         </select>
-        <label>{{
+        <label :for="`${uid}-template`">{{
           $t("pages.documents.contract.custom_template.select")
         }}</label>
       </div>
     </div>
 
-    <!-- Как язык и основа договора влияют друг на друга -->
-    <div class="col-span-12 -mt-2">
-      <p class="field-hint">
+    <!-- Как язык и основа договора связаны; без шаблонов — где их создать -->
+    <div class="col-span-12 lg:-mt-2" :class="{ 'lg:col-span-8 lg:mt-0 lg:self-center': !hasTemplates }">
+      <p :id="`${uid}-lang-hint`" class="field-hint">
         <i class="pi pi-info-circle" aria-hidden="true"></i>
-        {{ $t("pages.documents.contract.language_hint") }}
+        {{
+          hasTemplates
+            ? $t("pages.documents.contract.language_hint")
+            : $t("pages.documents.contract.no_templates_hint")
+        }}
       </p>
     </div>
 
@@ -158,10 +167,15 @@
       </div>
     </div>
 
-    <div class="col-span-12">
+    <!-- Шапка договора: стороны и медиатор, как в PDF -->
+    <previewAgreement doctype="contract" open />
+
+    <!-- Метки сумм — одним блоком прямо над редактором с кнопками вставки меток:
+         нет нужной — сумма не попадёт в договор; незнакомая — вероятно, опечатка -->
+    <div v-if="contractPoints.length" class="col-span-12">
       <alert :className="'light'">
         <p class="mb-0 text-sm text-left">
-          <i class="pi pi-info-circle mr-1"></i>
+          <i class="pi pi-info-circle mr-1" aria-hidden="true"></i>
           {{
             $t("pages.documents.contract.placeholders_hint", {
               prepayment: "{prepayment}",
@@ -169,16 +183,7 @@
             })
           }}
         </p>
-      </alert>
-    </div>
-
-    <!-- Шапка договора: стороны и медиатор, как в PDF -->
-    <previewAgreement doctype="contract" open />
-
-    <!-- Метки сумм: нет нужной — сумма не попадёт в договор; незнакомая — вероятно, опечатка -->
-    <div v-if="tokenWarnings.length" class="col-span-12">
-      <alert :className="'light'">
-        <ul class="token-warnings" role="status">
+        <ul v-if="tokenWarnings.length" class="token-warnings mt-2" role="status">
           <li v-for="warning in tokenWarnings" :key="warning">
             <i class="pi pi-exclamation-triangle text-warning" aria-hidden="true"></i>
             <span>{{ warning }}</span>
@@ -216,14 +221,16 @@
               <b>{{ section.num }}.</b> {{ section.title }}
             </button>
           </div>
-          <div class="points-outline-actions">
-            <button type="button" class="btn btn-light btn-sm" @click="collapseAll">
-              <i class="pi pi-angle-double-up"></i>
-              {{ $t("pages.documents.point.collapse_all") }}
-            </button>
-            <button type="button" class="btn btn-light btn-sm" @click="expandAll">
-              <i class="pi pi-angle-double-down"></i>
-              {{ $t("pages.documents.point.expand_all") }}
+          <!-- Свернуть / развернуть все разделы — одна кнопка -->
+          <div v-if="collapsibleIds.length" class="points-outline-actions">
+            <button
+              type="button"
+              class="btn btn-light btn-sm"
+              :aria-expanded="allCollapsed ? 'false' : 'true'"
+              @click="allCollapsed ? expandAll() : collapseAll()"
+            >
+              <i class="pi" :class="allCollapsed ? 'pi-angle-double-down' : 'pi-angle-double-up'"></i>
+              {{ $t(allCollapsed ? "pages.documents.point.expand_all" : "pages.documents.point.collapse_all") }}
             </button>
           </div>
         </nav>
@@ -245,10 +252,17 @@
         </TransitionGroup>
       </template>
 
-      <button v-else type="button" class="btn btn-light" @click="addFirstPoint">
-        <i class="pi pi-plus"></i>
-        {{ $t("pages.documents.point.add") }}
-      </button>
+      <!-- Пунктов нет (например, все удалены): начать с нуля или вернуть типовой текст -->
+      <div v-else class="btn-wrap">
+        <button type="button" class="btn btn-light" @click="addFirstPoint">
+          <i class="pi pi-plus"></i>
+          {{ $t("pages.documents.point.add") }}
+        </button>
+        <button v-if="typicalContractPoints" type="button" class="btn btn-outline-primary" @click="insertTypical">
+          <i class="pi pi-file-import"></i>
+          {{ $t("pages.documents.contract.insert_typical") }}
+        </button>
+      </div>
     </div>
 
     <!-- 3. Сохранение как шаблон — отдельный раздел, а не часть текста -->
@@ -266,24 +280,26 @@
 
     <div v-else class="col-span-12">
       <label class="custom-checkbox">
-        <input type="checkbox" v-model="docData.contract_template.save" />
+        <input type="checkbox" v-model="docData.contract_template.save" @change="focusTemplateName" />
         <span>{{ $t("pages.documents.contract.custom_template.save") }}</span>
       </label>
     </div>
 
     <div v-if="docData.contract_template.save === true" class="col-span-12">
       <div class="form-group-border active">
-        <i class="pi pi-file"></i>
+        <i class="pi pi-file" aria-hidden="true"></i>
         <input
+          :id="`${uid}-template-name`"
+          ref="templateNameInput"
           v-model="docData.contract_template.name"
           type="text"
+          maxlength="255"
+          autocomplete="off"
           placeholder=" "
+          :aria-invalid="templateNameError ? 'true' : null"
         />
-        <label :class="{ 'label-error': errors['contract_template.name'] }">
-          {{
-            errors["contract_template.name"]?.[0] ||
-            $t("pages.documents.contract.custom_template.name")
-          }}
+        <label :for="`${uid}-template-name`" :class="{ 'label-error': templateNameError }">
+          {{ templateNameError || $t("pages.documents.contract.custom_template.name") }}
         </label>
       </div>
     </div>
@@ -359,6 +375,10 @@ const contractPoints = inject("contractPoints");
 const myContractTemplates = inject("myContractTemplates");
 const getMyContractTemplates = inject("getMyContractTemplates");
 const selectContractTemplate = inject("selectContractTemplate");
+// Типовой текст договора на языке: (lang) => пункты
+const typicalContractPoints = inject("typicalContractPoints", null);
+
+const hasTemplates = computed(() => myContractTemplates.value.length > 0 || Boolean(docData.value.contract_template.id));
 
 // pointItem регистрирует в itemRefs свои элементы для прокрутки к новым пунктам
 const itemRefs = ref({});
@@ -402,10 +422,17 @@ const sections = computed(() =>
   })),
 );
 
+// Разделы с подпунктами — их можно свернуть
+const collapsibleIds = computed(() =>
+  contractPoints.value.filter((point) => point.children?.length).map((point) => point.point_id),
+);
+
+const allCollapsed = computed(
+  () => collapsibleIds.value.length > 0 && collapsibleIds.value.every((id) => collapsedPoints.value.has(id)),
+);
+
 const collapseAll = () => {
-  collapsedPoints.value = new Set(
-    contractPoints.value.filter((point) => point.children?.length).map((point) => point.point_id),
-  );
+  collapsedPoints.value = new Set(collapsibleIds.value);
 };
 
 const expandAll = () => {
@@ -628,6 +655,34 @@ const onSelectLang = (lang) => {
   // Текст заменён
   return true;
 };
+
+// Вернуть типовой текст на языке договора (например, после удаления всех пунктов)
+const insertTypical = () => {
+  const snapshot = takeSnapshot();
+  contractPoints.value = typicalContractPoints(docData.value.contract_lang);
+  offerUndo(snapshot);
+};
+
+/* ---------- Название шаблона ---------- */
+
+const templateNameInput = ref(null);
+
+// Отметили «Сохранить шаблон» — курсор сразу в поле названия
+const focusTemplateName = async () => {
+  if (!docData.value.contract_template.save) return;
+  await nextTick();
+  templateNameInput.value?.focus();
+};
+
+const templateNameError = computed(() => errors.value?.["contract_template.name"]?.[0] || null);
+
+// Начали вводить название — прежняя ошибка «Укажите название» больше не актуальна
+watch(
+  () => docData.value.contract_template.name,
+  () => {
+    if (errors.value?.["contract_template.name"]) delete errors.value["contract_template.name"];
+  },
+);
 
 const addFirstPoint = () => {
   contractPoints.value.push({

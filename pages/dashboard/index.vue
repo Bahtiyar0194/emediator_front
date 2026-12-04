@@ -2149,6 +2149,7 @@ provide("contractPoints", contractPoints);
 provide("myContractTemplates", myContractTemplates);
 provide("getMyContractTemplates", getMyContractTemplates);
 provide("selectContractTemplate", selectContractTemplate);
+provide("typicalContractPoints", typicalContractPoints);
 
 const signWithNCALayer = async () => {
   pendingModal.value = true;
