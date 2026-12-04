@@ -2621,6 +2621,35 @@ select.error:has(option:checked:disabled) {
     @apply flex gap-2;
 }
 
+/* ===== Список соглашений (pages/dashboard/index.vue) ===== */
+.dashboard-title{
+    @apply text-2xl lg:text-3xl mb-0;
+}
+
+/* Включённый быстрый фильтр */
+.filter-chip{
+    @apply inline-flex items-center gap-2 pl-3 pr-1 py-1 rounded-full text-sm font-medium;
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+}
+
+.filter-chip-remove{
+    @apply inline-flex items-center justify-center w-6 h-6 rounded-full outline-none text-xs;
+}
+
+.filter-chip-remove:hover{
+    background-color: var(--surface-color);
+}
+
+.filter-chip-remove:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* «Ждёт вашей подписи» в строке и карточке */
+.needs-sign-badge{
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300;
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;

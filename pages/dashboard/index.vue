@@ -7,6 +7,10 @@
   <!-- v-show, а не v-if: форма фильтра нужна getAgreements() уже при первой загрузке -->
   <div v-show="!pendingPage" class="col-span-12">
     <div class="custom-grid">
+      <div class="col-span-12">
+        <h1 class="dashboard-title">{{ $t("pages.documents.agreement.list_title") }}</h1>
+      </div>
+
       <div class="col-span-12" v-if="hasAgreements">
         <div class="btn-wrap">
           <button class="btn btn-primary" @click="openModal('create')">
@@ -59,26 +63,56 @@
         </div>
       </div>
 
+      <!-- Включён быстрый фильтр из блока «Требует действия» — видно и легко снять -->
+      <div v-if="actionFilter" class="col-span-12">
+        <span class="filter-chip">
+          <i class="pi pi-filter" aria-hidden="true"></i>
+          {{ actionFilterTitle }}
+          <button
+            type="button"
+            class="filter-chip-remove"
+            :aria-label="$t('pages.documents.agreement.quick_filter_off')"
+            :title="$t('pages.documents.agreement.quick_filter_off')"
+            @click="toggleActionFilter(actionFilter)"
+          >
+            <i class="pi pi-times"></i>
+          </button>
+        </span>
+      </div>
+
       <div
         class="col-span-12 lg:col-span-3"
         :class="searchFilter ? 'block' : 'hidden'"
       >
         <stickyBox>
           <div class="card p-5">
-            <h5>{{ $t("pages.documents.agreement.search_filter") }}</h5>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-lg mb-0">{{ $t("pages.documents.agreement.search_filter") }}</h2>
+              <!-- На телефоне панель над списком — закрыть её прямо здесь -->
+              <button
+                type="button"
+                class="btn btn-light btn-sm lg:hidden"
+                :aria-label="$t('hide_search_filter')"
+                :title="$t('hide_search_filter')"
+                @click="searchFilter = false"
+              >
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
             <form @submit.prevent ref="searchFormRef">
               <div class="custom-grid">
                 <div class="col-span-12">
                   <div class="form-group-border active">
                     <i class="pi pi-search"></i>
                     <input
+                      id="filter-search"
                       type="search"
                       name="search"
                       autocomplete="off"
                       @input="debounceSearch"
                       placeholder=" "
                     />
-                    <label>{{
+                    <label for="filter-search">{{
                       $t("pages.documents.agreement.search_query")
                     }}</label>
                   </div>
@@ -87,7 +121,7 @@
                 <div class="col-span-12">
                   <div class="form-group-border select active label-active">
                     <i class="pi pi-file"></i>
-                    <select name="agreement_status_id" @change="applyFilter">
+                    <select id="filter-agreement-status" name="agreement_status_id" @change="applyFilter">
                       <option value="">
                         {{ $t("pages.documents.agreement.any_status") }}
                       </option>
@@ -99,14 +133,14 @@
                         {{ status.status_type_name }}
                       </option>
                     </select>
-                    <label>{{ $t("pages.documents.agreement.status") }}</label>
+                    <label for="filter-agreement-status">{{ $t("pages.documents.agreement.status") }}</label>
                   </div>
                 </div>
 
                 <div class="col-span-12">
                   <div class="form-group-border select active label-active">
                     <i class="pi pi-file"></i>
-                    <select name="contract_status_id" @change="applyFilter">
+                    <select id="filter-contract-status" name="contract_status_id" @change="applyFilter">
                       <option value="">
                         {{ $t("pages.documents.agreement.any_status") }}
                       </option>
@@ -118,20 +152,24 @@
                         {{ status.status_type_name }}
                       </option>
                     </select>
-                    <label>{{ $t("pages.documents.contract.status") }}</label>
+                    <label for="filter-contract-status">{{ $t("pages.documents.contract.status") }}</label>
                   </div>
                 </div>
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
                     <i class="pi pi-calendar"></i>
+                    <!-- «С» не позже «по» и наоборот -->
                     <input
+                      id="filter-date-from"
+                      v-model="dateFrom"
                       type="date"
                       name="created_at_from"
+                      :max="dateTo || null"
                       @change="applyFilter"
                       placeholder=" "
                     />
-                    <label>{{ $t("created_at_from") }}</label>
+                    <label for="filter-date-from">{{ $t("created_at_from") }}</label>
                   </div>
                 </div>
 
@@ -139,12 +177,15 @@
                   <div class="form-group-border active">
                     <i class="pi pi-calendar"></i>
                     <input
+                      id="filter-date-to"
+                      v-model="dateTo"
                       type="date"
                       name="created_at_to"
+                      :min="dateFrom || null"
                       @change="applyFilter"
                       placeholder=" "
                     />
-                    <label>{{ $t("created_at_to") }}</label>
+                    <label for="filter-date-to">{{ $t("created_at_to") }}</label>
                   </div>
                 </div>
 
@@ -168,7 +209,7 @@
                     <button
                       type="button"
                       class="btn btn-sm btn-outline-primary"
-                      @click="debounceReset"
+                      @click="resetAgreementSearchFilter"
                     >
                       <i class="pi pi-undo"></i>
                       {{ $t("reset_search_filter") }}
@@ -184,6 +225,12 @@
       <div class="col-span-12" :class="searchFilter && 'lg:col-span-9'">
         <!-- Во время загрузки показываем заглушки даже при пустом прошлом результате -->
         <template v-if="agreements.data?.length > 0 || pending">
+          <!-- Два статуса в списке: сначала подписывают договор медиации, затем соглашение -->
+          <p class="field-hint mb-3">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            {{ $t("pages.documents.agreement.status_hint") }}
+          </p>
+
           <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
           <div class="md:hidden flex gap-2 mb-3">
             <div class="form-group-border select active label-active flex-1">
@@ -236,13 +283,22 @@
               @click="getAgreement(agreement.uuid)"
             >
               <div class="flex justify-between items-start gap-3">
-                <b class="min-w-0 break-words">
-                  {{
-                    agreement.template_name || agreement.agreement_type_name
-                  }}
-                </b>
-                <span class="text-xs text-inactive whitespace-nowrap pt-0.5">
-                  {{ formatDate(agreement.created_at) }}
+                <span class="min-w-0 flex flex-col items-start gap-1">
+                  <b class="break-words">
+                    {{
+                      agreement.template_name || agreement.agreement_type_name
+                    }}
+                  </b>
+                  <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
+                    <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+                    {{ $t("pages.documents.agreement.needs_my_signature") }}
+                  </span>
+                </span>
+                <span
+                  class="text-xs text-inactive whitespace-nowrap pt-0.5"
+                  :title="formatDate(agreement.created_at)"
+                >
+                  {{ formatDay(agreement.created_at) }}
                 </span>
               </div>
 
@@ -326,9 +382,15 @@
                   @keydown.space.prevent="getAgreement(agreement.uuid)"
                 >
                   <td>
-                    <b>{{
-                      agreement.template_name || agreement.agreement_type_name
-                    }}</b>
+                    <div class="flex flex-col items-start gap-1">
+                      <b>{{
+                        agreement.template_name || agreement.agreement_type_name
+                      }}</b>
+                      <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
+                        <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+                        {{ $t("pages.documents.agreement.needs_my_signature") }}
+                      </span>
+                    </div>
                   </td>
                   <td>
                     <div class="flex gap-x-2 items-center">
@@ -363,8 +425,8 @@
                       {{ agreement.agreement_status_name }}
                     </span>
                   </td>
-                  <td>
-                    {{ formatDate(agreement.created_at) }}
+                  <td :title="formatDate(agreement.created_at)">
+                    {{ formatDay(agreement.created_at) }}
                   </td>
                 </tr>
               </tbody>
@@ -380,9 +442,15 @@
           </div>
         </template>
         <alert v-else :className="'light'">
-          <p v-if="hasAgreements" class="mb-0">
-            {{ $t("nothing_was_found_for_your_query") }}
-          </p>
+          <div v-if="hasAgreements" class="flex flex-wrap items-center justify-between gap-3">
+            <p class="mb-0">
+              {{ $t("nothing_was_found_for_your_query") }}
+            </p>
+            <button type="button" class="btn btn-sm btn-outline-primary" @click="resetAllFilters">
+              <i class="pi pi-filter-slash"></i>
+              {{ $t("reset_search_filter") }}
+            </button>
+          </div>
 
           <div v-else class="flex flex-col gap-y-3 items-center py-8 px-4">
             <img
@@ -424,17 +492,27 @@
     :className="'modal-6xl'"
     :showLoader="pendingModal"
     :showPendingText="true"
-    :closeOnClickSelf="true"
+    :closeOnClickSelf="false"
   >
     <template v-slot:header_content>
-      <h4>
-        {{
-          currentAgreement
-            ? currentAgreement.agreement.template_name ||
-              currentAgreement.agreement.agreement_type_name
-            : ""
-        }}
-      </h4>
+      <div class="min-w-0">
+        <h4 class="mb-1">
+          {{
+            currentAgreement
+              ? currentAgreement.agreement.template_name ||
+                currentAgreement.agreement.agreement_type_name
+              : ""
+          }}
+        </h4>
+        <!-- Дата и ход подписания обоих документов -->
+        <p v-if="currentAgreement" class="doc-meta">
+          <span>{{ formatDay(currentAgreement.agreement.created_at) }}</span>
+          <template v-for="item in signingSummary" :key="item.key">
+            <span aria-hidden="true">·</span>
+            <span :class="item.className">{{ item.label }}</span>
+          </template>
+        </p>
+      </div>
     </template>
     <template v-slot:body_content>
       <template v-if="currentAgreement">
@@ -455,7 +533,7 @@
 
   <modal
     :show="modalIsVisible"
-    :onClose="() => closeEditModal()"
+    :onClose="() => requestCloseEditModal()"
     :loaderOpacityFull="true"
     :className="modalClass"
     :showLoader="pendingModal"
@@ -474,7 +552,14 @@
           :maxHeight="'max(240px, calc(80vh - 160px))'"
           :fadeSize="40"
         >
-          <form ref="wizardForm" @submit.prevent="saveAgreement" class="mt-2">
+          <!-- Любой ввод отмечает форму изменённой — закрытие спросит подтверждение -->
+          <form
+            ref="wizardForm"
+            class="mt-2"
+            @submit.prevent="saveAgreement"
+            @input="editDirty = true"
+            @change="editDirty = true"
+          >
             <div
               v-for="(step, index) in documentSteps"
               :key="index"
@@ -595,6 +680,7 @@
             class="btn btn-primary btn-sm"
             href="https://ezsigner.kz/#!/checkCMS"
             target="_blank"
+            rel="noopener noreferrer"
           >
             <i class="pi pi-external-link"></i>
             {{ $t("pages.documents.sign.verify.open_site") }}
@@ -602,6 +688,13 @@
         </div>
 
         <stepName :num="3" :title="$t('pages.documents.sign.verify.step_3')" />
+
+        <div class="col-span-12">
+          <p class="field-hint">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            {{ $t("pages.documents.sign.verify.step_3_hint") }}
+          </p>
+        </div>
 
         <div class="col-span-12">
           <div class="btn-wrap justify-end mt-2">
@@ -641,7 +734,7 @@
     :className="'modal-lg'"
     :showLoader="false"
     :showPendingText="false"
-    :closeOnClickSelf="false"
+    :closeOnClickSelf="true"
   >
     <template v-slot:header_content>
       <h4>
@@ -650,17 +743,43 @@
     </template>
     <template v-slot:body_content>
       <p>{{ $t("table.delete.confirm") }}</p>
+      <!-- Отмена первой, удаление — явной надписью -->
       <div class="btn-wrap justify-end mt-4">
-        <button @click="deleteTableConfirm()" class="btn btn-outline-danger">
-          <i class="pi pi-trash"></i>
-          {{ $t("yes") }}
-        </button>
         <button
-          @click="deleteTableModalIsVisible = false"
+          type="button"
           class="btn btn-light"
+          @click="deleteTableModalIsVisible = false"
         >
-          <i class="pi pi-ban"></i>
-          {{ $t("no") }}
+          {{ $t("cancel") }}
+        </button>
+        <button type="button" class="btn btn-danger" @click="deleteTableConfirm()">
+          <i class="pi pi-trash"></i>
+          {{ $t("table.delete.submit") }}
+        </button>
+      </div>
+    </template>
+  </modal>
+  <!-- Закрытие мастера с несохранёнными изменениями -->
+  <modal
+    :show="closeConfirmVisible"
+    :onClose="() => (closeConfirmVisible = false)"
+    :className="'modal-lg'"
+    :showLoader="false"
+    :showPendingText="false"
+    :closeOnClickSelf="true"
+  >
+    <template v-slot:header_content>
+      <h4>{{ $t("pages.documents.agreement.close_confirm.title") }}</h4>
+    </template>
+    <template v-slot:body_content>
+      <p>{{ $t("pages.documents.agreement.close_confirm.text") }}</p>
+      <div class="btn-wrap justify-end mt-4">
+        <button type="button" class="btn btn-primary" @click="closeConfirmVisible = false">
+          {{ $t("pages.documents.agreement.close_confirm.keep") }}
+        </button>
+        <button type="button" class="btn btn-outline-danger" @click="confirmCloseEditModal">
+          <i class="pi pi-times"></i>
+          {{ $t("pages.documents.agreement.close_confirm.discard") }}
         </button>
       </div>
     </template>
@@ -694,7 +813,7 @@ import contractForm from "../../components/documents/contractForm.vue";
 import agreementForm from "../../components/documents/agreementForm.vue";
 import selectMediator from "../../components/documents/selectMediator.vue";
 import previewAgreement from "../../components/documents/previewAgreement.vue";
-import { useRouter } from "nuxt/app";
+import { useRoute, useRouter } from "nuxt/app";
 
 import { NCALayerClient } from "ncalayer-js-client";
 import { connectNCALayer } from "../../utils/ncaLayer";
@@ -702,6 +821,7 @@ import { connectNCALayer } from "../../utils/ncaLayer";
 import { createDataCollection, MAX_PARTIES } from "../../utils/partyFormData";
 
 const router = useRouter();
+const route = useRoute();
 const config = useRuntimeConfig();
 const { t, localeProperties } = useI18n();
 const { $axiosPlugin } = useNuxtApp();
@@ -776,11 +896,110 @@ const formatDate = (value) =>
     hour12: false,
   });
 
+// Только дата — для списка; полная дата со временем — в подсказке
+const formatDay = (value) =>
+  value
+    ? new Date(value).toLocaleDateString(localeProperties.value.code, {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      })
+    : "";
+
+const actionFilterTitle = computed(
+  () => summaryCards.value.find((card) => card.key === actionFilter.value)?.title || "",
+);
+
+// Даты фильтра — чтобы «с» не было позже «по»
+const dateFrom = ref("");
+const dateTo = ref("");
+
 // Переключение направления сортировки (кнопка в мобильной версии)
 const toggleSortDirection = () => {
   sortDirection.value = sortDirection.value === "asc" ? "desc" : "asc";
   getAgreements();
 };
+
+/* ---------- Состояние в адресе: открытое соглашение, быстрый фильтр, сортировка ---------- */
+
+// ?open=uuid — ссылкой можно поделиться, «Назад» в браузере закрывает окно,
+// после обновления страницы соглашение откроется снова
+const queryWith = (changes) => {
+  const query = { ...route.query, ...changes };
+  Object.keys(query).forEach((key) => {
+    if (query[key] === null || query[key] === undefined || query[key] === "") delete query[key];
+  });
+  return query;
+};
+
+// Фильтр и сортировка — без новых записей в истории
+const syncListQuery = () => {
+  const defaultSort = sortKey.value === "agreements.created_at" && sortDirection.value === "desc";
+
+  router.replace({
+    query: queryWith({
+      filter: actionFilter.value,
+      sort: defaultSort ? null : sortKey.value,
+      dir: defaultSort ? null : sortDirection.value,
+    }),
+  });
+};
+
+const readListQuery = () => {
+  const filter = route.query.filter;
+  if (["awaiting_my_signature", "awaiting_others", "completed"].includes(filter)) {
+    actionFilter.value = filter;
+  }
+
+  const sort = route.query.sort;
+  if (typeof sort === "string" && agreementsTableHeads.value.some((head) => head.keyName === sort)) {
+    sortKey.value = sort;
+    sortDirection.value = route.query.dir === "asc" ? "asc" : "desc";
+  }
+};
+
+// Окно соглашения открыто нами (push) — закрытие крестиком возвращает историю назад
+let openPushed = false;
+
+const pushOpenQuery = (uuid) => {
+  if (route.query.open === uuid) return;
+  openPushed = true;
+  router.push({ query: queryWith({ open: uuid }) });
+};
+
+const dropOpenQuery = () => {
+  if (!route.query.open) return;
+
+  if (openPushed) {
+    openPushed = false;
+    router.back();
+  } else {
+    router.replace({ query: queryWith({ open: null }) });
+  }
+};
+
+// «Назад» в браузере убрал ?open= — закрываем окна соглашения
+watch(
+  () => route.query.open,
+  (open, previous) => {
+    if (open || !previous) return;
+    openPushed = false;
+
+    if (modalIsVisible.value && editDirty.value) {
+      // Несохранённые правки: возвращаем адрес и спрашиваем
+      openPushed = true;
+      router.push({ query: queryWith({ open: previous }) });
+      closeConfirmVisible.value = true;
+      return;
+    }
+
+    if (agreementModalIsVisible.value || modalIsVisible.value || signModalIsViisible.value || verifySignModalIsViisible.value) {
+      signModalIsViisible.value = false;
+      verifySignModalIsViisible.value = false;
+      closeModal({ keepQuery: true });
+    }
+  },
+);
 
 // Повторный клик по активной карточке снимает быстрый фильтр
 const toggleActionFilter = (key) => {
@@ -1014,6 +1233,23 @@ const signingBadge = (document) => {
   };
 };
 
+// Ход подписания в шапке окна соглашения: «Договор 1/2 · Соглашение 0/3»
+const signingSummary = computed(() =>
+  ["contract", "agreement"]
+    .map((key) => {
+      const parties = currentAgreement.value?.[key]?.parties || [];
+      if (!parties.length) return null;
+      const signed = parties.filter((p) => !!p.sigex_sign_id).length;
+
+      return {
+        key,
+        label: `${t(`pages.documents.${key}.title`)}: ${signed}/${parties.length}`,
+        className: signed === parties.length ? "text-success" : "",
+      };
+    })
+    .filter(Boolean),
+);
+
 const tabs_data = computed(() => [
   {
     name: "agreement",
@@ -1116,13 +1352,16 @@ const openModal = (action) => {
       break;
   }
 
+  editDirty.value = false;
   modalIsVisible.value = true;
   currentStep.value = 1;
   modalClass.value =
     canEdit.value === true ? documentSteps.value[0].modalSize : "modal-lg";
 };
 
-const closeModal = () => {
+const closeModal = ({ keepQuery = false } = {}) => {
+  if (!keepQuery) dropOpenQuery();
+  editDirty.value = false;
   pendingModal.value = false;
   errors.value = [];
   modalIsVisible.value = false;
@@ -1139,6 +1378,38 @@ const closeModal = () => {
   }, 200);
 };
 
+/* ---------- Несохранённые изменения в мастере ---------- */
+
+const editDirty = ref(false);
+const closeConfirmVisible = ref(false);
+
+// Крестик, Esc или «Назад»: с несохранёнными правками — спрашиваем
+const requestCloseEditModal = () => {
+  if (canEdit.value && editDirty.value) {
+    closeConfirmVisible.value = true;
+    return;
+  }
+
+  closeEditModal();
+};
+
+const confirmCloseEditModal = () => {
+  closeConfirmVisible.value = false;
+  editDirty.value = false;
+  closeEditModal();
+};
+
+// Закрытие вкладки или обновление страницы с несохранёнными правками
+const warnBeforeUnload = (event) => {
+  if (modalIsVisible.value && editDirty.value) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+};
+
+onMounted(() => window.addEventListener("beforeunload", warnBeforeUnload));
+onBeforeUnmount(() => window.removeEventListener("beforeunload", warnBeforeUnload));
+
 // Закрытие окна создания/редактирования.
 // Если редактировали открытое соглашение — возвращаемся к его карточке,
 // как после окон подписи и проверки подписи.
@@ -1148,6 +1419,7 @@ const closeEditModal = () => {
     return;
   }
 
+  editDirty.value = false;
   pendingModal.value = false;
   errors.value = [];
   modalIsVisible.value = false;
@@ -1471,8 +1743,9 @@ const getAttributes = async () => {
     });
 };
 
-const getAgreements = async (url) => {
-  pending.value = true;
+// silent — обновить список без заглушек (после сохранения или подписи)
+const getAgreements = async (url, { silent = false } = {}) => {
+  if (!silent) pending.value = true;
 
   const formData = new FormData(searchFormRef.value);
   activeFiltersCount.value = [...formData.values()].filter(
@@ -1522,7 +1795,9 @@ const getAgreements = async (url) => {
     });
 };
 
-const getAgreement = async (uuid) => {
+const getAgreement = async (uuid, { syncQuery = true } = {}) => {
+  if (syncQuery) pushOpenQuery(uuid);
+
   // Другое соглашение — открываем с первой вкладки; то же (перезагрузка после подписи) — оставляем
   if (uuid !== lastAgreementUuid.value) {
     agreementTabIndex.value = 0;
@@ -1547,6 +1822,7 @@ const getAgreement = async (uuid) => {
       // Закрываем пустое окно с лоадером, пользователь остаётся в списке
       pendingModal.value = false;
       agreementModalIsVisible.value = false;
+      dropOpenQuery();
       notifyApiError(err);
     });
 };
@@ -1614,7 +1890,7 @@ const saveAgreement = async () => {
         }
       } else {
         closeModal();
-        getAgreements().then(() => {
+        getAgreements(undefined, { silent: true }).then(() => {
           if (res.data.uuid) {
             getAgreement(res.data.uuid);
           }
@@ -1812,8 +2088,12 @@ const signWithNCALayer = async () => {
   sign(base64EncodedSignature[0] || base64EncodedSignature);
 };
 
+// Ключ попытки подписи через приложение eGov: по нему сервер сохраняет результат
+let qrReturnKey = null;
+
 const getQR = async () => {
   pendingModal.value = true;
+  qrReturnKey = null;
   await $axiosPlugin
     .post("/auth/get_qr", {
       data: currentAgreement.value[docMode.value].uuid,
@@ -1830,6 +2110,7 @@ const getQR = async () => {
         return;
       }
 
+      qrReturnKey = res.data.return_key || null;
       sendQR(res.data.dataURL);
 
       signQR.value = res.data;
@@ -1918,8 +2199,16 @@ const signWithQR = async (signURL) => {
       data: currentAgreement.value[docMode.value].uuid,
       lang: localeProperties.value.code,
       mode: "sign",
+      return_key: qrReturnKey,
     })
     .then((res) => {
+      // Сервер уже сохранил подпись (даже если эта вкладка потом закроется)
+      if (res.data.signed) {
+        pendingModal.value = false;
+        afterSigned();
+        return;
+      }
+
       if (res.data.message) {
         signError.value = {
           message: t("errors.server_error"),
@@ -1946,6 +2235,14 @@ const signWithQR = async (signURL) => {
     });
 };
 
+// Подпись сохранена — обновляем окно соглашения и строку в списке
+const afterSigned = () => {
+  const uuid = currentAgreement.value.agreement.uuid;
+  closeSignModal();
+  getAgreement(uuid, { syncQuery: false });
+  getAgreements(undefined, { silent: true });
+};
+
 const sign = async (signature) => {
   await $axiosPlugin
     .post("/agreement/sign/" + currentAgreement.value.agreement.uuid, {
@@ -1953,10 +2250,8 @@ const sign = async (signature) => {
       mode: docMode.value,
       signature: signature,
     })
-    .then((res) => {
-      closeSignModal();
-      getAgreement(currentAgreement.value.agreement.uuid);
-      getAgreements();
+    .then(() => {
+      afterSigned();
     })
     .catch(async (err) => {
       if (err?.response?.status === 401) {
@@ -2046,19 +2341,77 @@ const showHideAgreementSearchFilter = () => {
 
 const resetAgreementSearchFilter = () => {
   searchFormRef.value.reset();
+  dateFrom.value = "";
+  dateTo.value = "";
   getAgreements();
+};
+
+// «Ничего не найдено»: сбросить и панель фильтров, и быстрый фильтр
+const resetAllFilters = () => {
+  actionFilter.value = null;
+  resetAgreementSearchFilter();
 };
 
 // Селекты, даты и чекбокс применяются сразу, текстовый поиск — с задержкой
 const applyFilter = () => getAgreements();
 const debounceSearch = debounceHandler(() => getAgreements(), 500);
 const debounceAgreements = debounceHandler(() => getAgreements(), 300);
-const debounceReset = debounceHandler(() => resetAgreementSearchFilter(), 500);
+
+watch([actionFilter, sortKey, sortDirection], syncListQuery);
+
+/* ---------- Возврат из приложения eGov после подписи (/dashboard?d=ключ) ---------- */
+
+const SIGN_RETURN_ATTEMPTS = 15;
+const SIGN_RETURN_DELAY_MS = 1500;
+
+const handleSignReturn = async (key) => {
+  router.replace({ query: queryWith({ d: null }) });
+
+  agreementModalIsVisible.value = true;
+  pendingModal.value = true;
+
+  let result = null;
+
+  for (let i = 0; i < SIGN_RETURN_ATTEMPTS; i++) {
+    try {
+      const res = await $axiosPlugin.post("/auth/sign_return", { key });
+      result = res.data;
+    } catch (err) {
+      agreementModalIsVisible.value = false;
+      pendingModal.value = false;
+      toast.error({ title: t("pages.documents.sign_return.expired") });
+      return;
+    }
+
+    if (result.status !== "pending") break;
+    await new Promise((resolve) => setTimeout(resolve, SIGN_RETURN_DELAY_MS));
+  }
+
+  if (result.status === "signed") {
+    toast.success({ title: t("pages.documents.sign_return.signed") });
+  } else if (result.status === "error") {
+    toast.error({ title: t("pages.documents.sign_return.failed"), message: result.message || "" });
+  } else {
+    toast.info({ title: t("pages.documents.sign_return.pending") });
+  }
+
+  getAgreement(result.uuid);
+  getAgreements(undefined, { silent: true });
+};
 
 onMounted(() => {
   getAttributes();
+  readListQuery();
+
   getAgreements().then(() => {
     pendingPage.value = false;
+
+    if (typeof route.query.d === "string") {
+      handleSignReturn(route.query.d);
+    } else if (typeof route.query.open === "string") {
+      // Ссылка или обновление страницы с открытым соглашением
+      getAgreement(route.query.open, { syncQuery: false });
+    }
   });
 });
 
