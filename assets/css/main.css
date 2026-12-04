@@ -2563,6 +2563,64 @@ select.error:has(option:checked:disabled) {
     @apply mt-2;
 }
 
+/* ===== Страница документа по ссылке (pages/document.vue) ===== */
+.doc-header{
+    @apply flex flex-wrap items-start justify-between gap-4 mb-4 lg:mb-6;
+}
+
+.doc-header-main{
+    @apply flex flex-col gap-1 min-w-0 flex-1;
+}
+
+.doc-back{
+    @apply inline-flex items-center gap-1.5 self-start text-sm font-medium no-underline rounded-md outline-none;
+    color: var(--text-muted);
+}
+
+.doc-back:hover{
+    color: var(--accent-color);
+}
+
+.doc-back:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.doc-title{
+    @apply text-2xl lg:text-3xl mb-0 break-words;
+}
+
+.doc-meta{
+    @apply flex flex-wrap items-center gap-x-2 gap-y-1 mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+.doc-meta-progress{
+    @apply inline-flex items-center gap-1 font-medium;
+}
+
+.doc-meta-progress.done{
+    @apply text-green-600 dark:text-green-400;
+}
+
+.doc-actions{
+    @apply flex flex-wrap items-center gap-2;
+}
+
+/* Вместо PDF: ещё не подписан всеми или не загрузился */
+.doc-notice{
+    @apply flex flex-col items-center justify-center gap-3 min-h-[240px] p-6 text-center;
+    color: var(--text-muted);
+}
+
+.doc-notice > .pi{
+    @apply text-3xl;
+}
+
+/* Поле 4 цифр и кнопка «Открыть» в одну строку */
+.doc-gate-row{
+    @apply flex gap-2;
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;

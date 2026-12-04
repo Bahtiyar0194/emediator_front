@@ -69,13 +69,14 @@ const props = defineProps({
   },
 });
 
-const isSigned = computed(() => Boolean(props.party.sigex_sign_id));
+// В кабинете приходит sigex_sign_id, на странице документа — is_signed
+const isSigned = computed(() => Boolean(props.party.sigex_sign_id || props.party.is_signed));
 
 // «Медиатор» или «Сторона N»
 const roleLabel = computed(() =>
   props.party.is_mediator === 1
     ? t("pages.documents.mediator.title")
-    : t("pages.documents.party_" + (props.partyIndex + 1)),
+    : t("pages.documents.party_num", { num: props.partyIndex + 1 }),
 );
 
 // Представитель — если сторона подписывает по доверенности
