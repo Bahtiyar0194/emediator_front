@@ -11,10 +11,21 @@
         autocomplete="off"
         placeholder=" "
         :aria-invalid="hasError(key('iin')) ? 'true' : null"
+        :aria-busy="iinLoading ? 'true' : null"
       />
       <label :for="`${uid}-iin`" :class="{ 'label-error': hasError(key('iin')) }">
         {{ iinError || $t("form.iin.title") }}
       </label>
+      <!-- Идёт поиск человека по ИИН — окно не блокируется, индикатор прямо в поле -->
+      <span
+        v-if="iinLoading"
+        class="field-spinner"
+        role="status"
+        :aria-label="$t('pages.documents.iin_search.searching')"
+        :title="$t('pages.documents.iin_search.searching')"
+      >
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      </span>
     </div>
   </div>
 
@@ -105,6 +116,11 @@ const props = defineProps({
   errorPrefix: {
     type: String,
     required: true,
+  },
+  // Идёт поиск по ИИН
+  iinLoading: {
+    type: Boolean,
+    default: false,
   },
 });
 

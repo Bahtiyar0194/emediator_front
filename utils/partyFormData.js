@@ -1,5 +1,8 @@
 // utils/partyFormData.js
 
+// Предел числа сторон соглашения (сервер проверяет тот же: AgreementController::MAX_PARTIES)
+export const MAX_PARTIES = 10;
+
 export const createDataCollection = () => ({
     phone: null,
     email: null,

@@ -1,5 +1,15 @@
 <template>
   <div class="custom-grid">
+    <!-- Неверное число сторон (меньше двух или больше предела) -->
+    <div v-if="errors['agreement_parties']" class="col-span-12">
+      <alert :className="'danger'">
+        <p class="mb-0" role="alert">
+          <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+          {{ errors['agreement_parties'][0] }}
+        </p>
+      </alert>
+    </div>
+
     <!-- Ни одна сторона не отмечена для договора — сообщаем сразу, над сторонами -->
     <div v-if="errors['contract.includes']" class="col-span-12">
       <alert :className="'danger'">
@@ -13,10 +23,17 @@
     <!-- Порядок сторон важен для текста соглашения; свернуть / развернуть все -->
     <div class="col-span-12">
       <div class="parties-toolbar">
-        <p class="field-hint flex-1 min-w-[14rem]">
-          <i class="pi pi-info-circle" aria-hidden="true"></i>
-          {{ $t("pages.documents.party_card.order_hint") }}
-        </p>
+        <div class="flex flex-col gap-1 flex-1 min-w-[14rem]">
+          <p class="field-hint">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            {{ $t("pages.documents.party_card.order_hint") }}
+          </p>
+          <!-- Что значит галочка «Участвует в договоре медиации» в шапке каждой стороны -->
+          <p :id="contractHintId" class="field-hint">
+            <i class="pi pi-file-edit" aria-hidden="true"></i>
+            {{ $t("pages.documents.party_card.contract_hint") }}
+          </p>
+        </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn btn-light btn-sm" @click="setAllCollapsed(true)">
             <i class="pi pi-angle-double-up"></i>
@@ -46,13 +63,38 @@
         :getUserById="getUserById"
       />
     </TransitionGroup>
+
+    <!-- Добавление стороны — в конце списка; доступно пользователям с несколькими ролями -->
+    <div v-if="unref(canAddParty)" class="col-span-12">
+      <button
+        v-if="docData.agreement_parties.length < MAX_PARTIES"
+        type="button"
+        class="party-add"
+        @click="addParty()"
+      >
+        <span class="party-add-title">
+          <i class="pi pi-user-plus" aria-hidden="true"></i>
+          {{ $t("pages.documents.add_party") }}
+        </span>
+        <span class="party-add-hint">
+          {{ $t("pages.documents.party_card.add_hint", { count: docData.agreement_parties.length, max: MAX_PARTIES }) }}
+        </span>
+      </button>
+
+      <p v-else class="field-hint">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ $t("pages.documents.party_card.limit_reached", { max: MAX_PARTIES }) }}
+      </p>
+    </div>
   </div>
 </template>
 
 <script setup>
 import partyForm from "./partyForm.vue";
 import alert from "../ui/alert.vue";
-import { provide, ref, toRefs, watch, onMounted } from "vue";
+import { provide, ref, toRefs, unref, watch, onMounted } from "vue";
+import { MAX_PARTIES } from "../../utils/partyFormData";
+import { uniqueId } from "../../utils/uniqueId";
 
 const props = defineProps({
   errors: {
@@ -94,6 +136,17 @@ const props = defineProps({
     type: Function,
     required: true,
   },
+
+  // Можно ли добавлять стороны (зависит от ролей пользователя)
+  canAddParty: {
+    type: [Boolean, Object],
+    default: false,
+  },
+
+  addParty: {
+    type: Function,
+    default: () => {},
+  },
 });
 
 const {
@@ -129,6 +182,10 @@ watch(
     }
   },
 );
+
+// Пояснение к галочке «Участвует в договоре медиации» — его читает экранный диктор у каждой галочки
+const contractHintId = uniqueId("contract-hint");
+provide("contractHintId", contractHintId);
 
 /* ---------- Сворачивание сторон ---------- */
 

@@ -489,16 +489,6 @@
 
             <div class="btn-wrap mt-4">
               <button
-                v-if="currentStep === 1 && authUser.roles.length > 1"
-                type="button"
-                class="btn btn-light"
-                @click="addParty()"
-              >
-                <i class="pi pi-user-plus"></i>
-                {{ $t("pages.documents.add_party") }}
-              </button>
-
-              <button
                 v-if="currentStep > 1"
                 class="btn btn-light"
                 @click="backToStep(currentStep - 1)"
@@ -708,7 +698,7 @@ import { useRouter } from "nuxt/app";
 
 import { NCALayerClient } from "ncalayer-js-client";
 
-import { createDataCollection } from "../../utils/partyFormData";
+import { createDataCollection, MAX_PARTIES } from "../../utils/partyFormData";
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -972,7 +962,12 @@ const createDocData = () => ({
   agreement_lang: defaultDocumentLang(),
 });
 
+// Добавлять стороны (больше двух) могут только пользователи с несколькими ролями — так задумано
+const canAddParty = computed(() => (authUser.value?.roles?.length || 0) > 1);
+
 const addParty = async () => {
+  if (!canAddParty.value || docData.value.agreement_parties.length >= MAX_PARTIES) return;
+
   docData.value.agreement_parties.push(createParty());
   // Ждём, пока новая сторона появится в DOM, и прокручиваем к ней
   await nextTick();
@@ -1327,8 +1322,6 @@ const lookupConflicts = (current, found) =>
 const getUserById = async (partyIndex, iin, attorney) => {
   if (iin?.length !== 12) return null;
 
-  pendingModal.value = true;
-
   try {
     const res = await $axiosPlugin.get("/users/get/" + iin);
     const party = docData.value.agreement_parties[partyIndex];
@@ -1380,8 +1373,6 @@ const getUserById = async (partyIndex, iin, attorney) => {
     // Поиск по ИИН — вспомогательный: при ошибке данные можно ввести вручную
     notifyApiError(err, { keepsData: true });
     return null;
-  } finally {
-    pendingModal.value = false;
   }
 };
 
@@ -1399,6 +1390,8 @@ const documentSteps = computed(() => [
       subjectTypes,
       docData,
       getUserById,
+      canAddParty,
+      addParty,
     },
     modalSize: "modal-6xl",
   },

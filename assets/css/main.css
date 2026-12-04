@@ -1977,6 +1977,37 @@ select.error:has(option:checked:disabled) {
     @apply flex flex-wrap items-center gap-3;
 }
 
+/* Индикатор внутри поля (поиск по ИИН в personFields.vue) — справа, поверх поля */
+.field-spinner{
+    @apply absolute top-1/2 right-3 -translate-y-1/2 z-20 text-corp pointer-events-none;
+}
+
+/* Добавление стороны (partiesForm.vue): пунктирная карточка в конце списка */
+.party-add{
+    @apply flex flex-col items-center justify-center gap-1 w-full px-4 py-5 rounded-xl border-2 border-dashed cursor-pointer outline-none;
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.party-add:hover{
+    border-color: theme('colors.accent.300');
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+}
+
+.party-add:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.party-add-title{
+    @apply flex items-center gap-2 font-semibold;
+}
+
+.party-add-hint{
+    @apply text-xs;
+}
+
 /* Кнопки порядка стороны: выше / ниже */
 .party-card-order{
     @apply flex items-center gap-1;

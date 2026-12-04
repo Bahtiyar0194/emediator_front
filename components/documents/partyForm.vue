@@ -65,6 +65,7 @@
           <input
             type="checkbox"
             :disabled="contractLocked"
+            :aria-describedby="contractHintId"
             v-model="party.data.contract.includes"
           />
           <span>{{ $t("pages.documents.contract.includes") }}</span>
@@ -198,6 +199,7 @@
           :locations="locations"
           :errors="errors"
           :errorPrefix="key('')"
+          :iinLoading="lookupPending.party"
         >
           <template v-if="isLegal && posts.length > 0" #extra>
             <div class="col-span-12 lg:col-span-4">
@@ -261,6 +263,7 @@
             :locations="locations"
             :errors="errors"
             :errorPrefix="key('data.attorney.person')"
+            :iinLoading="lookupPending.attorney"
           />
 
           <!-- По ИИН найден человек, но введённые данные отличаются — спрашиваем, а не затираем -->
@@ -369,6 +372,9 @@ import { uniqueId } from "../../utils/uniqueId";
 
 // Договор уже подписан — состав его сторон не меняется
 const contractLocked = inject("contractLocked", ref(false));
+
+// Пояснение к галочке участия в договоре (выводит список сторон)
+const contractHintId = inject("contractHintId", null);
 
 const props = defineProps({
   errors: {
@@ -540,10 +546,24 @@ const onAnimationEnd = (event) => {
 // Найденный по ИИН человек, чьи данные расходятся с введёнными: { name, apply }
 const lookup = ref({ party: null, attorney: null });
 
+// Поиск по ИИН идёт (индикатор в поле ИИН)
+const lookupPending = ref({ party: false, attorney: false });
+
 const runLookup = async (kind, iin) => {
   lookup.value[kind] = null;
+  lookupPending.value[kind] = true;
 
-  const result = await props.getUserById(props.partyIndex, iin, kind === "attorney");
+  let result = null;
+
+  try {
+    result = await props.getUserById(props.partyIndex, iin, kind === "attorney");
+  } finally {
+    lookupPending.value[kind] = false;
+  }
+
+  // Пока шёл поиск, ИИН успели изменить — ответ уже не о нём
+  const currentIin = kind === "attorney" ? party.value?.data?.attorney?.person?.iin : party.value?.iin;
+  if (currentIin !== iin) return;
 
   if (result?.conflict) {
     lookup.value[kind] = { name: result.name, apply: result.apply };
