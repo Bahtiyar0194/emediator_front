@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef, defineAsyncComponent } from "vue";
+import { computed, h, ref, shallowRef, defineAsyncComponent } from "vue";
 
 /**
  * Выбор типа соглашения из дерева «отрасль права → раздел → тип».
@@ -11,6 +11,7 @@ export function useAgreementTypeSelect({
     modelRef,      // docData
     errorsRef,     // errors
     modelKey = "agreement_type_id",
+    t = (key) => key,  // перевод для заглушки загрузки и ошибки
 }) {
     const currentComponent = shallowRef(null);
     const modalProps = ref({});
@@ -43,11 +44,40 @@ export function useAgreementTypeSelect({
         () => leaves.value.find((leaf) => leaf.id === modelRef.value[modelKey]) || null,
     );
 
+    // Пока форма типа грузится — заглушка (не пустое место)
+    const TypeFormLoading = {
+        name: "TypeFormLoading",
+        render: () =>
+            h("div", { class: "col-span-12 type-form-state", role: "status", "aria-busy": "true" }, [
+                h("i", { class: "pi pi-spin pi-spinner", "aria-hidden": "true" }),
+                h("span", t("pages.documents.agreement.type_form.loading")),
+            ]),
+    };
+
     // Открытие формы выбранного типа
     const openComponent = (componentName) => {
-        currentComponent.value = defineAsyncComponent(
-            () => import(`../components/documents/types/${componentName}.vue`)
-        );
+        // Не загрузилась (сеть, обновление сайта) — сообщение и повтор, а не пустота
+        const TypeFormError = {
+            name: "TypeFormError",
+            render: () =>
+                h("div", { class: "col-span-12 type-form-state error", role: "alert" }, [
+                    h("i", { class: "pi pi-exclamation-circle", "aria-hidden": "true" }),
+                    h("span", t("pages.documents.agreement.type_form.error")),
+                    h(
+                        "button",
+                        { type: "button", class: "btn btn-sm btn-light", onClick: () => openComponent(componentName) },
+                        [h("i", { class: "pi pi-refresh" }), " ", t("pages.auth.sign.retry")],
+                    ),
+                ]),
+        };
+
+        currentComponent.value = defineAsyncComponent({
+            loader: () => import(`../components/documents/types/${componentName}.vue`),
+            loadingComponent: TypeFormLoading,
+            errorComponent: TypeFormError,
+            delay: 150,
+            timeout: 20000,
+        });
 
         modalProps.value = {
             errors: errorsRef,

@@ -4,69 +4,129 @@
 
     <stepName :num="1" :title="$t('pages.documents.select_agreement_type')" />
 
-    <!-- Поиск — когда типов больше, чем удобно просматривать -->
-    <div v-if="leaves.length > SEARCH_THRESHOLD" class="col-span-12">
-      <div class="form-group-border active">
-        <i class="pi pi-search" aria-hidden="true"></i>
-        <input
-          :id="`${uid}-search`"
-          v-model="search"
-          type="search"
-          autocomplete="off"
-          placeholder=" "
-        />
-        <label :for="`${uid}-search`">{{ $t("pages.documents.agreement.type_search") }}</label>
-      </div>
-    </div>
-
-    <!-- Ошибка выбора типа: не выбран или тип недоступен -->
-    <div v-if="typeError" class="col-span-12">
-      <alert :className="'danger'">
-        <p :id="`${uid}-error`" class="mb-0" role="alert">
-          <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
-          {{ typeError }}
-        </p>
-      </alert>
-    </div>
-
-    <div class="col-span-12">
-      <div
-        v-if="filteredLeaves.length"
-        class="type-list"
-        role="radiogroup"
-        :aria-label="$t('pages.documents.select_agreement_type')"
-        :aria-invalid="typeError ? 'true' : null"
-        :aria-describedby="typeError ? `${uid}-error` : null"
-      >
-        <label
-          v-for="leaf in filteredLeaves"
-          :key="leaf.id"
-          class="type-card"
-          :class="{ selected: leaf.id === docData.agreement_type_id }"
-        >
-          <input
-            type="radio"
-            class="sr-only"
-            :name="`${uid}-type`"
-            :value="leaf.id"
-            :checked="leaf.id === docData.agreement_type_id"
-            @change="selectType(leaf)"
-          />
+    <!-- Тип выбран: список свёрнут до выбранной карточки — форма сразу под ней,
+         а случайно сменить тип (и потерять введённое) нельзя -->
+    <div v-if="selectedLeaf && !typeListOpen" class="col-span-12">
+      <div class="type-chosen">
+        <div class="type-card selected type-card-static">
           <span class="type-card-icon" aria-hidden="true">
-            <i :class="typeIcon(leaf)"></i>
+            <i :class="typeIcon(selectedLeaf)"></i>
           </span>
           <span class="type-card-info">
-            <span class="type-card-name">{{ leaf.name }}</span>
-            <span class="type-card-hint">{{ typeHint(leaf) }}</span>
+            <span class="type-card-name">{{ selectedLeaf.name }}</span>
+            <span class="type-card-hint">{{ typeHint(selectedLeaf) }}</span>
           </span>
           <i class="pi pi-check-circle type-card-mark" aria-hidden="true"></i>
-        </label>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" @click="openTypeList">
+          <i class="pi pi-pencil"></i>
+          {{ $t("pages.documents.agreement.type_change") }}
+        </button>
+      </div>
+    </div>
+
+    <template v-else>
+      <!-- Поиск — когда типов больше, чем удобно просматривать -->
+      <div v-if="leaves.length > SEARCH_THRESHOLD" class="col-span-12">
+        <div class="form-group-border active">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            :id="`${uid}-search`"
+            ref="searchInput"
+            v-model="search"
+            type="search"
+            autocomplete="off"
+            placeholder=" "
+          />
+          <label :for="`${uid}-search`">{{ $t("pages.documents.agreement.type_search") }}</label>
+        </div>
       </div>
 
-      <p v-else class="text-inactive mb-0">
-        {{ $t("nothing_was_found_for_your_query") }}
-      </p>
-    </div>
+      <!-- Ошибка выбора типа: не выбран или тип недоступен -->
+      <div v-if="typeError" class="col-span-12">
+        <alert :className="'danger'">
+          <p :id="`${uid}-error`" class="mb-0" role="alert">
+            <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+            {{ typeError }}
+          </p>
+        </alert>
+      </div>
+
+      <!-- Смена типа при заполненной форме — сначала подтверждение -->
+      <div v-if="pendingLeaf" class="col-span-12">
+        <div class="undo-bar" role="alert">
+          <i class="pi pi-exclamation-triangle text-warning" aria-hidden="true"></i>
+          <span class="undo-bar-text">
+            {{
+              $t("pages.documents.agreement.type_change_confirm", {
+                from: selectedLeaf?.name || "",
+                to: pendingLeaf.name,
+              })
+            }}
+          </span>
+          <button type="button" class="btn btn-sm btn-outline-danger" @click="confirmTypeChange">
+            {{ $t("pages.documents.agreement.type_change_ok") }}
+          </button>
+          <button type="button" class="btn btn-sm btn-light" @click="cancelTypeChange">
+            {{ $t("cancel") }}
+          </button>
+        </div>
+      </div>
+
+      <div class="col-span-12">
+        <div
+          v-if="filteredLeaves.length"
+          class="type-list"
+          role="radiogroup"
+          :aria-label="$t('pages.documents.select_agreement_type')"
+          :aria-invalid="typeError ? 'true' : null"
+          :aria-describedby="typeError ? `${uid}-error` : null"
+        >
+          <label
+            v-for="leaf in filteredLeaves"
+            :key="leaf.id"
+            class="type-card"
+            :class="{ selected: leaf.id === docData.agreement_type_id, pending: leaf.id === pendingLeaf?.id }"
+          >
+            <input
+              type="radio"
+              class="sr-only"
+              :name="`${uid}-type`"
+              :value="leaf.id"
+              :checked="leaf.id === docData.agreement_type_id"
+              @change="pickType(leaf, $event)"
+            />
+            <span class="type-card-icon" aria-hidden="true">
+              <i :class="typeIcon(leaf)"></i>
+            </span>
+            <span class="type-card-info">
+              <span class="type-card-name">{{ leaf.name }}</span>
+              <span class="type-card-hint">{{ typeHint(leaf) }}</span>
+            </span>
+            <i class="pi pi-check-circle type-card-mark" aria-hidden="true"></i>
+          </label>
+        </div>
+
+        <div v-else class="flex flex-wrap items-center gap-3">
+          <p class="text-inactive mb-0">{{ $t("nothing_was_found_for_your_query") }}</p>
+          <button type="button" class="btn btn-sm btn-light" @click="search = ''">
+            <i class="pi pi-times"></i>
+            {{ $t("pages.documents.mediator.select.reset_search") }}
+          </button>
+        </div>
+
+        <!-- Передумали менять тип — свернуть список обратно -->
+        <button
+          v-if="selectedLeaf"
+          type="button"
+          class="btn btn-light btn-sm mt-3"
+          @click="closeTypeList"
+        >
+          <i class="pi pi-angle-up"></i>
+          {{ $t("pages.documents.agreement.type_keep", { name: selectedLeaf.name }) }}
+        </button>
+      </div>
+    </template>
 
     <!-- Язык соглашения: на нём будут шапка, текст и подписи PDF -->
     <div class="col-span-12 lg:col-span-4">
@@ -114,7 +174,13 @@
       </div>
     </div>
 
-    <component :is="currentComponent" v-bind="modalProps" />
+    <!-- Отсюда начинается форма выбранного типа — к ней прокручиваем после выбора -->
+    <div ref="typeFormAnchor" class="col-span-12 h-0" aria-hidden="true"></div>
+
+    <!-- display: contents — форма остаётся в сетке; ввод в ней отмечает её заполненной -->
+    <div class="contents" @input="typeFormDirty = true" @change="typeFormDirty = true">
+      <component :is="currentComponent" v-bind="modalProps" />
+    </div>
   </div>
 </template>
 <script setup>
@@ -221,7 +287,77 @@ const {
   modeRef: mode,
   modelRef: docData,
   errorsRef: errors,
+  t,
 });
+
+/* ---------- Свёрнутый список и смена типа ---------- */
+
+// Список открыт, пока тип не выбран; после выбора — сворачивается до карточки выбранного
+const typeListOpen = ref(!selectedLeaf.value);
+const typeFormAnchor = ref(null);
+const searchInput = ref(null);
+
+// В форме типа что-то ввели (при редактировании — данные уже есть)
+const typeFormDirty = ref(mode.value === "edit" && Boolean(docData.value.agreement_type_id));
+
+// Тип, на который хотят сменить заполненную форму, — ждёт подтверждения
+const pendingLeaf = ref(null);
+
+const openTypeList = async () => {
+  typeListOpen.value = true;
+  await nextTick();
+  searchInput.value?.focus();
+};
+
+const closeTypeList = () => {
+  pendingLeaf.value = null;
+  typeListOpen.value = false;
+};
+
+const applyType = async (leaf) => {
+  pendingLeaf.value = null;
+  selectType(leaf);
+  typeFormDirty.value = false;
+  typeListOpen.value = false;
+  search.value = "";
+
+  // Форма появилась под выбранной карточкой — показываем её
+  await nextTick();
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  typeFormAnchor.value?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+};
+
+const pickType = (leaf, event) => {
+  if (leaf.id === docData.value.agreement_type_id) {
+    closeTypeList();
+    return;
+  }
+
+  // Форма заполнена — не стираем её молча: возвращаем отметку и спрашиваем
+  if (selectedLeaf.value && typeFormDirty.value) {
+    event.target.checked = false;
+    pendingLeaf.value = leaf;
+    return;
+  }
+
+  applyType(leaf);
+};
+
+const confirmTypeChange = () => {
+  if (pendingLeaf.value) applyType(pendingLeaf.value);
+};
+
+const cancelTypeChange = () => {
+  pendingLeaf.value = null;
+};
+
+// Сервер не принял тип — список снова открыт, чтобы выбрать другой
+watch(
+  () => errors.value?.agreement_type_id,
+  (value) => {
+    if (value) typeListOpen.value = true;
+  },
+);
 
 /* ---------- Карточки типов ---------- */
 
@@ -275,6 +411,8 @@ watch(
   () => agreementTypes.value,
   () => {
     init();
+    // Справочник загрузился позже — выбранный тип показываем свёрнутым
+    if (selectedLeaf.value && !pendingLeaf.value) typeListOpen.value = false;
   },
   { immediate: true },
 );

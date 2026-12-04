@@ -2715,6 +2715,37 @@ select.error:has(option:checked:disabled) {
     @apply flex flex-col gap-1 mb-3 pl-5 list-disc;
 }
 
+/* ===== Выбор типа соглашения (agreementForm.vue) ===== */
+/* Выбранный тип — одна карточка и «Изменить тип» */
+.type-chosen{
+    @apply flex flex-col sm:flex-row sm:items-center gap-3;
+}
+
+.type-chosen > .type-card{
+    @apply flex-1;
+}
+
+.type-card-static{
+    @apply cursor-default;
+}
+
+/* Тип, на который просят сменить, — ждёт подтверждения */
+.type-card.pending{
+    @apply border-dashed;
+    border-color: theme('colors.amber.400');
+}
+
+/* Форма типа грузится или не загрузилась */
+.type-form-state{
+    @apply flex flex-wrap items-center justify-center gap-3 p-6 rounded-xl border text-sm;
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.type-form-state.error > .pi{
+    @apply text-danger;
+}
+
 /* ===== Скелетоны (заглушки на время загрузки) ===== */
 .skeleton{
     @apply relative block overflow-hidden rounded-md;
