@@ -1977,6 +1977,30 @@ const sign = async (signature) => {
     });
 };
 
+// Имя .cms-файла: «Название дата.pdf.cms». Внутри CMS нет имени документа —
+// программы проверки (ezSigner, NCALayer, sigex) называют извлечённый файл
+// по имени .cms без «.cms», поэтому «.pdf» должно стоять перед ним
+const cmsFileName = () => {
+  const agreement = currentAgreement.value.agreement;
+  const title =
+    docMode.value === "contract"
+      ? t("pages.documents.contract.title")
+      : agreement.template_name || agreement.agreement_type_name;
+  const created = agreement.created_at ? new Date(agreement.created_at) : null;
+  const date =
+    created && !Number.isNaN(created.getTime())
+      ? created.toLocaleDateString(localeProperties.value.code === "kk" ? "kk-KZ" : "ru-RU")
+      : "";
+  const base = [title, date]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/[\\/:*?"<>|]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return `${base || currentAgreement.value[docMode.value].uuid}.pdf.cms`;
+};
+
 const getCmsFile = async () => {
   pendingModal.value = true;
 
@@ -1998,7 +2022,7 @@ const getCmsFile = async () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = currentAgreement.value[docMode.value].uuid + ".cms";
+    link.download = cmsFileName();
     document.body.appendChild(link);
     link.click();
 
