@@ -474,7 +474,7 @@
           :maxHeight="'max(240px, calc(80vh - 160px))'"
           :fadeSize="40"
         >
-          <form @submit.prevent="saveAgreement" class="mt-2">
+          <form ref="wizardForm" @submit.prevent="saveAgreement" class="mt-2">
             <div
               v-for="(step, index) in documentSteps"
               :key="index"
@@ -1558,6 +1558,34 @@ const getAgreement = async (uuid) => {
     });
 };
 
+const wizardForm = ref(null);
+
+// После ошибки проверки — к первому полю с ошибкой текущего шага, а не в начало формы:
+// ошибка может быть в третьей стороне или в конце длинной формы
+const scrollToFirstError = async () => {
+  // Свёрнутые карточки с ошибками разворачиваются — ждём, пока они отрисуются
+  await nextTick();
+  await nextTick();
+
+  const step = wizardForm.value?.children?.[currentStep.value - 1];
+  const target = step?.querySelector('[aria-invalid="true"], .label-error, [role="alert"]');
+
+  if (!target) {
+    modalScrollBox.value?.scrollToTop(true);
+    return;
+  }
+
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+
+  // Курсор — в поле с ошибкой (у подписи поля — в связанное с ней поле)
+  const control = target.matches("input, select, textarea")
+    ? target
+    : target.closest(".form-group-border")?.querySelector("input, select, textarea");
+
+  control?.focus({ preventScroll: true });
+};
+
 const saveAgreement = async () => {
   pendingModal.value = true;
 
@@ -1605,7 +1633,7 @@ const saveAgreement = async () => {
 
       if (err.response?.status == 422) {
         errors.value = err.response.data;
-        modalScrollBox.value?.scrollToTop(true);
+        scrollToFirstError();
         return;
       }
 

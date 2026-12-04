@@ -1977,6 +1977,35 @@ select.error:has(option:checked:disabled) {
     @apply flex flex-wrap items-center gap-3;
 }
 
+/* Кнопки порядка стороны: выше / ниже */
+.party-card-order{
+    @apply flex items-center gap-1;
+}
+
+.party-card-order > .btn{
+    @apply px-2.5;
+}
+
+/* Список сторон (partiesForm.vue): подсказка о порядке и свернуть / развернуть все */
+.parties-toolbar{
+    @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.parties-list{
+    @apply flex flex-col gap-4;
+}
+
+/* Перестановка сторон — карточки плавно меняются местами */
+.party-move{
+    transition: transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .party-move{
+        transition: none;
+    }
+}
+
 /* Подзаголовок внутри раздела: «Адрес проживания», «Адрес организации» */
 .party-subtitle{
     @apply flex items-center gap-1.5 -mb-1 text-xs font-semibold uppercase tracking-wider;

@@ -30,6 +30,32 @@
       </button>
 
       <div class="party-card-actions">
+        <!-- Порядок сторон: от него зависят роли в тексте соглашения (Сторона-1, Сторона-2…) -->
+        <div v-if="moveParty && docData.agreement_parties.length > 1" class="party-card-order">
+          <button
+            ref="moveUpButton"
+            type="button"
+            class="btn btn-light btn-sm"
+            :disabled="props.partyIndex === 0 || removing"
+            :aria-label="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
+            :title="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
+            @click="move(-1)"
+          >
+            <i class="pi pi-arrow-up"></i>
+          </button>
+          <button
+            ref="moveDownButton"
+            type="button"
+            class="btn btn-light btn-sm"
+            :disabled="props.partyIndex === docData.agreement_parties.length - 1 || removing"
+            :aria-label="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
+            :title="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
+            @click="move(1)"
+          >
+            <i class="pi pi-arrow-down"></i>
+          </button>
+        </div>
+
         <!-- Участие в договоре медиации — на виду, а не в конце формы -->
         <label
           class="custom-checkbox"
@@ -334,7 +360,7 @@
 </template>
 
 <script setup>
-import { computed, ref, toRefs, watch } from "vue";
+import { computed, inject, nextTick, ref, toRefs, watch } from "vue";
 import stepName from "../ui/stepName.vue";
 import addressFields from "./addressFields.vue";
 import personFields from "./personFields.vue";
@@ -399,7 +425,10 @@ const { t } = useI18n();
 const uid = uniqueId("party");
 const { hasError, errorText } = useFieldError(errors);
 
-const party = computed(() => docData.value.agreement_parties[props.partyIndex]);
+// Сторона этой карточки — сам объект, а не номер: карточка привязана к стороне ключом,
+// и при перестановке сторон номер меняется, а сторона остаётся той же
+const ownParty = docData.value.agreement_parties[props.partyIndex];
+const party = computed(() => ownParty);
 const isLegal = computed(() => party.value?.data?.is_legal === true);
 
 // Ключ ошибки поля этой стороны; key("") — префикс самой стороны
@@ -408,7 +437,20 @@ const key = (path) =>
 
 /* ---------- Шапка: сворачивание и сводка ---------- */
 
-const collapsed = ref(false);
+// Общее состояние из списка сторон (свернуть / развернуть все); без списка — своё
+const partyCollapse = inject("partyCollapse", null);
+const localCollapsed = ref(false);
+
+const collapsed = computed({
+  get: () => (partyCollapse ? partyCollapse.isCollapsed(party.value) : localCollapsed.value),
+  set: (value) => {
+    if (partyCollapse) {
+      partyCollapse.set(party.value, value);
+    } else {
+      localCollapsed.value = value;
+    }
+  },
+});
 
 // «Иванов Иван · ИИН 900101300123»; у юрлица — название организации
 const summary = computed(() => {
@@ -431,6 +473,25 @@ const hasPartyErrors = computed(() => {
 watch(hasPartyErrors, (value) => {
   if (value) collapsed.value = false;
 });
+
+/* ---------- Порядок сторон ---------- */
+
+const moveParty = inject("moveParty", null);
+const moveUpButton = ref(null);
+const moveDownButton = ref(null);
+
+// После перестановки фокус остаётся на той же кнопке (или на соседней, если эта стала недоступна),
+// чтобы с клавиатуры можно было двигать сторону дальше
+const move = async (direction) => {
+  if (!moveParty?.(party.value, direction)) return;
+
+  await nextTick();
+
+  const same = direction < 0 ? moveUpButton.value : moveDownButton.value;
+  const other = direction < 0 ? moveDownButton.value : moveUpButton.value;
+
+  (same && !same.disabled ? same : other)?.focus();
+};
 
 /* ---------- Подсветка новой стороны и удаление ---------- */
 
