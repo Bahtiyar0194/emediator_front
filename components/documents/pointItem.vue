@@ -1,11 +1,13 @@
 <template>
   <li class="!border-none" :ref="(el) => setItemRef(el, node.point_id)">
     <div
-      class="transition-all duration-300 rounded-xl"
+      class="point-card rounded-xl"
       :class="{
-        highlight: highlightedId === node.point_id,
-        removing: removingId === node.point_id,
+        'point-highlight': isHighlighted(node.point_id),
+        'point-removing': isRemoving(node.point_id),
+        'point-empty': showEmpty,
       }"
+      :style="{ '--point-highlight-ms': `${POINT_HIGHLIGHT_MS}ms`, '--point-remove-ms': `${POINT_REMOVE_MS}ms` }"
     >
       <!-- HEADER -->
       <div class="p-3 bg-inactive rounded-t-xl border-inactive !border-b-0">
@@ -25,56 +27,76 @@
               :class="{ collapsed: isCollapsed }"
               aria-hidden="true"
             ></i>
-            <b class="whitespace-nowrap">{{ $t("pages.documents.point.title") }} {{ label }}</b>
+            <b class="whitespace-nowrap">{{ pointTitle }}</b>
             <span v-if="isCollapsed" class="point-toggle-summary">{{ summary }}</span>
           </button>
-          <b v-else>{{ $t("pages.documents.point.title") }} {{ label }}</b>
+          <b v-else>{{ pointTitle }}</b>
 
-          <dropdownMenu :dropdownArrow="false" position="right">
-            <template #btn_content>
-              <button type="button" class="btn btn-square btn-light btn-sm">
-                <i class="pi pi-ellipsis-v"></i>
-              </button>
-            </template>
+          <div class="flex items-center gap-1 shrink-0">
+            <!-- Частые действия — одной кнопкой, без меню -->
+            <button
+              type="button"
+              class="btn btn-square btn-light btn-sm"
+              :aria-label="$t('pages.documents.point.add_after', { num: label })"
+              :title="$t('pages.documents.point.add_after', { num: label })"
+              @click="addPoint"
+            >
+              <i class="pi pi-plus"></i>
+            </button>
 
-            <template #menu_content>
-              <li>
-                <button type="button" @click="addPoint(parentList, index)">
-                  <i class="pi pi-plus"></i>
-                  {{ $t("pages.documents.point.add") }}
-                </button>
-              </li>
-
-              <li>
-                <button type="button" @click="addSubPoint(node)">
-                  <i class="pi pi-plus"></i>
-                  {{ $t("pages.documents.point.sub.add") }}
-                </button>
-              </li>
-
-              <li v-if="index > 0">
-                <button type="button" @click="order('up', parentList, index)">
-                  <i class="pi pi-arrow-up"></i> {{ $t("move_up") }}
-                </button>
-              </li>
-
-              <li v-if="index + 1 < parentList.length">
-                <button type="button" @click="order('down', parentList, index)">
-                  <i class="pi pi-arrow-down"></i> {{ $t("move_down") }}
-                </button>
-              </li>
-
-              <li v-if="parentList.length > 1 || props.path.length > 1">
+            <dropdownMenu :dropdownArrow="false" position="right">
+              <template #btn_content>
                 <button
                   type="button"
-                  class="!text-red-500"
-                  @click="removePoint(parentList, index)"
+                  class="btn btn-square btn-light btn-sm"
+                  :aria-label="$t('pages.documents.point.actions', { num: label })"
+                  :title="$t('pages.documents.point.actions', { num: label })"
                 >
-                  <i class="pi pi-trash"></i> {{ $t("delete") }}
+                  <i class="pi pi-ellipsis-v"></i>
                 </button>
-              </li>
-            </template>
-          </dropdownMenu>
+              </template>
+
+              <template #menu_content>
+                <li v-if="canAddSub">
+                  <button type="button" @click="addSubPoint">
+                    <i class="pi pi-plus-circle"></i>
+                    {{ $t("pages.documents.point.sub.add") }}
+                  </button>
+                </li>
+
+                <li v-if="index > 0">
+                  <button type="button" @click="move(-1)">
+                    <i class="pi pi-arrow-up"></i> {{ $t("move_up") }}
+                  </button>
+                </li>
+
+                <li v-if="index + 1 < parentList.length">
+                  <button type="button" @click="move(1)">
+                    <i class="pi pi-arrow-down"></i> {{ $t("move_down") }}
+                  </button>
+                </li>
+
+                <!-- Уровень: сделать подпунктом предыдущего / поднять на уровень выше -->
+                <li v-if="canIndent">
+                  <button type="button" @click="indent">
+                    <i class="pi pi-angle-right"></i> {{ $t("pages.documents.point.indent") }}
+                  </button>
+                </li>
+
+                <li v-if="canOutdent">
+                  <button type="button" @click="outdent">
+                    <i class="pi pi-angle-left"></i> {{ $t("pages.documents.point.outdent") }}
+                  </button>
+                </li>
+
+                <li v-if="parentList.length > 1 || props.path.length > 1">
+                  <button type="button" class="!text-red-500" @click="removePoint">
+                    <i class="pi pi-trash"></i> {{ $t("delete") }}
+                  </button>
+                </li>
+              </template>
+            </dropdownMenu>
+          </div>
         </div>
       </div>
 
@@ -85,9 +107,15 @@
         class="p-3 border-inactive rounded-b-xl"
       >
         <div class="custom-grid">
+          <!-- Сервер отклонил пустой пункт — показываем, какой именно -->
+          <p v-if="showEmpty" class="col-span-12 text-danger text-sm mb-0" role="alert">
+            <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+            {{ $t("pages.documents.point.empty_error") }}
+          </p>
+
           <textEditor
             :modelValue="node.content"
-            @update:modelValue="(val) => updatePoint(node.point_id, val)"
+            @update:modelValue="(val) => updatePoint(val)"
           />
           <div class="col-span-12" v-if="node.children?.length">
             <TransitionGroup
@@ -101,6 +129,7 @@
                 :node="child"
                 :index="i"
                 :parentList="node.children"
+                :outerList="parentList"
                 :path="[...path, i]"
               />
             </TransitionGroup>
@@ -112,8 +141,17 @@
 </template>
 
 <script setup>
+import { computed, inject, nextTick, onUnmounted, ref } from "vue";
 import dropdownMenu from "../ui/dropdownMenu.vue";
 import textEditor from "../ui/textEditor.vue";
+import {
+  usePointEditor,
+  createPoint,
+  subtreeDepth,
+  POINT_HIGHLIGHT_MS,
+  POINT_REMOVE_MS,
+  POINT_MAX_DEPTH,
+} from "../../composables/usePointEditor";
 
 defineOptions({ name: "PointItem" });
 
@@ -130,13 +168,23 @@ const props = defineProps({
     type: Array,
     required: true,
   },
+  // Список, в котором лежит родитель этого пункта (для «поднять уровень»); у верхнего уровня — нет
+  outerList: {
+    type: Array,
+    default: null,
+  },
   path: {
     type: Array,
     required: true,
   },
 });
 
+const { t } = useI18n();
 const itemRefs = inject("itemRefs");
+const { flash, isHighlighted, isRemoving, remove } = usePointEditor();
+
+// Сервер вернул ошибку текста («пункт пустой») — подсвечиваем пустые пункты
+const pointErrors = inject("pointErrors", ref(false));
 
 // Сворачивание разделов: { collapsed: Ref<Set<point_id>>, toggle(id) } — передаёт форма
 const pointCollapse = inject("pointCollapse", null);
@@ -148,111 +196,137 @@ const isCollapsed = computed(
   () => canCollapse.value && pointCollapse.collapsed.value.has(props.node.point_id),
 );
 
-// Текст пункта без разметки — для заголовка свёрнутого раздела
-const summary = computed(() =>
-  String(props.node.content || "")
+const plainText = (html) =>
+  String(html || "")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
-    .trim(),
-);
+    .trim();
 
-const setItemRef = (el, id) => {
-  if (el) itemRefs.value[id] = el;
-};
+// Текст пункта без разметки — для заголовка свёрнутого раздела
+const summary = computed(() => plainText(props.node.content));
 
-const highlightedId = ref(null);
-const removingId = ref(null);
-
-const updatePoint = (id, value) => {
-  const item = props.parentList.find((p) => p.point_id === id);
-  if (item) {
-    item.content = value;
-  }
-};
+const showEmpty = computed(() => Boolean(pointErrors.value) && summary.value === "");
 
 // label типа 1.2.3
 const label = computed(() => props.path.map((i) => i + 1).join("."));
+const pointTitle = computed(() => `${t("pages.documents.point.title")} ${label.value}`);
+
+const depth = computed(() => props.path.length);
+const canAddSub = computed(() => depth.value < POINT_MAX_DEPTH);
+
+// Сдвиг вправо: станет последним подпунктом предыдущего пункта (если глубина позволяет)
+const canIndent = computed(
+  () => props.index > 0 && depth.value + subtreeDepth(props.node) <= POINT_MAX_DEPTH,
+);
+const canOutdent = computed(() => Boolean(props.outerList) && depth.value > 1);
+
+// Своя ссылка на элемент: при переносе на другой уровень старая карточка удаляется,
+// а новая уже записала себя — старая не должна стереть чужую ссылку
+let ownElement = null;
+
+const setItemRef = (el, id) => {
+  if (el) {
+    ownElement = el;
+    itemRefs.value[id] = el;
+  }
+};
+
+const updatePoint = (value) => {
+  props.node.content = value;
+};
+
+// Показать пункт: прокрутить к нему, подсветить, при необходимости — курсор в его текст
+const reveal = async (id, { focus = false } = {}) => {
+  flash(id);
+  await nextTick();
+
+  const el = itemRefs.value[id];
+  if (!el) return;
+
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+
+  if (focus) {
+    // Редактор монтируется чуть позже самой карточки
+    setTimeout(() => el.querySelector(".ProseMirror")?.focus(), 60);
+  }
+};
 
 // ===== ACTIONS =====
 
-const addPoint = (list, index) => {
-  const newItem = {
-    point_id: Date.now(),
-    content: "",
-    children: [],
-  };
+const addPoint = () => {
+  const item = createPoint();
+  const index = props.parentList.findIndex((p) => p.point_id === props.node.point_id);
 
-  list.splice(index + 1, 0, newItem);
-
-  highlightedId.value = newItem.point_id;
-
-  nextTick(() => {
-    const el = itemRefs.value[newItem.point_id];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  });
-
-  setTimeout(() => {
-    highlightedId.value = null;
-  }, 1000);
+  props.parentList.splice(index + 1, 0, item);
+  reveal(item.point_id, { focus: true });
 };
 
-const addSubPoint = (node) => {
-  if (!node.children) node.children = [];
+const addSubPoint = () => {
+  if (!props.node.children) props.node.children = [];
 
-  node.children.push({
-    point_id: Date.now(),
-    content: "",
-    children: [],
+  const item = createPoint();
+  props.node.children.push(item);
+
+  // Свёрнутый раздел — раскрываем, иначе новый подпункт не виден
+  if (isCollapsed.value) pointCollapse.toggle(props.node.point_id);
+
+  reveal(item.point_id, { focus: true });
+};
+
+const removePoint = () => {
+  remove(props.parentList, props.node.point_id, {
+    label: label.value,
+    owner: itemRefs,
   });
 };
 
-const removePoint = (list, index) => {
-  const item = list[index];
-  if (!item) return;
+const move = (direction) => {
+  const list = props.parentList;
+  const from = list.findIndex((p) => p.point_id === props.node.point_id);
+  const to = from + direction;
 
-  // подсвечиваем удаляемый элемент
-  highlightedId.value = item.point_id;
+  if (from === -1 || to < 0 || to >= list.length) return;
 
-  // можно сразу добавить класс "removing"
-  removingId.value = item.point_id;
-
-  setTimeout(() => {
-    list.splice(index, 1);
-
-    // очищаем состояния
-    highlightedId.value = null;
-    removingId.value = null;
-  }, 1000); // время должно совпадать с CSS-анимацией
+  [list[from], list[to]] = [list[to], list[from]];
+  reveal(props.node.point_id);
 };
 
-const order = (dir, list, index) => {
-  if (dir === "up" && index > 0) {
-    [list[index - 1], list[index]] = [list[index], list[index - 1]];
-    highlightedId.value = list[index - 1].point_id;
-  }
+const indent = () => {
+  const list = props.parentList;
+  const from = list.findIndex((p) => p.point_id === props.node.point_id);
+  if (from <= 0) return;
 
-  if (dir === "down" && index < list.length - 1) {
-    [list[index], list[index + 1]] = [list[index + 1], list[index]];
-    highlightedId.value = list[index + 1].point_id;
-  }
+  const target = list[from - 1];
+  const [item] = list.splice(from, 1);
 
-  nextTick(() => {
-    const movedItem = list.find((p) => p.point_id === highlightedId.value);
-    setTimeout(() => {
-      const el = itemRefs.value[movedItem.point_id];
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 50);
-  });
+  if (!target.children) target.children = [];
+  target.children.push(item);
 
-  setTimeout(() => {
-    highlightedId.value = null;
-  }, 1000);
+  // Раздел, куда переехал пункт, мог быть свёрнут
+  if (pointCollapse?.collapsed.value.has(target.point_id)) pointCollapse.toggle(target.point_id);
+
+  reveal(item.point_id);
+};
+
+const outdent = () => {
+  const outer = props.outerList;
+  if (!outer) return;
+
+  const parentIndex = outer.findIndex((p) => p.children === props.parentList);
+  const from = props.parentList.findIndex((p) => p.point_id === props.node.point_id);
+  if (parentIndex === -1 || from === -1) return;
+
+  const [item] = props.parentList.splice(from, 1);
+  outer.splice(parentIndex + 1, 0, item);
+
+  reveal(item.point_id);
 };
 
 onUnmounted(() => {
-  delete itemRefs.value[props.node.point_id];
+  if (itemRefs.value[props.node.point_id] === ownElement) {
+    delete itemRefs.value[props.node.point_id];
+  }
 });
 </script>

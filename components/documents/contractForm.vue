@@ -235,6 +235,7 @@
           </div>
         </nav>
 
+        <pointRemovedBar />
         <textEditorToolbar :tokens="contractTokens" />
         <TransitionGroup
           tag="ul"
@@ -310,6 +311,8 @@
 <script setup>
 import { computed, inject, nextTick, onMounted, provide, ref, watch } from "vue";
 import pointItem from "./pointItem.vue";
+import pointRemovedBar from "./pointRemovedBar.vue";
+import { createPoint } from "../../composables/usePointEditor";
 import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
 import textEditorToolbar from "../ui/textEditorToolbar.vue";
@@ -383,6 +386,9 @@ const hasTemplates = computed(() => myContractTemplates.value.length > 0 || Bool
 // pointItem регистрирует в itemRefs свои элементы для прокрутки к новым пунктам
 const itemRefs = ref({});
 provide("itemRefs", itemRefs);
+
+// Сервер не принял текст договора (пустой пункт) — пустые пункты подсвечиваются в карточках
+provide("pointErrors", computed(() => Boolean(errors.value?.["contract_points"])));
 
 /* ---------- Подписанный договор: текст с подставленными суммами ---------- */
 
@@ -685,11 +691,7 @@ watch(
 );
 
 const addFirstPoint = () => {
-  contractPoints.value.push({
-    point_id: Date.now(),
-    content: "",
-    children: [],
-  });
+  contractPoints.value.push(createPoint());
 };
 
 onMounted(async () => {

@@ -91,6 +91,7 @@
     <div class="col-span-12" v-if="points.length">
       <div class="custom-grid">
         <div class="col-span-12">
+          <pointRemovedBar />
           <textEditorToolbar />
           <TransitionGroup
             tag="ul"
@@ -159,6 +160,7 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted } from "vue";
 import pointItem from "../pointItem.vue";
+import pointRemovedBar from "../pointRemovedBar.vue";
 import stepName from "../../ui/stepName.vue";
 import previewAgreement from "../previewAgreement.vue";
 import templateActions from "../templateActions.vue";
@@ -194,6 +196,8 @@ const uid = uniqueId("agreement-template");
 const itemRefs = ref({});
 
 provide("itemRefs", itemRefs);
+// Сервер не принял текст (пустой пункт) — пустые пункты подсвечиваются в карточках
+provide("pointErrors", computed(() => Boolean(errors.value?.["points"])));
 
 const addTemplate = () => {
   Object.assign(docData.value.custom_template, { id: null, new: true, save: true, as_new: false, name: null });
