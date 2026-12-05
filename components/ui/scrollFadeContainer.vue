@@ -40,6 +40,7 @@ const isAtTop = ref(true);
 const isAtBottom = ref(false);
 
 let resizeObserver = null;
+let mutationObserver = null;
 
 /* ---------- scroll helpers ---------- */
 
@@ -74,8 +75,12 @@ const onScroll = () => {
   const el = container.value;
   if (!el) return;
 
-  isAtTop.value = el.scrollTop <= 0;
-  isAtBottom.value = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+  // Запас в 2 px: при масштабе экрана 125–200% scrollTop дробный, и в самом низу
+  // сумма не дотягивает до scrollHeight — затухание оставалось и прятало последнюю строку
+  // (например, текст кнопки «Сохранить» в мастере)
+  const EDGE = 2;
+  isAtTop.value = el.scrollTop <= EDGE;
+  isAtBottom.value = Math.ceil(el.scrollTop + el.clientHeight) >= el.scrollHeight - EDGE;
 };
 
 /* ---------- lifecycle ---------- */
@@ -91,10 +96,25 @@ onMounted(async () => {
   });
 
   resizeObserver.observe(container.value);
+
+  // Содержимое меняет высоту без прокрутки (другой шаг мастера, раскрытый раздел,
+  // загрузившийся PDF) — пересчитываем и по нему
+  // Не чаще раза за кадр: при наборе текста редактор меняет DOM постоянно
+  let framePending = false;
+  mutationObserver = new MutationObserver(() => {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(() => {
+      framePending = false;
+      onScroll();
+    });
+  });
+  mutationObserver.observe(container.value, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
 });
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
+  mutationObserver?.disconnect();
 });
 
 /* ---------- fade mask ---------- */

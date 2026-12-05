@@ -233,8 +233,9 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  // Мастер передаёт ref с режимом ("create" | "edit"): toRefs вернёт его же, mode.value — строка
   mode: {
-    type: String,
+    type: [String, Object],
     required: true,
   },
   docData: {

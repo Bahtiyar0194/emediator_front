@@ -2647,6 +2647,12 @@ select.error:has(option:checked:disabled) {
     @apply flex gap-2;
 }
 
+/* Кнопки мастера соглашения — под прокручиваемой формой */
+.wizard-footer{
+    @apply flex flex-wrap items-center gap-2 mt-3 pt-3 border-t;
+    border-color: var(--border-color);
+}
+
 /* ===== Список соглашений (pages/dashboard/index.vue) ===== */
 .dashboard-title{
     @apply text-2xl lg:text-3xl mb-0;

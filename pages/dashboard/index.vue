@@ -555,11 +555,12 @@
       <steps v-if="canEdit" :currentStep="currentStep" :steps="documentSteps">
         <scrollFadeContainer
           ref="modalScrollBox"
-          :maxHeight="'max(240px, calc(80vh - 160px))'"
+          :maxHeight="'max(240px, calc(80vh - 230px))'"
           :fadeSize="40"
         >
           <!-- Любой ввод отмечает форму изменённой — закрытие спросит подтверждение -->
           <form
+            id="agreement-wizard-form"
             ref="wizardForm"
             class="mt-2"
             @submit.prevent="saveAgreement"
@@ -577,31 +578,33 @@
                 v-bind="step.props"
               ></component>
             </div>
-
-            <div class="btn-wrap mt-4">
-              <button
-                v-if="currentStep > 1"
-                class="btn btn-light"
-                @click="backToStep(currentStep - 1)"
-                type="button"
-              >
-                <i class="pi pi-arrow-left"></i>
-                {{ $t("back") }}
-              </button>
-
-              <button class="btn btn-primary" type="submit">
-                <template v-if="currentStep !== documentSteps.length">
-                  <i class="pi pi-arrow-right"></i>
-                  {{ $t("continue") }}
-                </template>
-                <template v-else>
-                  <i class="pi pi-check"></i>
-                  {{ $t("save") }}
-                </template>
-              </button>
-            </div>
           </form>
         </scrollFadeContainer>
+
+        <!-- Кнопки мастера — под прокруткой, всегда видны целиком
+             (внутри неё нижнее затухание скрывало «Сохранить», пока не долистаешь до конца) -->
+        <div class="wizard-footer">
+          <button
+            v-if="currentStep > 1"
+            class="btn btn-light"
+            @click="backToStep(currentStep - 1)"
+            type="button"
+          >
+            <i class="pi pi-arrow-left"></i>
+            {{ $t("back") }}
+          </button>
+
+          <button class="btn btn-primary" type="submit" form="agreement-wizard-form">
+            <template v-if="currentStep !== documentSteps.length">
+              <i class="pi pi-arrow-right"></i>
+              {{ $t("continue") }}
+            </template>
+            <template v-else>
+              <i class="pi pi-check"></i>
+              {{ $t("save") }}
+            </template>
+          </button>
+        </div>
       </steps>
 
       <template v-else>
