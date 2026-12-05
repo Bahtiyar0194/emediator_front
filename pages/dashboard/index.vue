@@ -226,10 +226,14 @@
         <!-- Во время загрузки показываем заглушки даже при пустом прошлом результате -->
         <template v-if="agreements.data?.length > 0 || pending">
           <!-- Два статуса в списке: сначала подписывают договор медиации, затем соглашение -->
-          <p class="field-hint mb-3">
-            <i class="pi pi-info-circle" aria-hidden="true"></i>
-            {{ $t("pages.documents.agreement.status_hint") }}
-          </p>
+          <!-- Отступ — на обёртке: .field-hint обнуляет margin-bottom, а подпись поля
+               сортировки ниже выступает над рамкой и наезжала бы на текст -->
+          <div class="mb-5">
+            <p class="field-hint">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              {{ $t("pages.documents.agreement.status_hint") }}
+            </p>
+          </div>
 
           <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
           <div class="md:hidden flex gap-2 mb-3">
@@ -489,7 +493,7 @@
     :show="agreementModalIsVisible"
     :onClose="() => closeModal()"
     :loaderOpacityFull="true"
-    :className="'modal-6xl'"
+    :className="'modal-6xl modal-body-static'"
     :showLoader="pendingModal"
     :showPendingText="true"
     :closeOnClickSelf="false"
@@ -505,7 +509,7 @@
           }}
         </h4>
         <!-- Дата и ход подписания обоих документов -->
-        <p v-if="currentAgreement" class="doc-meta">
+        <p v-if="currentAgreement" class="doc-meta !mb-3">
           <span>{{ formatDay(currentAgreement.agreement.created_at) }}</span>
           <template v-for="item in signingSummary" :key="item.key">
             <span aria-hidden="true">·</span>
@@ -517,10 +521,12 @@
     <template v-slot:body_content>
       <template v-if="currentAgreement">
         <div class="custom-grid">
+          <!-- Заголовок окна и вкладки всегда видны, прокручивается содержимое вкладки -->
           <tabs
             :tabs="tabs_data"
             :activeTabIndex="agreementTabIndex"
             :showTabHeader="true"
+            scrollMaxHeight="80vh"
             @update:activeTabIndex="agreementTabIndex = $event"
           />
         </div>
@@ -1276,6 +1282,23 @@ const allSigned = (document) => {
 
 const contractFullySigned = computed(() => allSigned(currentAgreement.value?.contract));
 
+// Виден ли текст документа: инициатор, администратор или подписант (сторона или её представитель).
+// Нет — на вкладке замок, внутри пояснение вместо PDF (сервер проверяет то же самое)
+const isAdmin = computed(() =>
+  (authUser.value?.roles || []).some((role) =>
+    ["super_admin", "admin"].includes(role?.role_type_slug),
+  ),
+);
+
+const canViewDocument = (document) => {
+  if (isInitiator.value || isAdmin.value) return true;
+
+  const iin = authUser.value?.iin;
+  return (document?.parties || []).some(
+    (p) => p.iin === iin || (p.data?.attorney?.includes === true && p.data.attorney.person?.iin === iin),
+  );
+};
+
 /* ---------- Редактирование сбрасывает подписи ---------- */
 
 // Кто подписал и потеряет подпись после правки: соглашение пересоздаётся всегда,
@@ -1345,7 +1368,7 @@ const tabs_data = computed(() => [
   {
     name: "agreement",
     title: t("pages.documents.agreement.title"),
-    icon: "pi pi-file",
+    icon: canViewDocument(currentAgreement.value.agreement) ? "pi pi-file" : "pi pi-lock",
     ...signingBadge(currentAgreement.value.agreement),
     component: documentTab,
     props: {
@@ -1367,7 +1390,7 @@ const tabs_data = computed(() => [
   {
     name: "contract",
     title: t("pages.documents.contract.title"),
-    icon: "pi pi-file",
+    icon: canViewDocument(currentAgreement.value.contract) ? "pi pi-file" : "pi pi-lock",
     ...signingBadge(currentAgreement.value.contract),
     component: documentTab,
     props: {
@@ -2238,67 +2261,37 @@ const getQR = async () => {
     });
 };
 
+// Отдаём документ в SIGEX: сервер сам берёт PDF по ключу попытки (return_key),
+// браузер файл не пересылает — подписать можно только настоящий документ
 const sendQR = async (dataURL) => {
-  let data;
-
-  try {
-    ({ data } = await $axiosPlugin.get(
-      config.public.apiBase +
-        "/document/get_file/" +
-        docMode.value +
-        "/original/" +
-        currentAgreement.value[docMode.value].uuid,
-    ));
-  } catch (err) {
-    signError.value = {
-      message: t("errors.server_error"),
-      description: err?.response?.data?.message || err?.toString(),
-      status: err?.response?.status || null,
-    };
-    pendingModal.value = false;
-    return;
-  }
-
   const agreement_name =
     currentAgreement.value.agreement.template_name ||
     currentAgreement.value.agreement.agreement_type_name;
 
-  if (data) {
-    await $axiosPlugin
-      .post("/auth/send_qr", {
-        url: dataURL,
-        data: data.data,
-        title: {
-          nameEn: agreement_name,
-          nameRu: agreement_name,
-          nameKz: agreement_name,
-        },
-      })
-      .then((res) => {
-        if (res.data.url) {
-          signWithQR(res.data.url);
-        }
-      })
-      .catch((err) => {
-        signError.value = {
-          message: t("errors.server_error"),
-          description: err?.response?.data?.message || err?.toString(),
-          code: err?.response?.data?.code,
-          status: err?.response?.status || null,
-        };
-        pendingModal.value = false;
-        return;
-      });
-  } else {
-    signError.value = {
-      message: t("errors.server_error"),
-      description: "Document is not available",
-      code: 5661,
-      status: 400,
-    };
-    pendingModal.value = false;
-    return;
-  }
+  await $axiosPlugin
+    .post("/auth/send_qr", {
+      url: dataURL,
+      return_key: qrReturnKey,
+      title: {
+        nameEn: agreement_name,
+        nameRu: agreement_name,
+        nameKz: agreement_name,
+      },
+    })
+    .then((res) => {
+      if (res.data.url) {
+        signWithQR(res.data.url);
+      }
+    })
+    .catch((err) => {
+      signError.value = {
+        message: t("errors.server_error"),
+        description: err?.response?.data?.message || err?.toString(),
+        code: err?.response?.data?.code,
+        status: err?.response?.status || null,
+      };
+      pendingModal.value = false;
+    });
 };
 
 const signWithQR = async (signURL) => {

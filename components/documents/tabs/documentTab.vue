@@ -7,22 +7,13 @@
     />
   </div>
 
-  <!-- Не загрузилось: нет доступа — объясняем; сбой — предлагаем повторить -->
-  <alert v-else-if="loadError" :className="loadError === 'forbidden' ? 'primary' : 'danger'">
+  <!-- Сбой загрузки — предлагаем повторить -->
+  <alert v-else-if="loadError === 'failed'" :className="'danger'">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="mb-0" role="alert">
-        <b>{{
-          loadError === "forbidden"
-            ? $t("pages.documents.view.access_denied")
-            : $t("pages.documents.view.load_error")
-        }}</b>
+        <b>{{ $t("pages.documents.view.load_error") }}</b>
       </p>
-      <button
-        v-if="loadError !== 'forbidden'"
-        type="button"
-        class="btn btn-sm btn-light"
-        @click="loadPdf"
-      >
+      <button type="button" class="btn btn-sm btn-light" @click="loadPdf">
         <i class="pi pi-refresh"></i>
         {{ $t("pages.auth.sign.retry") }}
       </button>
@@ -30,13 +21,25 @@
   </alert>
 
   <!-- На десктопе: PDF слева, справа сверху действия, под ними стороны.
-       На телефоне действия — над PDF, чтобы «Подписать» было сразу видно -->
-  <div v-else-if="pdfData" class="custom-grid lg:grid-rows-[auto_1fr]">
-    <div class="col-span-12 lg:col-span-8 lg:row-span-2 order-2 lg:order-1">
-      <client-only>
-        <div
-          class="border-inactive !border-2 rounded-xl overflow-hidden [--doc-viewer-h:55vh] lg:[--doc-viewer-h:max(300px,calc(80vh_-_140px))]"
-        >
+       На телефоне действия — над PDF, чтобы «Подписать» было сразу видно.
+       Нет доступа к тексту — вместо PDF спокойное пояснение, стороны и статус остаются -->
+  <!-- Высоты: PDF — от экрана; правая колонка на десктопе той же высоты и прокручивается сама,
+       на телефоне — без своей прокрутки, над PDF -->
+  <div
+    v-else-if="pdfData || noAccess"
+    class="custom-grid [--doc-viewer-h:55vh] lg:[--doc-viewer-h:max(300px,calc(80vh_-_140px))] [--doc-side-h:none] lg:[--doc-side-h:var(--doc-viewer-h)]"
+  >
+    <div class="col-span-12 lg:col-span-8 order-2 lg:order-1">
+      <div v-if="noAccess" class="doc-locked">
+        <span class="doc-locked-icon" aria-hidden="true">
+          <i class="pi pi-lock"></i>
+        </span>
+        <p class="doc-locked-title">{{ $t(`pages.documents.tab.no_access.${props.type}.title`) }}</p>
+        <p class="doc-locked-text">{{ $t(`pages.documents.tab.no_access.${props.type}.text`) }}</p>
+      </div>
+
+      <client-only v-else>
+        <div class="border-inactive !border-2 rounded-xl overflow-hidden">
           <scrollFadeContainer :maxHeight="'var(--doc-viewer-h)'" :fadeSize="80">
             <VuePdfEmbed :source="pdfData" />
           </scrollFadeContainer>
@@ -44,8 +47,9 @@
       </client-only>
     </div>
 
-    <!-- Состояние подписания и действия -->
+    <!-- Состояние подписания, действия и стороны — одной колонкой с прокруткой -->
     <div class="col-span-12 lg:col-span-4 order-1 lg:order-2">
+      <scrollFadeContainer :maxHeight="'var(--doc-side-h)'" :fadeSize="40" class="doc-side">
       <div class="doc-status" :class="statusInfo.className" role="status">
         <i class="pi" :class="statusInfo.icon" aria-hidden="true"></i>
         <div class="min-w-0">
@@ -72,7 +76,7 @@
         </button>
 
         <button
-          v-if="canVerify"
+          v-if="canVerify && !noAccess"
           type="button"
           class="btn btn-light"
           @click="props.openVerifySignModal(props.type)"
@@ -86,15 +90,13 @@
           {{ $t("edit") }}
         </button>
 
-        <button type="button" class="btn btn-light" @click="downloadPdf">
+        <button v-if="pdfBytes" type="button" class="btn btn-light" @click="downloadPdf">
           <i class="pi pi-download"></i>
           {{ $t("download_pdf") }}
         </button>
       </div>
-    </div>
 
-    <div class="col-span-12 lg:col-span-4 order-3">
-      <h3 class="text-inactive text-base font-normal mb-3">
+      <h3 class="text-inactive text-base font-normal mt-6 mb-3">
         {{ $t("pages.documents.parties") }}:
         <b>{{ props.document.parties.length }}</b>
       </h3>
@@ -107,6 +109,7 @@
           :number="partyNumbers[partyIndex]"
         />
       </ul>
+      </scrollFadeContainer>
     </div>
   </div>
 </template>
@@ -131,6 +134,7 @@ const pdfBytes = ref(null);
 const pending = ref(true);
 // forbidden — нет доступа (403), failed — сбой загрузки
 const loadError = ref(null);
+const noAccess = computed(() => loadError.value === "forbidden");
 
 const props = defineProps({
   type: {

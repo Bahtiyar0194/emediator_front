@@ -1,5 +1,5 @@
 <template>
-  <div v-if="props.showTabHeader === true" class="col-span-12">
+  <div v-if="props.showTabHeader === true" ref="headerBlockRef" class="col-span-12">
     <div class="tab-header" :class="`tab-header-${props.align}`">
       <div
         ref="headerRef"
@@ -46,7 +46,9 @@
     </div>
   </div>
 
+  <!-- scrollMaxHeight: заголовки вкладок остаются на месте, прокручивается только содержимое -->
   <div class="col-span-12">
+    <component :is="props.scrollMaxHeight ? scrollFadeContainer : 'div'" v-bind="scrollProps">
     <div class="tab-body" :style="{ height: currentHeight }">
       <div
         class="tab-slider"
@@ -76,6 +78,7 @@
         </div>
       </div>
     </div>
+    </component>
   </div>
 </template>
 
@@ -89,6 +92,7 @@ import {
   onBeforeUnmount,
   getCurrentInstance,
 } from "vue";
+import scrollFadeContainer from "./scrollFadeContainer.vue";
 
 /**
  * Вкладки.
@@ -127,6 +131,13 @@ const props = defineProps({
     required: false,
     default: "end",
   },
+  // Высота области под вкладками вместе с заголовками (например, "80vh").
+  // Задана — заголовки всегда видны, а содержимое прокручивается в scrollFadeContainer
+  scrollMaxHeight: {
+    type: String,
+    required: false,
+    default: null,
+  },
 });
 
 const emit = defineEmits(["update:activeTabIndex", "change"]);
@@ -135,6 +146,19 @@ const instance = getCurrentInstance();
 const tabsId = `tabs-${instance?.uid ?? "group"}`;
 
 const headerRef = ref(null);
+const headerBlockRef = ref(null);
+
+// Высота заголовков — содержимому остаётся scrollMaxHeight минус она (и отступ сетки)
+const headerBlockHeight = ref(0);
+
+const scrollProps = computed(() =>
+  props.scrollMaxHeight
+    ? {
+        maxHeight: `calc(${props.scrollMaxHeight} - ${headerBlockHeight.value}px - 1.5rem)`,
+        fadeSize: 40,
+      }
+    : {},
+);
 const tabButtonRefs = ref({});
 const panelRefs = ref({});
 
@@ -281,6 +305,7 @@ if (typeof window !== "undefined" && "ResizeObserver" in window) {
 
     if (headerChanged) {
       updateSliderPosition();
+      headerBlockHeight.value = headerBlockRef.value?.offsetHeight || 0;
     }
   });
 }
@@ -355,6 +380,7 @@ onMounted(() => {
 
   updateHeight();
   updateSliderPosition();
+  headerBlockHeight.value = headerBlockRef.value?.offsetHeight || 0;
 
   // Без ResizeObserver (очень старые браузеры) — хотя бы по изменению окна
   if (!resizeObserver && typeof window !== "undefined") {

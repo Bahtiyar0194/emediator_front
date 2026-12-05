@@ -2710,6 +2710,34 @@ select.error:has(option:checked:disabled) {
     color: var(--text-muted);
 }
 
+/* Правая колонка вкладки: на десктопе прокручивается сама — место под полосу прокрутки */
+.doc-side{
+    @apply lg:pr-2;
+}
+
+/* Нет доступа к тексту документа — вместо PDF, спокойно, без «ошибки» */
+.doc-locked{
+    @apply flex flex-col items-center justify-center gap-2 min-h-[240px] lg:h-[var(--doc-viewer-h)] p-6 rounded-xl border-2 border-dashed text-center;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.doc-locked-icon{
+    @apply flex items-center justify-center w-12 h-12 rounded-full text-xl mb-1;
+    background-color: var(--surface-color);
+    color: var(--text-muted);
+}
+
+.doc-locked-title{
+    @apply mb-0 font-semibold;
+    color: var(--text-color);
+}
+
+.doc-locked-text{
+    @apply mb-0 text-sm max-w-md;
+    color: var(--text-muted);
+}
+
 /* Подписи, которые снимет редактирование */
 .edit-reset-list{
     @apply flex flex-col gap-1 mb-3 pl-5 list-disc;
@@ -3178,6 +3206,12 @@ select.error:has(option:checked:disabled) {
 .modal-body{
     @apply overflow-y-auto overflow-x-hidden;
     max-height: 80vh;
+}
+
+/* Окно, где прокрутку ведёт содержимое (например, вкладки с scrollMaxHeight) */
+.modal.modal-body-static > .modal-body{
+    @apply overflow-visible;
+    max-height: none;
 }
 
 .modal-footer{
