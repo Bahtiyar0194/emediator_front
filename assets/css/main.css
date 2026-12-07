@@ -2160,6 +2160,28 @@ select.error:has(option:checked:disabled) {
     background-color: var(--border-strong);
 }
 
+/* Общая панель форматирования пунктов (textEditorToolbar.vue).
+   Телефон — одна строка с прокруткой вбок, а не три строки на треть экрана */
+.editor-toolbar{
+    @apply flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-y-2 p-2 sm:p-3 mb-4 rounded-xl border overflow-x-auto sm:overflow-visible;
+    background-color: var(--surface-color);
+    border-color: var(--border-color);
+    scrollbar-width: none;
+}
+
+.editor-toolbar::-webkit-scrollbar{
+    display: none;
+}
+
+.editor-toolbar > *{
+    @apply shrink-0;
+}
+
+/* Курсора нет ни в одном пункте: панель скрыта, но место занимает — текст не прыгает */
+.editor-toolbar-idle{
+    visibility: hidden;
+}
+
 /* ===== Отмена замены текста договора (contractForm.vue) ===== */
 .undo-bar{
     @apply flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 rounded-xl border text-sm;
@@ -4007,6 +4029,11 @@ select.error:has(option:checked:disabled) {
 /* Пункты текста (pointItem.vue): длительности задаёт компонент (usePointEditor) */
 .point-card{
   transition: box-shadow 0.2s ease;
+}
+
+/* Пункт, в котором стоит курсор, — к нему применится общая панель форматирования */
+.point-card:focus-within{
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .point-highlight{

@@ -1,247 +1,220 @@
 <template>
-  <stickyBox v-if="getEditor()" :offsetTop="20">
-    <div class="bg-active border-inactive p-3 mb-4 rounded-xl px-4">
-      <p class="select-none">
-        <b>{{ $t("text.editor") }}</b>
-      </p>
-      <div class="flex flex-wrap gap-x-1 gap-y-3 items-center">
-        <button
-          type="button"
-          @click="toggleBold"
-          class="btn btn-square btn-sm"
-          :class="isBoldActive ? 'btn-primary' : 'btn-light'"
-          :title="$t('text.bold')"
-        >
-          <i class="bi bi-type-bold"></i>
-        </button>
-        <button
-          type="button"
-          @click="toggleItalic"
-          class="btn btn-square btn-sm"
-          :class="isItalicActive ? 'btn-primary' : 'btn-light'"
-          :title="$t('text.italic')"
-        >
-          <i class="bi bi-type-italic"></i>
-        </button>
-        <button
-          type="button"
-          @click="toggleUnderline"
-          class="btn btn-square btn-sm"
-          :class="isUnderlineActive ? 'btn-primary' : 'btn-light'"
-          :title="$t('text.underline')"
-        >
-          <i class="bi bi-type-underline"></i>
-        </button>
-        <button
-          type="button"
-          @click="toggleStrike"
-          class="btn btn-square btn-sm"
-          :class="isStrikeActive ? 'btn-primary' : 'btn-light'"
-          :title="$t('text.strikethrough')"
-        >
-          <i class="bi bi-type-strikethrough"></i>
-        </button>
+  <!-- Одна панель на все пункты: работает с пунктом, в котором стоит курсор.
+       Пока курсора нет ни в одном пункте, панель скрыта, но место под неё занято —
+       при первом клике текст не сдвигается -->
+  <stickyBox :offsetTop="20">
+    <div
+      class="editor-toolbar"
+      :class="{ 'editor-toolbar-idle': !editor }"
+      role="toolbar"
+      :aria-label="$t('text.editor')"
+      :aria-hidden="editor ? null : 'true'"
+      :inert="editor ? null : true"
+    >
+      <!-- Отменить / повторить -->
+      <button
+        v-for="item in historyButtons"
+        :key="item.key"
+        type="button"
+        class="btn btn-square btn-sm btn-light"
+        :disabled="!item.enabled"
+        :title="item.label"
+        :aria-label="item.label"
+        @click="item.run"
+      >
+        <i :class="item.icon"></i>
+      </button>
 
-        <button
-          type="button"
-          @click="setAlign('left')"
-          class="btn btn-square btn-sm btn-light"
-          :title="$t('text.text_left')"
-        >
-          <i class="bi bi-text-left"></i>
-        </button>
-        <button
-          type="button"
-          @click="setAlign('center')"
-          class="btn btn-square btn-sm btn-light"
-          :title="$t('text.text_center')"
-        >
-          <i class="bi bi-text-center"></i>
-        </button>
-        <button
-          type="button"
-          @click="setAlign('right')"
-          class="btn btn-square btn-sm btn-light"
-          :title="$t('text.text_right')"
-        >
-          <i class="bi bi-text-right"></i>
-        </button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
 
-        <dropdownMenu :dropdownArrow="false" position="left">
-          <template #btn_content>
-            <button type="button" class="btn btn-light btn-sm">
-              <i class="pi pi-table"></i>
-              {{
-                getEditor().isActive("table")
-                  ? $t("table.work")
-                  : $t("table.title")
-              }}
-            </button>
-          </template>
+      <!-- Начертание: подсвечено, если включено у текста под курсором -->
+      <button
+        v-for="item in markButtons"
+        :key="item.key"
+        type="button"
+        class="btn btn-square btn-sm"
+        :class="item.active ? 'btn-primary' : 'btn-light'"
+        :title="item.label"
+        :aria-label="item.label"
+        :aria-pressed="item.active ? 'true' : 'false'"
+        @click="item.run"
+      >
+        <i :class="item.icon"></i>
+      </button>
 
-          <template #menu_content>
-            <template v-if="getEditor().isActive('table')">
-              <li>
-                <button
-                  type="button"
-                  @click="getEditor().chain().focus().addColumnAfter().run()"
-                >
-                  <i class="pi pi-bars rotate-90"></i>
-                  {{ $t("table.columns.add") }}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  @click="getEditor().chain().focus().addRowAfter().run()"
-                >
-                  <i class="pi pi-bars"></i>
-                  {{ $t("table.rows.add") }}
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  @click="getEditor().chain().focus().mergeCells().run()"
-                >
-                  <i class="pi pi-window-maximize"></i>
-                  {{ $t("table.merge") }}
-                </button>
-              </li>
+      <span class="toolbar-divider" aria-hidden="true"></span>
 
-              <li>
-                <button
-                  type="button"
-                  class="!text-red-500"
-                  @click="openDeleteTableModal()"
-                >
-                  <i class="pi pi-trash"></i>
-                  {{ $t("table.delete.title") }}
-                </button>
-              </li>
-            </template>
-            <li v-else>
-              <button type="button" @click="openTableModal()">
-                <i class="pi pi-plus"></i>
-                {{ $t("table.add") }}
+      <!-- Выравнивание абзаца под курсором -->
+      <button
+        v-for="item in alignButtons"
+        :key="item.key"
+        type="button"
+        class="btn btn-square btn-sm"
+        :class="item.active ? 'btn-primary' : 'btn-light'"
+        :title="item.label"
+        :aria-label="item.label"
+        :aria-pressed="item.active ? 'true' : 'false'"
+        @click="item.run"
+      >
+        <i :class="item.icon"></i>
+      </button>
+
+      <span class="toolbar-divider" aria-hidden="true"></span>
+
+      <dropdownMenu :dropdownArrow="false" position="left">
+        <template #btn_content>
+          <button type="button" class="btn btn-light btn-sm whitespace-nowrap">
+            <i class="pi pi-table"></i>
+            {{ inTable ? $t("table.work") : $t("table.title") }}
+          </button>
+        </template>
+
+        <template #menu_content>
+          <template v-if="inTable">
+            <li>
+              <button type="button" @click="run((c) => c.addColumnAfter())">
+                <i class="pi pi-bars rotate-90"></i>
+                {{ $t("table.columns.add") }}
+              </button>
+            </li>
+            <li>
+              <button type="button" @click="run((c) => c.addRowAfter())">
+                <i class="pi pi-bars"></i>
+                {{ $t("table.rows.add") }}
+              </button>
+            </li>
+            <li>
+              <button type="button" @click="run((c) => c.mergeCells())">
+                <i class="pi pi-window-maximize"></i>
+                {{ $t("table.merge") }}
+              </button>
+            </li>
+            <!-- Удалить лишнее, не удаляя всю таблицу -->
+            <li>
+              <button type="button" class="!text-red-500" @click="run((c) => c.deleteColumn())">
+                <i class="pi pi-minus"></i>
+                {{ $t("table.columns.delete") }}
+              </button>
+            </li>
+            <li>
+              <button type="button" class="!text-red-500" @click="run((c) => c.deleteRow())">
+                <i class="pi pi-minus"></i>
+                {{ $t("table.rows.delete") }}
+              </button>
+            </li>
+            <li>
+              <button type="button" class="!text-red-500" @click="openDeleteTableModal()">
+                <i class="pi pi-trash"></i>
+                {{ $t("table.delete.title") }}
               </button>
             </li>
           </template>
-        </dropdownMenu>
-
-        <!-- <button
-        type="button"
-        @click="toggleHeading"
-        class="btn btn-square btn-sm"
-        :class="isHeadingActive ? 'btn-primary' : 'btn-light'"
-        :title="$t('text.title')"
-      >
-        <i class="bi bi-type-h2"></i>
-      </button>
-      <button
-        type="button"
-        @click="toggleBulletList"
-        class="btn btn-square btn-sm"
-        :class="isBulletListActive ? 'btn-primary' : 'btn-light'"
-        :title="$t('text.li')"
-      >
-        <i class="bi bi-list-ul"></i>
-      </button>
-      <button
-        type="button"
-        @click="toggleOrderedList"
-        class="btn btn-square btn-sm"
-        :class="isOrderedListActive ? 'btn-primary' : 'btn-light'"
-        :title="$t('text.ol')"
-      >
-        <i class="bi bi-list-ol"></i>
-      </button> 
-      
-      <div class="per-page-select active" :class="'bg_active'">
-        <select @change="setFontSize($event.target.value)">
-          <option
-            v-for="fontSize in fontSizes"
-            :key="fontSize"
-            :value="`${fontSize}px`"
-          >
-            {{ fontSize + "px" }}
-          </option>
-        </select>
-        <label>{{ $t("board.font_size") }}</label>
-      </div>-->
-
-        <!-- Метки, которые сервер заменит значениями (например, суммы договора) -->
-        <template v-if="props.tokens.length">
-          <span class="toolbar-divider" aria-hidden="true"></span>
-          <button
-            v-for="item in props.tokens"
-            :key="item.token"
-            type="button"
-            class="btn btn-sm btn-light"
-            :title="item.title || item.label"
-            @click="insertToken(item.token)"
-          >
-            <i class="pi pi-plus-circle"></i>
-            {{ item.label }}
-          </button>
+          <li v-else>
+            <button type="button" @click="openTableModal()">
+              <i class="pi pi-plus"></i>
+              {{ $t("table.add") }}
+            </button>
+          </li>
         </template>
-      </div>
+      </dropdownMenu>
+
     </div>
   </stickyBox>
 </template>
+
 <script setup>
+import { computed, inject, onBeforeUnmount, ref, watch } from "vue";
 import stickyBox from "./stickyBox.vue";
 import dropdownMenu from "./dropdownMenu.vue";
 
-const props = defineProps({
-  // Кнопки вставки меток: [{ token: "{award}", label: "Вознаграждение", title? }]
-  tokens: {
-    type: Array,
-    default: () => [],
-  },
-});
+const { t } = useI18n();
 
 const openTableModal = inject("openTableModal");
 const openDeleteTableModal = inject("openDeleteTableModal");
 
-// Забираем контекст активного редактора, созданный на странице
+// Активный редактор — пункт, в который кликнули последним (одна панель на все пункты)
 const context = inject("activeEditorContext", null);
+const editor = computed(() => context?.activeEditor.value || null);
 
-// Сокращение для удобства чтения кода функций
-const getEditor = () => context?.activeEditor.value;
+/* ---------- Состояние кнопок следует за курсором ---------- */
 
-// ===== ФУНКЦИИ ДЛЯ КНОПОК (работают через actctiveEditor) =====
-// Метка вставляется в позицию курсора активного пункта
-const insertToken = (token) =>
-  getEditor()?.chain().focus().insertContent(token).run();
+// Состояние TipTap не реактивно для Vue: после каждого изменения документа или курсора
+// увеличиваем счётчик, и вычисляемые свойства ниже пересчитываются
+const version = ref(0);
+const bump = () => version.value++;
 
-const toggleBold = () => getEditor()?.chain().focus().toggleBold().run();
-const toggleItalic = () => getEditor()?.chain().focus().toggleItalic().run();
-const toggleUnderline = () =>
-  getEditor()?.chain().focus().toggleUnderline().run();
-const toggleStrike = () => getEditor()?.chain().focus().toggleStrike().run();
+let subscribed = null;
 
-const toggleHeading = () =>
-  getEditor()?.chain().focus().toggleHeading({ level: 2 }).run();
-const toggleBulletList = () =>
-  getEditor()?.chain().focus().toggleBulletList().run();
-const toggleOrderedList = () =>
-  getEditor()?.chain().focus().toggleOrderedList().run();
-const setFontSize = (size) =>
-  getEditor()?.chain().focus().setFontSize(size).run();
-const setAlign = (align) =>
-  getEditor()?.chain().focus().setTextAlign(align).run();
+const unsubscribe = () => {
+  subscribed?.off("transaction", bump);
+  subscribed?.off("focus", bump);
+  subscribed = null;
+};
 
-// ===== ВЫЧИСЛЯЕМЫЕ СВОЙСТВА АКТИВНОСТИ (computed) =====
-const isBoldActive = computed(() => getEditor()?.isActive("bold"));
-const isItalicActive = computed(() => getEditor()?.isActive("italic"));
-const isUnderlineActive = computed(() => getEditor()?.isActive("underline"));
-const isStrikeActive = computed(() => getEditor()?.isActive("strike"));
-const isHeadingActive = computed(() =>
-  getEditor()?.isActive("heading", { level: 2 }),
+watch(
+  editor,
+  (value) => {
+    unsubscribe();
+    if (value) {
+      value.on("transaction", bump);
+      value.on("focus", bump);
+      subscribed = value;
+    }
+    bump();
+  },
+  { immediate: true },
 );
-const isBulletListActive = computed(() => getEditor()?.isActive("bulletList"));
-const isOrderedListActive = computed(() =>
-  getEditor()?.isActive("orderedList"),
-);
+
+onBeforeUnmount(unsubscribe);
+
+const isActive = (...args) => {
+  version.value; // зависимость от счётчика
+  return Boolean(editor.value?.isActive(...args));
+};
+
+const can = (name) => {
+  version.value;
+  return Boolean(editor.value?.can()[name]?.());
+};
+
+// Команда в активном пункте: возвращаем фокус туда, где был курсор
+const run = (command) => {
+  if (!editor.value) return;
+  command(editor.value.chain().focus()).run();
+};
+
+const inTable = computed(() => isActive("table"));
+
+const historyButtons = computed(() => [
+  { key: "undo", icon: "bi bi-arrow-counterclockwise", label: t("text.undo"), enabled: can("undo"), run: () => run((c) => c.undo()) },
+  { key: "redo", icon: "bi bi-arrow-clockwise", label: t("text.redo"), enabled: can("redo"), run: () => run((c) => c.redo()) },
+]);
+
+const markButtons = computed(() => [
+  { key: "bold", icon: "bi bi-type-bold", label: t("text.bold"), active: isActive("bold"), run: () => run((c) => c.toggleBold()) },
+  { key: "italic", icon: "bi bi-type-italic", label: t("text.italic"), active: isActive("italic"), run: () => run((c) => c.toggleItalic()) },
+  { key: "underline", icon: "bi bi-type-underline", label: t("text.underline"), active: isActive("underline"), run: () => run((c) => c.toggleUnderline()) },
+  { key: "strike", icon: "bi bi-type-strikethrough", label: t("text.strikethrough"), active: isActive("strike"), run: () => run((c) => c.toggleStrike()) },
+]);
+
+// Выравнивание по ширине — самое частое в договорах
+const ALIGNS = [
+  { key: "left", icon: "bi bi-text-left", label: "text.text_left" },
+  { key: "center", icon: "bi bi-text-center", label: "text.text_center" },
+  { key: "right", icon: "bi bi-text-right", label: "text.text_right" },
+  { key: "justify", icon: "bi bi-justify", label: "text.text_justify" },
+];
+
+const alignButtons = computed(() => {
+  // Без явного выравнивания абзац выровнен по левому краю
+  const current = ALIGNS.find((a) => a.key !== "left" && isActive({ textAlign: a.key }))?.key || "left";
+
+  return ALIGNS.map((a) => ({
+    key: a.key,
+    icon: a.icon,
+    label: t(a.label),
+    active: Boolean(editor.value) && current === a.key,
+    run: () => run((c) => c.setTextAlign(a.key)),
+  }));
+});
 </script>

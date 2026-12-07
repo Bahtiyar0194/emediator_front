@@ -18,19 +18,6 @@
         </alert>
       </div>
 
-      <div v-for="amount in amounts" :key="amount.key" class="col-span-12 sm:col-span-6">
-        <div class="amount-summary">
-          <span class="amount-summary-label">
-            <i class="pi pi-lock" aria-hidden="true"></i>
-            {{ amount.label }}
-          </span>
-          <span class="amount-summary-value">{{ formatTenge(docData.contract_data[amount.key]) }}</span>
-          <span class="amount-summary-words">
-            {{ amountForContract(docData.contract_data[amount.key], docData.contract_lang) }}
-          </span>
-        </div>
-      </div>
-
       <!-- Текст подписанного договора — только для чтения, с подставленными суммами, как в PDF -->
       <div v-if="contractPoints.length" class="col-span-12">
         <details class="signed-text" open>
@@ -44,40 +31,8 @@
     </template>
 
     <template v-else>
-    <!-- 1. Суммы -->
-    <stepName :num="1" :title="$t('pages.documents.contract.cost')" />
-
-    <div v-for="amount in amounts" :key="amount.key" class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active amount-input">
-        <i class="pi pi-money-bill" aria-hidden="true"></i>
-        <input
-          :id="`${uid}-${amount.key}`"
-          v-model="amount.model.value"
-          v-digits-only
-          inputmode="numeric"
-          autocomplete="off"
-          :maxlength="AMOUNT_INPUT_MAXLENGTH"
-          placeholder=" "
-          :aria-invalid="getError(amount.key) ? 'true' : null"
-          :aria-describedby="`${uid}-${amount.key}-hint`"
-        />
-        <label :for="`${uid}-${amount.key}`" :class="{ 'label-error': getError(amount.key) }">
-          {{ getError(amount.key) || amount.label }}
-        </label>
-        <span class="amount-input-currency" aria-hidden="true">₸</span>
-      </div>
-      <div :id="`${uid}-${amount.key}-hint`" class="amount-hint">
-        <p class="mb-0">{{ amount.hint }}</p>
-        <!-- Как сумма будет записана в договоре — на языке договора, как в PDF -->
-        <p v-if="docData.contract_data[amount.key]" class="amount-hint-words mb-0">
-          {{ $t("pages.documents.contract.in_contract") }}:
-          <b>{{ amountForContract(docData.contract_data[amount.key], docData.contract_lang) }}</b>
-        </p>
-      </div>
-    </div>
-
-    <!-- 2. Текст договора -->
-    <stepName :num="2" :title="$t('pages.documents.contract.text')" />
+    <!-- 1. Текст договора (суммы оплаты медиатор пишет прямо в тексте) -->
+    <stepName :num="1" :title="$t('pages.documents.contract.text')" />
 
     <div class="col-span-12 lg:col-span-4">
       <div class="form-group-border select active label-active">
@@ -170,26 +125,12 @@
     <!-- Шапка договора: стороны и медиатор, как в PDF -->
     <previewAgreement doctype="contract" open />
 
-    <!-- Метки сумм — одним блоком прямо над редактором с кнопками вставки меток:
-         нет нужной — сумма не попадёт в договор; незнакомая — вероятно, опечатка -->
+    <!-- Сумм отдельными полями нет: их пишут прямо в тексте (в типовом — пропуски «_______») -->
     <div v-if="contractPoints.length" class="col-span-12">
-      <alert :className="'light'">
-        <p class="mb-0 text-sm text-left">
-          <i class="pi pi-info-circle mr-1" aria-hidden="true"></i>
-          {{
-            $t("pages.documents.contract.placeholders_hint", {
-              prepayment: "{prepayment}",
-              award: "{award}",
-            })
-          }}
-        </p>
-        <ul v-if="tokenWarnings.length" class="token-warnings mt-2" role="status">
-          <li v-for="warning in tokenWarnings" :key="warning">
-            <i class="pi pi-exclamation-triangle text-warning" aria-hidden="true"></i>
-            <span>{{ warning }}</span>
-          </li>
-        </ul>
-      </alert>
+      <p class="field-hint">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ $t("pages.documents.contract.amounts_hint") }}
+      </p>
     </div>
 
     <!-- Нет пунктов — свой текст; иначе текст сервера (например, «Пункт 2.1 договора пустой») -->
@@ -236,7 +177,7 @@
         </nav>
 
         <pointRemovedBar />
-        <textEditorToolbar :tokens="contractTokens" />
+        <textEditorToolbar />
         <TransitionGroup
           tag="ul"
           class="list-group nowrap"
@@ -267,7 +208,7 @@
     </div>
 
     <!-- 3. Сохранение как шаблон — отдельный раздел, а не часть текста -->
-    <stepName :num="3" :title="$t('pages.documents.contract.template_section')" />
+    <stepName :num="2" :title="$t('pages.documents.contract.template_section')" />
 
     <!-- Договор на основе шаблона: не сохранять / сохранить изменения в нём / сохранить как новый -->
     <div v-if="selectedTemplate" class="col-span-12">
@@ -317,7 +258,7 @@ import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
 import textEditorToolbar from "../ui/textEditorToolbar.vue";
 import { documentLangs, templateLabel } from "../../utils/documentLangs";
-import { amountForContract, MAX_AMOUNT_DIGITS } from "../../utils/amountInWords";
+import { amountForContract } from "../../utils/amountInWords";
 import pointsView from "./pointsView.vue";
 import templateActions from "./templateActions.vue";
 import previewAgreement from "./previewAgreement.vue";
@@ -342,37 +283,7 @@ const props = defineProps({
 const { errors, docData } = toRefs(props);
 const { t } = useI18n();
 
-const { getError } = useAgreementFormErrors(errors, "contract_data");
-
-const prePayment = useNumberMask(docData.value.contract_data, "prepayment");
-const award = useNumberMask(docData.value.contract_data, "award");
-
 const uid = uniqueId("contract");
-
-// 12 цифр и пробелы между разрядами
-const AMOUNT_INPUT_MAXLENGTH = MAX_AMOUNT_DIGITS + Math.floor((MAX_AMOUNT_DIGITS - 1) / 3);
-
-const amounts = computed(() => [
-  {
-    key: "prepayment",
-    model: prePayment,
-    label: t("pages.documents.contract.prepayment"),
-    hint: t("pages.documents.contract.prepayment_hint"),
-  },
-  {
-    key: "award",
-    model: award,
-    label: t("pages.documents.contract.award"),
-    hint: t("pages.documents.contract.award_hint"),
-  },
-]);
-
-// «50 000 ₸»
-const formatTenge = (value) => {
-  const digits = String(value ?? "").replace(/\D/g, "") || "0";
-
-  return `${digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₸`;
-};
 
 const contractLocked = inject("contractLocked", ref(false));
 const contractPoints = inject("contractPoints");
@@ -391,16 +302,24 @@ provide("itemRefs", itemRefs);
 // Сервер не принял текст договора (пустой пункт) — пустые пункты подсвечиваются в карточках
 provide("pointErrors", computed(() => Boolean(errors.value?.["contract_points"])));
 
-/* ---------- Подписанный договор: текст с подставленными суммами ---------- */
+/* ---------- Подписанный договор: текст как в PDF ---------- */
 
-const fillTokens = (points) =>
-  (points || []).map((point) => ({
-    ...point,
-    content: String(point.content || "")
-      .replaceAll("{prepayment}", amountForContract(docData.value.contract_data.prepayment, docData.value.contract_lang))
-      .replaceAll("{award}", amountForContract(docData.value.contract_data.award, docData.value.contract_lang)),
-    children: fillTokens(point.children),
-  }));
+// Старые договоры: суммы были полями, в тексте — метки {prepayment} и {award}.
+// Подставляем их, только если сумма сохранена (в новых договорах меток нет)
+const fillTokens = (points) => {
+  const data = docData.value.contract_data || {};
+  const lang = docData.value.contract_lang;
+
+  return (points || []).map((point) => {
+    let content = String(point.content || "");
+
+    for (const key of ["prepayment", "award"]) {
+      if (data[key]) content = content.replaceAll(`{${key}}`, amountForContract(data[key], lang));
+    }
+
+    return { ...point, content, children: fillTokens(point.children) };
+  });
+};
 
 const filledPoints = computed(() => fillTokens(contractPoints.value));
 
@@ -602,35 +521,6 @@ const onUserSelectLang = (lang) => {
     offerUndo(snapshot);
   }
 };
-
-/* ---------- Метки сумм в тексте ---------- */
-
-const contractTokens = computed(() => [
-  { token: "{prepayment}", label: t("pages.documents.contract.prepayment"), title: t("pages.documents.contract.insert_token") },
-  { token: "{award}", label: t("pages.documents.contract.award"), title: t("pages.documents.contract.insert_token") },
-]);
-
-const collectContent = (points) =>
-  (points || []).flatMap((point) => [String(point.content || ""), ...collectContent(point.children)]);
-
-const contractText = computed(() => collectContent(contractPoints.value).join(" "));
-
-const tokenWarnings = computed(() => {
-  if (!contractPoints.value.length) return [];
-
-  const text = contractText.value;
-  const known = contractTokens.value.map((item) => item.token);
-
-  const missing = contractTokens.value
-    .filter((item) => !text.includes(item.token))
-    .map((item) => t("pages.documents.contract.token_missing", { token: item.token, name: item.label }));
-
-  const unknown = [...new Set(text.match(/\{[^{}<>\s]{1,40}\}/g) || [])]
-    .filter((token) => !known.includes(token))
-    .map((token) => t("pages.documents.contract.token_unknown", { token }));
-
-  return [...missing, ...unknown];
-});
 
 // Смена языка договора: шапка, подписи и суммы прописью в PDF будут на нём.
 // Если выбран шаблон на другом языке — берём шаблон с тем же названием на новом
