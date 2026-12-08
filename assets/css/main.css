@@ -1203,7 +1203,6 @@ select.error:has(option:checked:disabled) {
     font-weight: 500;
     border: 1px solid transparent;
     box-shadow: 0 10px 24px -18px rgb(15 23 42 / 45%);
-    backdrop-filter: blur(10px);
     transform: translateY(0);
 }
 
@@ -1736,7 +1735,6 @@ select.error:has(option:checked:disabled) {
     background-color: var(--surface-color);
     border-color: var(--border-color);
     box-shadow: var(--shadow-card);
-    backdrop-filter: blur(20px);
 }
 
 .card.card-sm{
@@ -3163,7 +3161,9 @@ select.error:has(option:checked:disabled) {
 .modal-backdrop{
     @apply fixed w-full h-full top-0 bottom-0 left-0 right-0 z-50 duration-200 flex justify-center items-center p-4 opacity-0 pointer-events-none;
     background-color: rgb(15 23 42 / 58%);
-    backdrop-filter: blur(10px);
+    /* Закрытые окна остаются в DOM: visibility убирает их из отрисовки после затухания */
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 
 .dark .modal-backdrop{
@@ -3172,6 +3172,10 @@ select.error:has(option:checked:disabled) {
 
 .modal-backdrop.show{
     @apply opacity-100 pointer-events-auto;
+    visibility: visible;
+    transition: opacity 0.2s ease, visibility 0s;
+    /* Размытие — только у открытого окна; на слабых устройствах отключается ниже */
+    backdrop-filter: blur(6px);
 }
 
 .modal{
@@ -3179,7 +3183,6 @@ select.error:has(option:checked:disabled) {
     border: 1px solid var(--border-color);
     border-radius: 1.5rem;
     box-shadow: 0 30px 90px -45px rgb(15 23 42 / 60%);
-    backdrop-filter: blur(22px);
     transform: translateY(-2rem)
 }
 
@@ -3292,8 +3295,34 @@ select.error:has(option:checked:disabled) {
     min-height: calc(var(--shell-header-height) + var(--shell-safe-top));
     padding-top: var(--shell-safe-top);
     border-color: var(--border-color);
-    background-color: color-mix(in srgb, var(--surface-color) 82%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4);
+    /* Без размытия (старые браузеры, слабые устройства) — почти непрозрачный фон */
+    background-color: color-mix(in srgb, var(--surface-color) 96%, transparent);
+}
+
+/* Размытие шапки — только на устройствах с точным указателем (компьютеры)
+   и если пользователь не просил уменьшить прозрачность. На телефонах фиксированная
+   шапка с blur пересчитывается при каждой прокрутке и тормозит старые смартфоны */
+@supports (backdrop-filter: blur(1px)){
+    @media (hover: hover) and (pointer: fine){
+        .db__header{
+            background-color: color-mix(in srgb, var(--surface-color) 82%, transparent);
+            backdrop-filter: blur(12px);
+        }
+    }
+}
+
+@media (prefers-reduced-transparency: reduce){
+    .db__header{
+        background-color: var(--surface-color);
+        backdrop-filter: none;
+    }
+}
+
+/* То же для подложки модального окна */
+@media (hover: none), (pointer: coarse), (prefers-reduced-transparency: reduce){
+    .modal-backdrop.show{
+        backdrop-filter: none;
+    }
 }
 
 .db__brand{
@@ -3582,7 +3611,6 @@ select.error:has(option:checked:disabled) {
     background-color: var(--surface-elevated);
     border-color: var(--border-color);
     box-shadow: var(--shadow-card);
-    backdrop-filter: blur(18px);
 }
 
 .dropdown-menu.no-absolute{
