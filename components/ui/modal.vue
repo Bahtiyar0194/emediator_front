@@ -39,8 +39,11 @@
           <i class="bi bi-x"></i>
         </button>
       </div>
+      <!-- Содержимое закрытого окна не создаётся: на странице много окон, и их формы,
+           вкладки и подписи иначе строились бы заранее. После закрытия оно живёт
+           ещё на время анимации, чтобы окно не пустело на глазах -->
       <div class="modal-body">
-        <slot name="body_content" />
+        <slot v-if="bodyMounted" name="body_content" />
       </div>
     </div>
   </div>
@@ -54,6 +57,26 @@ const instance = getCurrentInstance();
 const dialogTitleId = `modal-title-${instance?.uid ?? "dialog"}`;
 const modalDialog = ref(null);
 const isVisible = ref(false);
+
+// Содержимое создано: открыто или ещё закрывается (длительность анимации — .modal-backdrop)
+const CLOSE_ANIMATION_MS = 250;
+const bodyMounted = ref(false);
+let unmountTimer = null;
+
+watch(isVisible, (visible) => {
+  clearTimeout(unmountTimer);
+
+  if (visible) {
+    bodyMounted.value = true;
+    return;
+  }
+
+  if (props.keepContent) return;
+
+  unmountTimer = setTimeout(() => {
+    if (!isVisible.value) bodyMounted.value = false;
+  }, CLOSE_ANIMATION_MS);
+}, { flush: "sync" });
 const lastFocusedElement = ref(null);
 const previousBodyOverflow = ref("");
 
@@ -100,6 +123,13 @@ const props = defineProps({
     type: String,
     required: false,
     default: "Dialog",
+  },
+  // Не удалять содержимое после закрытия: окно временно уступает место другому
+  // и вернётся (например, карточка соглашения на время подписи) — без повторной загрузки
+  keepContent: {
+    type: Boolean,
+    required: false,
+    default: false,
   },
 });
 
@@ -228,6 +258,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  clearTimeout(unmountTimer);
   syncBodyScrollLock(false);
 });
 </script>

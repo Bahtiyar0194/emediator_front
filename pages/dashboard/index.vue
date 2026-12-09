@@ -236,7 +236,7 @@
           </div>
 
           <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
-          <div class="md:hidden flex gap-2 mb-3">
+          <div v-if="!isDesktop" class="flex gap-2 mb-3">
             <div class="form-group-border select active label-active flex-1">
               <i class="pi pi-sort-alt"></i>
               <select v-model="sortKey" @change="getAgreements()">
@@ -270,89 +270,23 @@
             </button>
           </div>
 
-          <!-- Мобильный список карточек -->
+          <!-- Мобильный список карточек (на компьютере не создаётся вовсе, а не скрыт стилем) -->
           <div
-            class="md:hidden relative flex flex-col gap-2 rounded-xl"
+            v-if="!isDesktop"
+            class="relative flex flex-col gap-2 rounded-xl"
             :aria-busy="pending ? 'true' : null"
           >
-            <template v-if="pending">
-              <agreementCardSkeleton v-for="n in skeletonRows" :key="n" />
-            </template>
-            <button
-              v-else
-              v-for="agreement in agreements.data"
-              :key="agreement.uuid"
-              type="button"
-              class="card p-4 text-left w-full flex flex-col gap-3"
-              @click="getAgreement(agreement.uuid)"
-            >
-              <div class="flex justify-between items-start gap-3">
-                <span class="min-w-0 flex flex-col items-start gap-1">
-                  <b class="break-words">
-                    {{
-                      agreement.template_name || agreement.agreement_type_name
-                    }}
-                  </b>
-                  <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
-                    <i class="pi pi-pen-to-square" aria-hidden="true"></i>
-                    {{ $t("pages.documents.agreement.needs_my_signature") }}
-                  </span>
-                </span>
-                <span
-                  class="text-xs text-inactive whitespace-nowrap pt-0.5"
-                  :title="formatDate(agreement.created_at)"
-                >
-                  {{ formatDay(agreement.created_at) }}
-                </span>
-              </div>
-
-              <div class="flex gap-x-2 items-center text-sm">
-                <userAvatar
-                  :padding="0.5"
-                  :className="'w-6 h-6'"
-                  :user="{
-                    last_name: agreement.initiator_last_name,
-                    first_name: agreement.initiator_first_name,
-                    avatar: agreement.initiator_avatar,
-                  }"
-                />
-                <span class="min-w-0 truncate">
-                  {{ agreement.initiator_last_name }}
-                  {{ agreement.initiator_first_name }}
-                </span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 text-sm">
-                <div class="min-w-0">
-                  <div class="text-xs text-inactive mb-1">
-                    {{ $t("pages.documents.contract.status") }}
-                  </div>
-                  <span
-                    v-if="agreement.contract_status_name"
-                    class="status-badge"
-                    :class="agreement.contract_status_color"
-                  >
-                    {{ agreement.contract_status_name }}
-                  </span>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-xs text-inactive mb-1">
-                    {{ $t("pages.documents.agreement.status") }}
-                  </div>
-                  <span
-                    v-if="agreement.agreement_status_name"
-                    class="status-badge"
-                    :class="agreement.agreement_status_color"
-                  >
-                    {{ agreement.agreement_status_name }}
-                  </span>
-                </div>
-              </div>
-            </button>
+            <agreementListRows
+              layout="cards"
+              :items="agreements.data"
+              :pending="pending"
+              :skeletonRows="skeletonRows"
+              @open="getAgreement"
+            />
           </div>
 
           <!-- Таблица для планшета и десктопа -->
-          <div class="hidden md:block">
+          <div v-if="isDesktop">
           <div class="table table-striped table-sm selectable">
             <table ref="tableRef" :aria-busy="pending ? 'true' : null">
               <thead>
@@ -373,66 +307,13 @@
               </thead>
 
               <tbody>
-                <template v-if="pending">
-                  <agreementRowSkeleton v-for="n in skeletonRows" :key="n" />
-                </template>
-                <tr
-                  v-else
-                  v-for="agreement in agreements.data"
-                  :key="agreement.uuid"
-                  tabindex="0"
-                  @click="getAgreement(agreement.uuid)"
-                  @keydown.enter.prevent="getAgreement(agreement.uuid)"
-                  @keydown.space.prevent="getAgreement(agreement.uuid)"
-                >
-                  <td>
-                    <div class="flex flex-col items-start gap-1">
-                      <b>{{
-                        agreement.template_name || agreement.agreement_type_name
-                      }}</b>
-                      <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
-                        <i class="pi pi-pen-to-square" aria-hidden="true"></i>
-                        {{ $t("pages.documents.agreement.needs_my_signature") }}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="flex gap-x-2 items-center">
-                      <userAvatar
-                        :padding="0.5"
-                        :className="'w-6 h-6'"
-                        :user="{
-                          last_name: agreement.initiator_last_name,
-                          first_name: agreement.initiator_first_name,
-                          avatar: agreement.initiator_avatar,
-                        }"
-                      />
-                      {{ agreement.initiator_last_name }}
-                      {{ agreement.initiator_first_name }}
-                    </div>
-                  </td>
-                  <td>
-                    <span
-                      v-if="agreement.contract_status_name"
-                      class="status-badge"
-                      :class="agreement.contract_status_color"
-                    >
-                      {{ agreement.contract_status_name }}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      v-if="agreement.agreement_status_name"
-                      class="status-badge"
-                      :class="agreement.agreement_status_color"
-                    >
-                      {{ agreement.agreement_status_name }}
-                    </span>
-                  </td>
-                  <td :title="formatDate(agreement.created_at)">
-                    {{ formatDay(agreement.created_at) }}
-                  </td>
-                </tr>
+                <agreementListRows
+                  layout="table"
+                  :items="agreements.data"
+                  :pending="pending"
+                  :skeletonRows="skeletonRows"
+                  @open="getAgreement"
+                />
               </tbody>
             </table>
           </div>
@@ -489,8 +370,11 @@
     </div>
   </div>
 
+  <!-- keepContent: на время подписи и правки окно скрыто, но вкладки и PDF сохраняются
+       (содержимое и так удаляется при закрытии: currentAgreement = null) -->
   <modal
     :show="agreementModalIsVisible"
+    keepContent
     :onClose="() => closeModal()"
     :loaderOpacityFull="true"
     :className="'modal-6xl modal-body-static'"
@@ -572,8 +456,11 @@
               :key="index"
               :class="currentStep === index + 1 ? 'block' : 'hidden'"
             >
+              <!-- Шаг создаётся при первом переходе на него и дальше сохраняется:
+                   иначе при открытии мастера сразу строились бы все шаги, включая
+                   сотню пунктов договора -->
               <component
-                v-if="step.component"
+                v-if="step.component && visitedSteps.has(index + 1)"
                 :is="step.component"
                 v-bind="step.props"
               ></component>
@@ -835,15 +722,14 @@ import scrollFadeContainer from "../../components/ui/scrollFadeContainer.vue";
 import documentTab from "../../components/documents/tabs/documentTab.vue";
 import tabs from "../../components/ui/tabs.vue";
 import agreementListSkeleton from "../../components/documents/agreementListSkeleton.vue";
-import agreementRowSkeleton from "../../components/documents/agreementRowSkeleton.vue";
-import agreementCardSkeleton from "../../components/documents/agreementCardSkeleton.vue";
+import agreementListRows from "../../components/documents/agreementListRows.vue";
+import { formatDay as formatDayIn } from "../../utils/formatDate";
 import alert from "../../components/ui/alert.vue";
 import steps from "@/components/ui/steps.vue";
 import stepName from "../../components/ui/stepName.vue";
 import stickyBox from "../../components/ui/stickyBox.vue";
 import pagination from "../../components/ui/pagination.vue";
 import sortTableHead from "../../components/ui/sortTableHead.vue";
-import userAvatar from "../../components/ui/userAvatar.vue";
 import signButtons from "../../components/sign/signButtons.vue";
 import custom from "../../components/table/custom.vue";
 import graphic from "../../components/table/graphic.vue";
@@ -926,26 +812,27 @@ const summaryCards = computed(() => [
   },
 ]);
 
-// Дата в языке интерфейса, а не браузера
-const formatDate = (value) =>
-  new Date(value).toLocaleString(localeProperties.value.code, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+// Дата в языке интерфейса, а не браузера (форматтер создаётся один раз — utils/formatDate)
+const formatDay = (value) => formatDayIn(value, localeProperties.value.code);
 
-// Только дата — для списка; полная дата со временем — в подсказке
-const formatDay = (value) =>
-  value
-    ? new Date(value).toLocaleDateString(localeProperties.value.code, {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      })
-    : "";
+// Телефон — карточки, планшет и компьютер — таблица. Создаётся только один вариант,
+// а не оба со скрытием стилем. До монтирования (SSR) — таблица; список тогда ещё пуст
+const DESKTOP_QUERY = "(min-width: 768px)";
+const isDesktop = ref(true);
+let desktopMedia = null;
+const syncDesktop = () => {
+  isDesktop.value = Boolean(desktopMedia?.matches);
+};
+
+onMounted(() => {
+  desktopMedia = window.matchMedia?.(DESKTOP_QUERY) || null;
+  syncDesktop();
+  desktopMedia?.addEventListener?.("change", syncDesktop);
+});
+
+onBeforeUnmount(() => {
+  desktopMedia?.removeEventListener?.("change", syncDesktop);
+});
 
 const actionFilterTitle = computed(
   () => summaryCards.value.find((card) => card.key === actionFilter.value)?.title || "",
@@ -1482,6 +1369,7 @@ const openModal = (action) => {
   editDirty.value = false;
   modalIsVisible.value = true;
   currentStep.value = 1;
+  visitedSteps.value = new Set([1]);
   modalClass.value =
     canEdit.value === true ? documentSteps.value[0].modalSize : "modal-lg";
 };
@@ -1834,6 +1722,15 @@ const documentSteps = computed(() => [
 ]);
 
 const currentStep = ref(1);
+
+// Шаги мастера, на которых уже побывали (их компоненты созданы)
+const visitedSteps = ref(new Set([1]));
+
+watch(currentStep, (step) => {
+  if (!visitedSteps.value.has(step)) {
+    visitedSteps.value = new Set([...visitedSteps.value, step]);
+  }
+});
 
 // Возврат на предыдущий шаг — мгновенно, без лоадера: данные уже на клиенте
 const backToStep = (step) => {
