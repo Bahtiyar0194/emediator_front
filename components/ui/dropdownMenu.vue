@@ -11,7 +11,9 @@
         'no-absolute': props.noAbsolute === true,
       }, props.menuClass]"
     >
-      <slot name="menu_content" />
+      <!-- Пункты меню создаются при первом открытии: в форме договора меню у каждого
+           из сотни пунктов, и почти все так и не открывают -->
+      <slot v-if="everOpened" name="menu_content" />
     </ul>
     <button
       type="button"
@@ -51,15 +53,18 @@
         'no-absolute': props.noAbsolute === true,
       }, props.menuClass]"
     >
-      <slot name="menu_content" />
+      <!-- Пункты меню создаются при первом открытии: в форме договора меню у каждого
+           из сотни пунктов, и почти все так и не открывают -->
+      <slot v-if="everOpened" name="menu_content" />
     </ul>
   </div>
 </template>
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, watch, onBeforeUnmount } from "vue";
 const dropdownWrapper = ref(null);
 const dropdownMenu = ref(null);
 const dropdownMenuOpen = ref(false);
+const everOpened = ref(false);
 
 const props = defineProps({
   dropdownArrow: {
@@ -101,8 +106,15 @@ const handleClickOutside = (event) => {
   }
 };
 
-onMounted(() => {
-  window.addEventListener("click", handleClickOutside);
+// Клик вне меню слушаем только пока оно открыто: иначе любой клик на странице
+// обходит обработчики всех меню (в форме договора их сотня)
+watch(dropdownMenuOpen, (open) => {
+  if (open) {
+    everOpened.value = true;
+    window.addEventListener("click", handleClickOutside);
+  } else {
+    window.removeEventListener("click", handleClickOutside);
+  }
 });
 
 onBeforeUnmount(() => {

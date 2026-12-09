@@ -1,5 +1,5 @@
 <template>
-  <li class="!border-none" :ref="(el) => setItemRef(el, node.point_id)">
+  <li class="!border-none" :ref="bindItemRef">
     <div
       class="point-card rounded-xl"
       :class="{
@@ -7,7 +7,7 @@
         'point-removing': isRemoving(node.point_id),
         'point-empty': showEmpty,
       }"
-      :style="{ '--point-highlight-ms': `${POINT_HIGHLIGHT_MS}ms`, '--point-remove-ms': `${POINT_REMOVE_MS}ms` }"
+      :style="CARD_STYLE"
     >
       <!-- HEADER -->
       <div class="p-3 bg-inactive rounded-t-xl border-inactive !border-b-0">
@@ -89,7 +89,7 @@
                   </button>
                 </li>
 
-                <li v-if="parentList.length > 1 || props.path.length > 1">
+                <li v-if="parentList.length > 1 || depth > 1">
                   <button type="button" class="!text-red-500" @click="removePoint">
                     <i class="pi pi-trash"></i> {{ $t("delete") }}
                   </button>
@@ -113,15 +113,14 @@
             {{ $t("pages.documents.point.empty_error") }}
           </p>
 
-          <textEditor
-            :modelValue="node.content"
-            @update:modelValue="(val) => updatePoint(val)"
-          />
+          <!-- Пункт целиком, а не его текст: текст читает только редактор, и карточка
+               не перерисовывается на каждую букву -->
+          <textEditor :node="node" />
           <div class="col-span-12" v-if="node.children?.length">
             <TransitionGroup
               tag="ul"
+              name="point"
               class="list-group nowrap"
-              :move="{ transition: { duration: 0.3 } }"
             >
               <PointItem
                 v-for="(child, i) in node.children"
@@ -130,7 +129,7 @@
                 :index="i"
                 :parentList="node.children"
                 :outerList="parentList"
-                :path="[...path, i]"
+                :parentLabel="label"
               />
             </TransitionGroup>
           </div>
@@ -173,11 +172,19 @@ const props = defineProps({
     type: Array,
     default: null,
   },
-  path: {
-    type: Array,
-    required: true,
+  // Номер родителя («2.3»); у верхнего уровня — пусто. Строка, а не массив пути:
+  // строки сравниваются по значению, и подпункты не перерисовываются при каждой правке родителя
+  parentLabel: {
+    type: String,
+    default: "",
   },
 });
+
+// Длительности анимаций постоянные — один объект на все карточки
+const CARD_STYLE = {
+  "--point-highlight-ms": `${POINT_HIGHLIGHT_MS}ms`,
+  "--point-remove-ms": `${POINT_REMOVE_MS}ms`,
+};
 
 const { t } = useI18n();
 const itemRefs = inject("itemRefs");
@@ -209,10 +216,12 @@ const summary = computed(() => plainText(props.node.content));
 const showEmpty = computed(() => Boolean(pointErrors.value) && summary.value === "");
 
 // label типа 1.2.3
-const label = computed(() => props.path.map((i) => i + 1).join("."));
+const label = computed(() =>
+  props.parentLabel ? `${props.parentLabel}.${props.index + 1}` : String(props.index + 1),
+);
 const pointTitle = computed(() => `${t("pages.documents.point.title")} ${label.value}`);
 
-const depth = computed(() => props.path.length);
+const depth = computed(() => label.value.split(".").length);
 const canAddSub = computed(() => depth.value < POINT_MAX_DEPTH);
 
 // Сдвиг вправо: станет последним подпунктом предыдущего пункта (если глубина позволяет)
@@ -225,15 +234,12 @@ const canOutdent = computed(() => Boolean(props.outerList) && depth.value > 1);
 // а новая уже записала себя — старая не должна стереть чужую ссылку
 let ownElement = null;
 
-const setItemRef = (el, id) => {
+// Одна функция на всё время жизни карточки: Vue не переназначает ссылку при каждой перерисовке
+const bindItemRef = (el) => {
   if (el) {
     ownElement = el;
-    itemRefs.value[id] = el;
+    itemRefs.value[props.node.point_id] = el;
   }
-};
-
-const updatePoint = (value) => {
-  props.node.content = value;
 };
 
 // Показать пункт: прокрутить к нему, подсветить, при необходимости — курсор в его текст

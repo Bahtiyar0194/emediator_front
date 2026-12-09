@@ -180,8 +180,8 @@
         <textEditorToolbar />
         <TransitionGroup
           tag="ul"
+          name="point"
           class="list-group nowrap"
-          :move="{ transition: { duration: 0.3 } }"
         >
           <pointItem
             v-for="(point, i) in contractPoints"
@@ -189,7 +189,6 @@
             :node="point"
             :index="i"
             :parentList="contractPoints"
-            :path="[i]"
           />
         </TransitionGroup>
       </template>

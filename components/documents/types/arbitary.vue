@@ -17,8 +17,8 @@
         <textEditorToolbar />
         <TransitionGroup
           tag="ul"
+          name="point"
           class="list-group nowrap"
-          :move="{ transition: { duration: 0.3 } }"
         >
           <pointItem
             v-for="(point, i) in points"
@@ -26,7 +26,6 @@
             :node="point"
             :index="i"
             :parentList="points"
-            :path="[i]"
           />
         </TransitionGroup>
       </div>

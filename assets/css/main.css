@@ -4059,6 +4059,17 @@ select.error:has(option:checked:disabled) {
   transition: box-shadow 0.2s ease;
 }
 
+/* Перемещение пунктов (вверх, вниз, на другой уровень) — плавно */
+.point-move{
+  transition: transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .point-move{
+    transition: none;
+  }
+}
+
 /* Пункт, в котором стоит курсор, — к нему применится общая панель форматирования */
 .point-card:focus-within{
   box-shadow: 0 0 0 2px var(--focus-ring);

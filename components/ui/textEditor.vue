@@ -38,14 +38,14 @@ import { TableHeader } from "@tiptap/extension-table-header";
 import { FontSize } from "../../utils/fontSize";
 import { sanitize } from "../../utils/sanitize";
 
+// Пункт договора: редактор сам читает и пишет node.content. Если бы родитель передавал
+// текст строкой, он перерисовывался бы на каждую букву вместе со всеми подпунктами
 const props = defineProps({
-  modelValue: {
-    type: String,
-    default: "",
+  node: {
+    type: Object,
+    required: true,
   },
 });
-
-const emit = defineEmits(["update:modelValue"]);
 
 // Общая панель форматирования работает с редактором, в котором курсор
 const editorContext = inject("activeEditorContext", null);
@@ -55,10 +55,10 @@ const host = ref(null);
 const preview = ref(null);
 
 // Пустой абзац без редактора схлопнулся бы в ноль — как ProseMirror, держим строку
-const previewHtml = computed(() => sanitize(props.modelValue || "") || "<p></p>");
+const previewHtml = computed(() => sanitize(props.node.content || "") || "<p></p>");
 
-// Последний HTML, отправленный наверх: при вводе не сериализуем документ второй раз
-let lastHtml = props.modelValue || "";
+// Последний HTML, записанный в пункт: при вводе не сериализуем документ второй раз
+let lastHtml = props.node.content || "";
 
 // Куда нажали на текст — туда же ставим курсор в созданном редакторе
 let pointer = null;
@@ -82,7 +82,7 @@ const transformPastedHTML = (html) => {
 const createEditor = (element) =>
   new Editor({
     element,
-    content: props.modelValue || "",
+    content: props.node.content || "",
     extensions: [
       StarterKit,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -99,7 +99,7 @@ const createEditor = (element) =>
     editorProps: { transformPastedHTML },
     onUpdate: ({ editor: instance }) => {
       lastHtml = instance.getHTML();
-      emit("update:modelValue", lastHtml);
+      props.node.content = lastHtml;
     },
     // Фокус в этом пункте — общая панель работает с ним
     onFocus: ({ editor: instance }) => {
@@ -131,7 +131,7 @@ const activate = () => {
 
 // Текст сменили снаружи (шаблон, язык, отмена) — обновляем созданный редактор
 watch(
-  () => props.modelValue,
+  () => props.node.content,
   (val) => {
     const html = val || "";
     if (html === lastHtml) return;
