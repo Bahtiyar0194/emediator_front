@@ -385,17 +385,17 @@ const onSelectTemplate = (value) => {
 // Снимок не меняется и не отображается (кроме сообщения) — глубокая реактивность не нужна
 const undoState = shallowRef(null);
 
-const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
-
 const hasText = (points) =>
   (points || []).some(
     (point) => String(point.content || "").replace(/<[^>]*>|&nbsp;|\s/g, "") !== "" || hasText(point.children),
   );
 
+// Без копии: замена текста (шаблон, язык, типовой) присваивает новый массив пунктов,
+// а прежний больше никто не меняет — он и есть снимок для «Вернуть»
 const takeSnapshot = () => ({
   lang: docData.value.contract_lang,
   template: { ...docData.value.contract_template },
-  points: clonePlain(contractPoints.value),
+  points: contractPoints.value,
 });
 
 // Предлагаем вернуть текст, только если было что терять

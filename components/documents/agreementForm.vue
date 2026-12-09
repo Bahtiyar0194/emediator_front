@@ -223,8 +223,6 @@ const TEXT_COMPONENTS = ["arbitary", "custom"];
 // Снимок не меняется и не отображается (кроме сообщения) — глубокая реактивность не нужна
 const undoState = shallowRef(null);
 
-const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
-
 const hasText = (list) =>
   (list || []).some(
     (point) =>
@@ -235,16 +233,18 @@ const hasText = (list) =>
 const isTextType = () => TEXT_COMPONENTS.includes(selectedLeaf.value?.component);
 
 const onUserSelectLang = async (lang) => {
+  // Без копии: при замене текста setAgreementLang присваивает новый массив пунктов,
+  // а прежний больше никто не меняет — он и есть снимок для «Вернуть»
   const snapshot = {
     lang: docData.value.agreement_lang,
     template: { ...docData.value.custom_template },
-    points: clonePlain(points.value),
+    points: points.value,
   };
 
   await setAgreementLang(lang);
 
   // Текст не заменился (например, шаблон уже на этом языке) или терять было нечего
-  const replaced = JSON.stringify(points.value) !== JSON.stringify(snapshot.points);
+  const replaced = points.value !== snapshot.points;
 
   if (!replaced || !isTextType() || !hasText(snapshot.points)) {
     undoState.value = null;
