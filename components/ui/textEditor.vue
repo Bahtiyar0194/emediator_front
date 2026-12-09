@@ -129,7 +129,8 @@ const activate = () => {
   instance.commands.focus(pos ?? "end");
 };
 
-// Текст сменили снаружи (шаблон, язык, отмена) — обновляем созданный редактор
+// Текст сменили снаружи (шаблон, язык, «Вернуть») или карточке достался другой пункт —
+// обновляем созданный редактор
 watch(
   () => props.node.content,
   (val) => {
@@ -137,8 +138,13 @@ watch(
     if (html === lastHtml) return;
 
     lastHtml = html;
-    // emitUpdate: false — иначе onUpdate отправит этот же текст обратно
-    editor.value?.commands.setContent(html, { emitUpdate: false });
+    // emitUpdate: false — иначе onUpdate отправит этот же текст обратно;
+    // addToHistory: false — Ctrl+Z в пункте не должен возвращать текст прежнего шаблона
+    editor.value
+      ?.chain()
+      .setMeta("addToHistory", false)
+      .setContent(html, { emitUpdate: false })
+      .run();
   },
 );
 

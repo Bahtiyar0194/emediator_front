@@ -2085,11 +2085,10 @@ const selectTemplate = async () => {
   }
 
   if (template.data) {
-    // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
-    // перемонтировались с данными шаблона
-    points.value = [];
-    await nextTick();
-    points.value = template.data;
+    // Новый текст присваиваем сразу: редакторы пунктов сами подхватывают изменения,
+    // а карточки с теми же point_id переиспользуются (без пустого списка и мигания)
+    // Копия: правки соглашения не должны менять загруженный шаблон
+    points.value = clonePlain(template.data);
   }
 };
 
@@ -2132,8 +2131,6 @@ const setAgreementLang = async (lang) => {
     template.as_new = false;
   }
 
-  points.value = [];
-  await nextTick();
   points.value = typicalAgreementPoints(docData.value.agreement_lang);
 };
 
@@ -2164,10 +2161,7 @@ const selectContractTemplate = async (templateId) => {
     ? template.data
     : typicalContractPoints(docData.value?.contract_lang);
 
-  // Сбрасываем и ждём один рендер, чтобы редакторы пунктов
-  // перемонтировались с новым текстом
-  contractPoints.value = [];
-  await nextTick();
+  // Редакторы пунктов сами подхватывают новый текст — пустой список не нужен
   contractPoints.value = clonePlain(source);
 };
 

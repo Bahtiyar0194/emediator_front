@@ -220,7 +220,8 @@ const { t } = useI18n();
 // Текст пунктов виден только у произвольного соглашения и у соглашения по своему шаблону
 const TEXT_COMPONENTS = ["arbitary", "custom"];
 
-const undoState = ref(null);
+// Снимок не меняется и не отображается (кроме сообщения) — глубокая реактивность не нужна
+const undoState = shallowRef(null);
 
 const clonePlain = (value) => JSON.parse(JSON.stringify(value ?? null));
 
@@ -269,9 +270,7 @@ const undoReplace = async () => {
   docData.value.agreement_lang = snapshot.lang;
   Object.assign(docData.value.custom_template, snapshot.template);
 
-  // Сбрасываем и ждём один рендер, чтобы редакторы пунктов перемонтировались с прежним текстом
-  points.value = [];
-  await nextTick();
+  // Редакторы пунктов сами подхватывают прежний текст — пустой список не нужен
   points.value = snapshot.points;
 };
 

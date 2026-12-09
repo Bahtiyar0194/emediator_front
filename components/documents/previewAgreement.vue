@@ -6,7 +6,7 @@
         <i class="pi pi-eye text-corp" aria-hidden="true"></i>
         {{ $t(`pages.documents.${doctype}.header_preview`) }}
       </summary>
-      <div class="header-preview-body" v-html="sanitize(previewDocument)"></div>
+      <div class="header-preview-body" v-html="safeHtml"></div>
     </details>
   </div>
 </template>
@@ -31,4 +31,7 @@ const props = defineProps({
 const previewDocument = props.doctype === "contract"
   ? inject("contractPreviewDocument", ref(""))
   : inject("previewDocument", ref(""));
+
+// Очищаем один раз при изменении шапки, а не при каждой перерисовке (sanitize-html тяжёлый)
+const safeHtml = computed(() => sanitize(previewDocument.value || ""));
 </script>
