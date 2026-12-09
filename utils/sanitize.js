@@ -27,6 +27,11 @@ export function sanitize(input) {
             "pre",
             "img",
             "table",
+            // Таблицы из редактора: объединённые ячейки и ширина колонок
+            "thead",
+            "tbody",
+            "colgroup",
+            "col",
             "tr",
             "th",
             "td"
@@ -38,6 +43,8 @@ export function sanitize(input) {
                 "background-color": [/^#[0-9a-fA-F]{3,6}$/, /^rgb\(/, /^rgba\(/],
                 "text-align": [/^left$/, /^right$/, /^center$/, /^justify$/],
                 "font-size": [/^\d+(?:px|em|rem|%)$/],
+                width: [/^\d+(?:\.\d+)?(?:px|%)$/],
+                "min-width": [/^\d+(?:\.\d+)?px$/],
             },
         },
         allowedAttributes: {
@@ -46,7 +53,16 @@ export function sanitize(input) {
             span: ["class", "style"],
             p: ["style"],
             div: ["style"],
-            table: ["style", "width"]
+            table: ["style", "width"],
+            col: ["style"],
+            td: ["colspan", "rowspan", "colwidth", "style"],
+            th: ["colspan", "rowspan", "colwidth", "style"],
+            h1: ["style"],
+            h2: ["style"],
+            h3: ["style"],
+            h4: ["style"],
+            h5: ["style"],
+            h6: ["style"]
         },
 
         allowedIframeHostnames: ["www.youtube.com"],

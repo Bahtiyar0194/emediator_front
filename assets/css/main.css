@@ -4135,6 +4135,19 @@ select.error:has(option:checked:disabled) {
 .ProseMirror table p {
   user-select: text;
 }
+
+/* Текст пункта до первого клика (textEditor.vue): выглядит как редактор, но редактора нет.
+   Переносы — как у ProseMirror, пустой абзац держит строку, как в редакторе */
+.point-preview{
+  cursor: text;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  outline: none;
+}
+
+.point-preview p:empty::before{
+  content: "b";
+}
 /* ===== Выбор типа соглашения (agreementForm.vue) ===== */
 .type-list{
     @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3;
