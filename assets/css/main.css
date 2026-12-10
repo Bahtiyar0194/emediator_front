@@ -2805,7 +2805,52 @@ select.error:has(option:checked:disabled) {
 
 /* ===== Отчёты (pages/dashboard/reports) ===== */
 .report-month{
-    @apply w-full sm:w-64;
+    @apply flex-1 sm:flex-none sm:w-64;
+}
+
+/* Новый месяц грузится: прежние цифры приглушены, рядом с выбором — индикатор */
+.report-body{
+    transition: opacity 0.15s ease;
+}
+
+.report-body.loading{
+    @apply pointer-events-none;
+    opacity: 0.5;
+}
+
+.report-updating{
+    @apply inline-flex items-center gap-1.5 text-sm whitespace-nowrap;
+    color: var(--text-muted);
+}
+
+/* Медиаторы: таблица — с планшета, карточки — на телефоне */
+.report-table{
+    @apply hidden sm:flex;
+}
+
+.report-cards{
+    @apply flex flex-col gap-2 list-none p-0 m-0 sm:hidden;
+}
+
+.report-card{
+    @apply flex flex-col gap-2 p-3 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.report-card-stats{
+    @apply flex flex-wrap gap-x-4 gap-y-1 mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+.report-card-stats b{
+    @apply font-semibold tabular-nums;
+    color: var(--text-color);
+}
+
+.report-card.report-row-idle,
+.report-card.report-row-idle .report-card-stats b{
+    color: var(--text-muted);
 }
 
 .report-kpis{
@@ -2913,6 +2958,17 @@ select.error:has(option:checked:disabled) {
     opacity: 1;
 }
 
+/* Месяц ещё идёт — столбец неполный: штриховка под 45° вместо сплошной заливки */
+.month-chart-col.partial .month-chart-bar{
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+        45deg,
+        var(--accent-color) 0 3px,
+        transparent 3px 6px
+    );
+    box-shadow: inset 0 0 0 1.5px var(--accent-color);
+}
+
 .month-chart-value{
     @apply absolute left-1/2 -translate-x-1/2 text-xs font-semibold tabular-nums;
     color: var(--text-color);
@@ -2968,7 +3024,8 @@ select.error:has(option:checked:disabled) {
 
 @media (prefers-reduced-motion: reduce){
     .month-chart-bar,
-    .month-chart-tip{
+    .month-chart-tip,
+    .report-body{
         transition: none;
     }
 }

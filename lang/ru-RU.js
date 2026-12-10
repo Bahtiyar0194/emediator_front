@@ -340,9 +340,14 @@ export default {
             month: 'Месяц',
             of: 'из {total}',
             load_error: 'Не удалось загрузить отчёт.',
+            updating: 'Обновляем…',
+            in_progress: 'Месяц ещё идёт — данные на {date}. Сравнение — с тем же периодом прошлого месяца.',
             kpi: {
                 signed: 'Медиации за месяц',
                 vs_prev: '{delta} к прошлому месяцу',
+                vs_same_period: '{delta} к тому же периоду прошлого месяца',
+                equal_prev: 'Как в прошлом месяце',
+                equal_same_period: 'Как за тот же период прошлого месяца',
                 created: 'Создано соглашений: {count}',
                 active: 'Активные медиаторы',
                 active_hint: 'Провели хотя бы одну медиацию за месяц',
@@ -355,6 +360,7 @@ export default {
             chart: {
                 title: 'Медиации по месяцам',
                 as_table: 'Показать таблицей',
+                partial: 'месяц ещё идёт',
                 month: 'Месяц',
                 signed: 'Медиаций',
                 active: 'Активных медиаторов',
@@ -380,6 +386,9 @@ export default {
                 since: 'В системе с',
                 not_in_registry: 'не в реестре',
                 empty: 'Нет медиаторов для показа.',
+                download: 'Скачать CSV',
+                download_error: 'Не удалось скачать файл',
+                agreements: 'Соглашения медиатора',
             },
         },
         users: {
@@ -602,6 +611,8 @@ export default {
                 },
                 list_title: 'Соглашения',
                 quick_filter_off: 'Снять быстрый фильтр',
+                mediator_filter: 'Медиатор: {name}',
+                mediator_filter_off: 'Снять фильтр по медиатору',
                 status_hint: 'Сначала стороны и медиатор подписывают договор медиации, затем — медиативное соглашение. Поэтому у каждой строки два статуса.',
                 needs_my_signature: 'Ждёт вашей подписи',
                 close_confirm: {

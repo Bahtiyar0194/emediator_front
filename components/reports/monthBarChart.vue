@@ -15,7 +15,7 @@
           :key="item.month"
           type="button"
           class="month-chart-col"
-          :class="{ selected: item.month === selected }"
+          :class="{ selected: item.month === selected, partial: item.partial }"
           :aria-pressed="item.month === selected ? 'true' : 'false'"
           :aria-label="describe(item)"
           @click="emit('select', item.month)"
@@ -54,7 +54,10 @@
           </thead>
           <tbody>
             <tr v-for="item in [...items].reverse()" :key="item.month">
-              <td>{{ formatMonth(item.month, locale) }}</td>
+              <td>
+                {{ formatMonth(item.month, locale) }}
+                <span v-if="item.partial && partialLabel" class="text-xs text-inactive">({{ partialLabel }})</span>
+              </td>
               <td v-for="column in columns" :key="column.key" class="tabular-nums">{{ item[column.key] }}</td>
             </tr>
           </tbody>
@@ -96,6 +99,11 @@ const props = defineProps({
     type: String,
     default: "ru",
   },
+  // Подпись неполного месяца (месяц ещё идёт): столбец со штриховкой
+  partialLabel: {
+    type: String,
+    default: "",
+  },
   height: {
     type: Number,
     default: 180,
@@ -119,9 +127,12 @@ const barHeight = (item) => {
   return Math.max(2, (value / scaleMax.value) * 100);
 };
 
-// «Ноябрь 2026: медиаций — 9, активных медиаторов — 4»
-const describe = (item) =>
-  `${formatMonth(item.month, props.locale)}: ${props.columns
+// «Ноябрь 2026: медиаций — 9, активных медиаторов — 4» (+ «месяц ещё идёт»)
+const describe = (item) => {
+  const partial = item.partial && props.partialLabel ? ` (${props.partialLabel})` : "";
+
+  return `${formatMonth(item.month, props.locale)}${partial}: ${props.columns
     .map((column) => `${column.label.toLowerCase()} — ${item[column.key]}`)
     .join(", ")}`;
+};
 </script>

@@ -63,6 +63,23 @@
         </div>
       </div>
 
+      <!-- Соглашения одного медиатора (переход из отчёта для администратора) -->
+      <div v-if="mediatorFilter" class="col-span-12">
+        <span class="filter-chip">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          {{ $t("pages.documents.agreement.mediator_filter", { name: mediatorFilterName || mediatorFilter }) }}
+          <button
+            type="button"
+            class="filter-chip-remove"
+            :aria-label="$t('pages.documents.agreement.mediator_filter_off')"
+            :title="$t('pages.documents.agreement.mediator_filter_off')"
+            @click="clearMediatorFilter"
+          >
+            <i class="pi pi-times"></i>
+          </button>
+        </span>
+      </div>
+
       <!-- Включён быстрый фильтр из блока «Требует действия» — видно и легко снять -->
       <div v-if="actionFilter" class="col-span-12">
         <span class="filter-chip">
@@ -790,6 +807,10 @@ const summary = ref({
 });
 const actionFilter = ref(null);
 
+// Соглашения одного медиатора — из отчёта (?mediator=id&mname=ФИО); сервер учитывает только у администратора
+const mediatorFilter = ref(null);
+const mediatorFilterName = ref("");
+
 const summaryCards = computed(() => [
   {
     key: "awaiting_my_signature",
@@ -867,6 +888,8 @@ const syncListQuery = () => {
   router.replace({
     query: queryWith({
       filter: actionFilter.value,
+      mediator: mediatorFilter.value,
+      mname: mediatorFilter.value ? mediatorFilterName.value : null,
       sort: defaultSort ? null : sortKey.value,
       dir: defaultSort ? null : sortDirection.value,
     }),
@@ -877,6 +900,11 @@ const readListQuery = () => {
   const filter = route.query.filter;
   if (["awaiting_my_signature", "awaiting_others", "completed"].includes(filter)) {
     actionFilter.value = filter;
+  }
+
+  if (typeof route.query.mediator === "string" && /^\d+$/.test(route.query.mediator)) {
+    mediatorFilter.value = route.query.mediator;
+    mediatorFilterName.value = typeof route.query.mname === "string" ? route.query.mname : "";
   }
 
   const sort = route.query.sort;
@@ -928,6 +956,12 @@ watch(
     }
   },
 );
+
+const clearMediatorFilter = () => {
+  mediatorFilter.value = null;
+  mediatorFilterName.value = "";
+  getAgreements();
+};
 
 // Повторный клик по активной карточке снимает быстрый фильтр
 const toggleActionFilter = (key) => {
@@ -1806,10 +1840,14 @@ const getAgreements = async (url, { silent = false } = {}) => {
   activeFiltersCount.value = [...formData.values()].filter(
     (value) => String(value).trim() !== "",
   ).length;
-  const filterActive = activeFiltersCount.value > 0 || !!actionFilter.value;
+  const filterActive = activeFiltersCount.value > 0 || !!actionFilter.value || !!mediatorFilter.value;
 
   if (actionFilter.value) {
     formData.append("action_filter", actionFilter.value);
+  }
+
+  if (mediatorFilter.value) {
+    formData.append("mediator_id", mediatorFilter.value);
   }
 
   formData.append("per_page", perPage.value);
@@ -2369,6 +2407,8 @@ const resetAgreementSearchFilter = () => {
 // «Ничего не найдено»: сбросить и панель фильтров, и быстрый фильтр
 const resetAllFilters = () => {
   actionFilter.value = null;
+  mediatorFilter.value = null;
+  mediatorFilterName.value = "";
   resetAgreementSearchFilter();
 };
 
@@ -2377,7 +2417,7 @@ const applyFilter = () => getAgreements();
 const debounceSearch = debounceHandler(() => getAgreements(), 500);
 const debounceAgreements = debounceHandler(() => getAgreements(), 300);
 
-watch([actionFilter, sortKey, sortDirection], syncListQuery);
+watch([actionFilter, mediatorFilter, sortKey, sortDirection], syncListQuery);
 
 /* ---------- Возврат из приложения eGov после подписи (/dashboard?d=ключ) ---------- */
 
