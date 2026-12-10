@@ -52,6 +52,11 @@
                 {{ $t("pages.documents.view.access_denied") }}
               </p>
             </alert>
+            <!-- Кто вошёл — частая причина отказа: вошли не тем ключом -->
+            <p v-if="authUserName" class="mb-0 text-sm text-inactive">
+              <i class="pi pi-user mr-1" aria-hidden="true"></i>
+              {{ $t("pages.documents.view.logged_in_as", { name: authUserName }) }}
+            </p>
             <div class="flex flex-wrap gap-2">
               <nuxt-link to="/dashboard" class="btn btn-primary">
                 <i class="pi pi-home"></i>
@@ -85,42 +90,27 @@
               </p>
             </alert>
 
-            <form v-else class="flex flex-col gap-3" novalidate @submit.prevent="submitPhone">
-              <p :id="`${uid}-hint`" class="field-hint">
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <!-- Согласие — до кнопки: сначала соглашаются, затем открывают.
+                 Введены все 4 цифры и согласие есть — документ открывается сразу -->
+            <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submitPhone">
+              <p :id="`${uid}-hint`" class="field-hint justify-center text-center">
                 {{ $t("pages.documents.view.phone_hint") }}
               </p>
 
-              <div class="doc-gate-row">
-                <div class="form-group-border active w-full">
-                  <i class="pi pi-mobile" aria-hidden="true"></i>
-                  <input
-                    :id="`${uid}-phone`"
-                    ref="phoneInput"
-                    v-model="lastFourNumber"
-                    v-mask="'####'"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    placeholder=" "
-                    :aria-invalid="phoneError ? 'true' : null"
-                    :aria-describedby="phoneError ? `${uid}-hint ${uid}-error` : `${uid}-hint`"
-                  />
-                  <label :for="`${uid}-phone`">{{ $t("pages.documents.view.phone_label") }}</label>
-                </div>
+              <otpInput
+                ref="phoneInput"
+                v-model="lastFourNumber"
+                :id="`${uid}-phone`"
+                :length="4"
+                keepLastOnPaste
+                :label="$t('pages.documents.view.phone_label')"
+                :invalid="Boolean(phoneError)"
+                :describedby="phoneError ? `${uid}-hint ${uid}-error` : `${uid}-hint`"
+                :disabled="checking"
+                @complete="onPhoneComplete"
+              />
 
-                <button
-                  type="submit"
-                  class="btn btn-primary"
-                  :aria-label="$t('pages.documents.view.open')"
-                  :title="$t('pages.documents.view.open')"
-                  :disabled="checking"
-                >
-                  <i class="pi pi-arrow-right"></i>
-                </button>
-              </div>
-
-              <p v-if="phoneError" :id="`${uid}-error`" class="sign-consent-error mt-0" role="alert">
+              <p v-if="phoneError" :id="`${uid}-error`" class="sign-consent-error justify-center text-center mt-0" role="alert">
                 <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
                 {{ phoneError }}
               </p>
@@ -154,6 +144,11 @@
                   {{ $t("pages.auth.sign.consent_required") }}
                 </p>
               </div>
+
+              <button type="submit" class="btn btn-primary w-full justify-center" :disabled="checking">
+                <i class="pi" :class="checking ? 'pi-spin pi-spinner' : 'pi-file'"></i>
+                {{ $t("pages.documents.view.open") }}
+              </button>
             </form>
           </template>
         </div>
@@ -192,15 +187,31 @@
         <button
           v-if="pdfBytes"
           type="button"
-          class="btn btn-outline-danger"
+          class="btn btn-primary"
           @click="downloadPdf"
         >
           <i class="pi pi-download"></i>
           {{ $t("download_pdf") }}
         </button>
+        <!-- Участнику, открывшему документ по телефону, — вход в кабинет -->
+        <nuxt-link v-if="!authUser" :to="authLink" class="btn btn-light">
+          <i class="pi pi-sign-in"></i>
+          {{ $t("pages.documents.view.login") }}
+        </nuxt-link>
         <selectLocale />
       </div>
     </header>
+
+    <!-- Подписан всеми — прямо говорим, что документ подлинный и подписи зарегистрированы -->
+    <div v-if="allSigned" class="doc-verified" role="status">
+      <i class="pi pi-verified" aria-hidden="true"></i>
+      <div class="min-w-0">
+        <p class="doc-verified-title">{{ $t("pages.documents.view.verified_title") }}</p>
+        <p class="doc-verified-text">
+          {{ $t("pages.documents.view.verified_text", { date: lastSignedDate }) }}
+        </p>
+      </div>
+    </div>
 
     <div class="custom-grid">
       <div class="col-span-12 lg:col-span-8">
@@ -209,6 +220,10 @@
           <div v-if="!doc.signed_file" class="doc-notice">
             <i class="pi pi-clock" aria-hidden="true"></i>
             <p class="mb-0">{{ $t("pages.documents.view.not_signed") }}</p>
+            <!-- Кого ждём — на телефоне карточки подписантов ниже экрана -->
+            <p v-if="waitingNames" class="mb-0 text-sm">
+              {{ $t("pages.documents.tab.status.waiting", { names: waitingNames }) }}
+            </p>
           </div>
 
           <div v-else-if="pdfError" class="doc-notice">
@@ -227,16 +242,15 @@
               :showPendingText="true"
               :pendingText="$t('pages.documents.view.loading')"
             />
-            <!-- Высота PDF от экрана: на телефоне ниже, чтобы стороны были рядом;
-                 на десктопе — почти во весь экран -->
+            <!-- На десктопе PDF почти во весь экран со своей прокруткой; на телефоне —
+                 без неё (doc-scroll): листается вся страница, без прокрутки внутри прокрутки -->
             <client-only>
-              <div
-                class="[--doc-viewer-h:60dvh] lg:[--doc-viewer-h:max(300px,calc(100dvh_-_180px))] min-h-[300px]"
-              >
+              <div class="lg:[--doc-viewer-h:max(300px,calc(100dvh_-_180px))] min-h-[300px]">
                 <scrollFadeContainer
                   v-if="pdfData"
                   :maxHeight="'var(--doc-viewer-h)'"
                   :fadeSize="80"
+                  class="doc-scroll"
                 >
                   <PdfViewer :source="pdfData" />
                 </scrollFadeContainer>
@@ -247,13 +261,9 @@
       </div>
 
       <div class="col-span-12 lg:col-span-4">
-        <ul class="list-group !px-6 !py-4">
-          <li>
-            <h2 class="text-inactive text-xl mb-0">
-              {{ $t("pages.documents.parties") }}:
-              <b>{{ doc.parties.length }}</b>
-            </h2>
-          </li>
+        <!-- Заголовок — над списком, а не первым его пунктом; сколько подписали — в шапке -->
+        <h2 class="doc-signers-title">{{ $t("pages.documents.view.signers") }}</h2>
+        <ul class="sign-card-list">
           <userSignCard
             v-for="(party, partyIndex) in doc.parties"
             :key="partyIndex"
@@ -292,6 +302,8 @@ import selectLocale from "../components/ui/selectLocale.vue";
 import loader from "../components/ui/loader.vue";
 import alert from "../components/ui/alert.vue";
 import scrollFadeContainer from "../components/ui/scrollFadeContainer.vue";
+import otpInput from "../components/ui/otpInput.vue";
+import { signerNames } from "../utils/signers";
 import userSignCard from "../components/documents/userSignCard.vue";
 import modal from "../components/ui/modal.vue";
 import content from "../components/privacy-policy/content.vue";
@@ -362,6 +374,33 @@ const signedCount = computed(
   () => doc.value?.parties.filter((party) => party.is_signed).length || 0,
 );
 
+const allSigned = computed(
+  () => Boolean(doc.value?.parties.length) && signedCount.value === doc.value.parties.length,
+);
+
+const dateLocale = () => (localeProperties.value.code === "kk" ? "kk-KZ" : "ru-RU");
+
+// Дата последней подписи — когда документ стал подписан всеми
+const lastSignedDate = computed(() => {
+  const last = (doc.value?.parties || []).map((party) => party.signed_at).filter(Boolean).sort().pop();
+  const date = last ? new Date(last) : null;
+
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(dateLocale()) : "";
+});
+
+// Кого ждём, пока документ подписан не всеми
+const waitingNames = computed(() =>
+  signerNames(
+    (doc.value?.parties || []).filter((party) => !party.is_signed),
+    (count) => t("pages.documents.tab.status.and_more", { count }),
+  ),
+);
+
+// Кто вошёл — для объяснения отказа в доступе
+const authUserName = computed(() =>
+  [authUser.value?.last_name, authUser.value?.first_name].filter(Boolean).join(" "),
+);
+
 useHead({
   title: computed(() => (state.value === "view" ? documentTitle.value : t("pages.documents.view.title"))),
   meta: [{ name: "description", content: computed(() => t("site.description")) }],
@@ -406,6 +445,8 @@ const loadDocument = async (phone = "") => {
         status === 422
           ? t("pages.documents.view.phone_format")
           : t("pages.documents.view.wrong_phone", { left: data.attempts_left });
+      // Неверные цифры — очищаем ячейки, чтобы сразу ввести заново
+      lastFourNumber.value = "";
       focusPhone();
     } else if (status === 423) {
       state.value = "gate";
@@ -436,9 +477,15 @@ watch(accept, (value) => {
   if (value) consentMissing.value = false;
 });
 
-watch(lastFourNumber, () => {
-  phoneError.value = null;
+// Начали вводить заново — прежняя ошибка уже не о них (очистка после ошибки её не стирает)
+watch(lastFourNumber, (value) => {
+  if (value) phoneError.value = null;
 });
+
+// Все 4 цифры введены: согласие есть — открываем сразу, нет — ждём галочку и кнопку
+const onPhoneComplete = () => {
+  if (accept.value) submitPhone();
+};
 
 const submitPhone = async () => {
   if (checking.value) return;

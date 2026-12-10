@@ -128,6 +128,7 @@ import scrollFadeContainer from "../../ui/scrollFadeContainer.vue";
 // Просмотр PDF — отдельным файлом, только когда документ открыли (pdf.js ~2,7 МБ)
 import { PdfViewer, loadPdfViewer } from "../../../utils/pdfViewer";
 import loader from "../../ui/loader.vue";
+import { signerOf, signerNames } from "../../../utils/signers";
 import alert from "../../ui/alert.vue";
 
 const { $axiosPlugin } = useNuxtApp();
@@ -206,39 +207,9 @@ const props = defineProps({
 
 /* ---------- Кто подписывает ---------- */
 
-// За сторону подписывает представитель, если он включён, иначе — сама сторона (как на сервере)
-const signerOf = (party) =>
-  party.data?.attorney?.includes === true && party.data.attorney.person
-    ? party.data.attorney.person
-    : party;
-
-// «Иванов И.» — коротко, для перечня в статусе (полные ФИО — в карточках ниже)
-const shortName = (person) =>
-  [person?.last_name, person?.first_name ? `${person.first_name[0]}.` : ""].filter(Boolean).join(" ");
-
-// Перечень подписантов: по одному на человека (представитель за двоих — один раз);
-// больше трёх — первые двое и «и ещё N»
-const NAMES_SHOWN = 2;
-
-const namesOf = (list) => {
-  const seen = new Set();
-  const names = [];
-
-  for (const party of list) {
-    const person = signerOf(party);
-    const id = person?.iin || shortName(person);
-    if (!id || seen.has(id)) continue;
-
-    seen.add(id);
-    names.push(shortName(person));
-  }
-
-  if (names.length <= NAMES_SHOWN + 1) return names.join(", ");
-
-  return `${names.slice(0, NAMES_SHOWN).join(", ")} ${t("pages.documents.tab.status.and_more", {
-    count: names.length - NAMES_SHOWN,
-  })}`;
-};
+// Перечень подписантов: «Иванов И., Петров П. и ещё 4»
+const namesOf = (list) =>
+  signerNames(list, (count) => t("pages.documents.tab.status.and_more", { count }));
 
 const isSigned = (party) => Boolean(party.sigex_sign_id);
 
