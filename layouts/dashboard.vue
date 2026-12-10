@@ -108,6 +108,12 @@ const dashboardMenu = [
     link: "/dashboard/users",
     roles: [1],
   },
+  {
+    title: "pages.reports.title",
+    icon: "pi pi-chart-bar",
+    link: "/dashboard/reports",
+    roles: [1, 2],
+  },
 ];
 
 const route = useRoute();

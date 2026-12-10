@@ -45,3 +45,19 @@ export const formatDateTime = (value, locale) => {
   const date = toDate(value);
   return date ? formatter("datetime", locale, DATE_TIME_OPTIONS).format(date) : "";
 };
+
+const MONTH_LONG_OPTIONS = { month: "long", year: "numeric" };
+const MONTH_SHORT_OPTIONS = { month: "short" };
+
+// «2026-11» → «Ноябрь 2026» (long) или «нояб.» (short). Месяц — с заглавной буквы
+export const formatMonth = (yearMonth, locale, style = "long") => {
+  const [year, month] = String(yearMonth || "").split("-").map(Number);
+  if (!year || !month) return "";
+
+  const date = new Date(year, month - 1, 1);
+  const text = style === "short"
+    ? formatter("month-short", locale, MONTH_SHORT_OPTIONS).format(date)
+    : formatter("month-long", locale, MONTH_LONG_OPTIONS).format(date);
+
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};

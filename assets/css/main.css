@@ -2803,6 +2803,176 @@ select.error:has(option:checked:disabled) {
     @apply text-2xl lg:text-3xl mb-0;
 }
 
+/* ===== Отчёты (pages/dashboard/reports) ===== */
+.report-month{
+    @apply w-full sm:w-64;
+}
+
+.report-kpis{
+    @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3;
+}
+
+.report-kpi{
+    @apply flex flex-col gap-1 p-4 rounded-2xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    box-shadow: var(--shadow-soft);
+}
+
+.report-kpi-label{
+    @apply mb-0 text-xs font-semibold uppercase tracking-wider;
+    color: var(--text-muted);
+}
+
+.report-kpi-value{
+    @apply mb-0 text-3xl font-semibold tabular-nums leading-tight;
+    color: var(--text-color);
+}
+
+.report-kpi-of{
+    @apply text-base font-medium;
+    color: var(--text-muted);
+}
+
+.report-kpi-sub{
+    @apply flex flex-col gap-0.5 mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+.report-kpi-delta{
+    @apply inline-flex items-center gap-1 font-medium;
+    color: var(--text-color);
+}
+
+.report-kpi-delta > .pi{
+    @apply text-xs;
+}
+
+.report-section-title{
+    @apply text-lg font-semibold mb-3;
+    color: var(--text-color);
+}
+
+/* Медиатор ещё не провёл ни одной медиации — строка приглушена */
+.report-row-idle > td{
+    color: var(--text-muted);
+}
+
+.report-tag{
+    @apply inline-block ml-1.5 px-2 py-0.5 rounded-full text-xs font-medium align-middle;
+    color: var(--text-muted);
+    background-color: var(--surface-muted);
+}
+
+/* ===== График по месяцам (components/reports/monthBarChart.vue) ===== */
+.month-chart-plot{
+    @apply relative;
+    height: var(--chart-h);
+}
+
+/* Верх шкалы — одна приглушённая линия */
+.month-chart-grid{
+    @apply absolute inset-x-0 top-5 border-t border-dashed pointer-events-none;
+    border-color: var(--border-strong);
+}
+
+.month-chart-grid-label{
+    @apply absolute -top-5 left-0 text-xs tabular-nums;
+    color: var(--text-muted);
+}
+
+/* Столбцы от базовой линии; место сверху — под подпись значения */
+.month-chart-bars{
+    @apply absolute inset-x-0 bottom-0 top-5 flex border-b;
+    border-color: var(--border-strong);
+}
+
+.month-chart-col{
+    @apply relative flex flex-1 items-end justify-center h-full p-0 bg-transparent border-0 cursor-pointer outline-none rounded-md;
+}
+
+.month-chart-col:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Тонкий столбец со скруглённым верхом; соседние разделены просветом */
+.month-chart-bar{
+    @apply block w-3/5 rounded-t;
+    max-width: 2.25rem;
+    background-color: var(--accent-color);
+    opacity: 0.4;
+    transition: opacity 0.15s ease;
+}
+
+.month-chart-col:hover .month-chart-bar,
+.month-chart-col:focus-visible .month-chart-bar{
+    opacity: 0.7;
+}
+
+.month-chart-col.selected .month-chart-bar{
+    opacity: 1;
+}
+
+.month-chart-value{
+    @apply absolute left-1/2 -translate-x-1/2 text-xs font-semibold tabular-nums;
+    color: var(--text-color);
+}
+
+/* Подсказка при наведении и фокусе: над столбцом, у краёв графика — к краю */
+.month-chart-tip{
+    @apply absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2.5 py-1.5 rounded-lg border text-xs whitespace-nowrap pointer-events-none z-10 invisible opacity-0;
+    color: var(--text-color);
+    background-color: var(--surface-elevated);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-soft);
+    transition: opacity 0.15s ease;
+}
+
+.month-chart-col:nth-child(-n+3) .month-chart-tip{
+    @apply left-0 translate-x-0;
+}
+
+.month-chart-col:nth-last-child(-n+3) .month-chart-tip{
+    @apply left-auto right-0 translate-x-0;
+}
+
+.month-chart-col:hover .month-chart-tip,
+.month-chart-col:focus-visible .month-chart-tip{
+    @apply visible opacity-100;
+}
+
+.month-chart-axis{
+    @apply flex mt-2;
+}
+
+.month-chart-axis > span{
+    @apply flex-1 text-center text-xs truncate;
+    color: var(--text-muted);
+}
+
+.month-chart-axis > span.selected{
+    @apply font-semibold;
+    color: var(--text-color);
+}
+
+/* На телефоне 12 подписей не помещаются — каждая вторая, выбранная видна всегда */
+@media (max-width: 639.98px){
+    .month-chart-axis > span:nth-child(even):not(.selected){
+        visibility: hidden;
+    }
+}
+
+.month-chart-table > summary{
+    @apply mt-3 text-sm font-medium cursor-pointer text-corp;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .month-chart-bar,
+    .month-chart-tip{
+        transition: none;
+    }
+}
+
 /* Включённый быстрый фильтр */
 .filter-chip{
     @apply inline-flex items-center gap-2 pl-3 pr-1 py-1 rounded-full text-sm font-medium;
