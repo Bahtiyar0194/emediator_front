@@ -298,6 +298,7 @@ import { useRoute } from "vue-router";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 // Просмотр PDF — отдельным файлом, только когда документ открыли (pdf.js ~2,7 МБ)
 import { PdfViewer, loadPdfViewer } from "../utils/pdfViewer";
+import { isChunkLoadError } from "../utils/chunkError";
 import selectLocale from "../components/ui/selectLocale.vue";
 import loader from "../components/ui/loader.vue";
 import alert from "../components/ui/alert.vue";
@@ -546,6 +547,12 @@ const loadPdf = async () => {
     pdfBytes.value = res.data.slice(0);
     pdfData.value = res.data;
   } catch (err) {
+    console.error("[document] PDF load failed:", err);
+
+    // Вкладка со старой сборкой (после выкладки): просмотрщик не подгрузится,
+    // пока страницу не перезагрузить. Защита от цикла — внутри reloadNuxtApp
+    if (isChunkLoadError(err)) reloadNuxtApp();
+
     pdfError.value =
       err?.response?.status === 429
         ? t("pages.documents.view.too_many")

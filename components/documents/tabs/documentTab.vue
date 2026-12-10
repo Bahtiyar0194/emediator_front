@@ -130,6 +130,7 @@ import { PdfViewer, loadPdfViewer } from "../../../utils/pdfViewer";
 import loader from "../../ui/loader.vue";
 import { signerOf, signerNames } from "../../../utils/signers";
 import alert from "../../ui/alert.vue";
+import { isChunkLoadError } from "../../../utils/chunkError";
 
 const { $axiosPlugin } = useNuxtApp();
 const config = useRuntimeConfig();
@@ -331,6 +332,15 @@ const loadPdf = async () => {
     pdfBytes.value = response.data.slice(0);
     pdfData.value = response.data;
   } catch (error) {
+    // Настоящая причина — в консоль, на экране — понятное сообщение
+    console.error("[documentTab] PDF load failed:", error);
+
+    // Просмотрщик не подгрузился, потому что вкладка открыта со старой сборкой
+    // (после выкладки): повтор не поможет — перезагружаем страницу. Открытое
+    // соглашение — в адресе (?open=…), окно откроется снова. Защита от цикла —
+    // внутри reloadNuxtApp: тот же адрес второй раз за 10 секунд не перезагружается
+    if (isChunkLoadError(error)) reloadNuxtApp();
+
     loadError.value = error?.response?.status === 403 ? "forbidden" : "failed";
   } finally {
     pending.value = false;
