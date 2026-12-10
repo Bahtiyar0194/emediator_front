@@ -238,7 +238,7 @@
                   :maxHeight="'var(--doc-viewer-h)'"
                   :fadeSize="80"
                 >
-                  <VuePdfEmbed :source="pdfData" />
+                  <PdfViewer :source="pdfData" />
                 </scrollFadeContainer>
               </div>
             </client-only>
@@ -285,7 +285,8 @@
 <script setup>
 import { useRoute } from "vue-router";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import VuePdfEmbed from "vue-pdf-embed";
+// Просмотр PDF — отдельным файлом, только когда документ открыли (pdf.js ~2,7 МБ)
+import { PdfViewer, loadPdfViewer } from "../utils/pdfViewer";
 import selectLocale from "../components/ui/selectLocale.vue";
 import loader from "../components/ui/loader.vue";
 import alert from "../components/ui/alert.vue";
@@ -477,13 +478,17 @@ const loadPdf = async () => {
   pdfData.value = null;
 
   try {
-    const res = await $axiosPlugin.get(
-      `${config.public.apiBase}/document/get_file/${doc.value.type}/signed/${uuid}`,
-      {
-        params: verifiedPhone.value ? { phone: verifiedPhone.value } : {},
-        responseType: "arraybuffer",
-      },
-    );
+    // Файл и просмотрщик грузятся параллельно — просмотрщик не добавляет ожидания
+    const [res] = await Promise.all([
+      $axiosPlugin.get(
+        `${config.public.apiBase}/document/get_file/${doc.value.type}/signed/${uuid}`,
+        {
+          params: verifiedPhone.value ? { phone: verifiedPhone.value } : {},
+          responseType: "arraybuffer",
+        },
+      ),
+      loadPdfViewer(),
+    ]);
 
     pdfBytes.value = res.data.slice(0);
     pdfData.value = res.data;

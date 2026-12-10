@@ -4100,6 +4100,21 @@ select.error:has(option:checked:disabled) {
     @apply overflow-hidden rounded-xl border-inactive;
 }
 
+/* Страница PDF (components/ui/pdfPages.vue): отступ — у места страницы, чтобы заглушка
+   до отрисовки занимала ровно столько же, сколько готовая страница */
+.pdf-page-slot{
+    margin-bottom: 20px;
+}
+
+.pdf-page-slot .vue-pdf-embed__page{
+    margin-bottom: 0;
+}
+
+.pdf-page-placeholder{
+    background-color: var(--surface-color);
+    box-shadow: 0 0 4px rgba(0,0,0,.15);
+}
+
 .vue-pdf-embed__page {
     margin-bottom: 20px;
     box-shadow: 0 0 4px rgba(0,0,0,.15);
