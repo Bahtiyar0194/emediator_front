@@ -1975,6 +1975,61 @@ select.error:has(option:checked:disabled) {
     @apply flex flex-wrap items-center gap-3;
 }
 
+/* Участие стороны в договоре медиации (partyCardHead.vue): плашка-переключатель.
+   Выключено — пунктир и приглушённый текст, включено — цвет акцента */
+.party-contract{
+    @apply relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-dashed text-sm font-medium cursor-pointer select-none;
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.party-contract:hover{
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.party-contract.on{
+    @apply border-solid font-semibold;
+    border-color: var(--accent-color);
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+}
+
+.party-contract:focus-within{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Сам чекбокс скрыт, но доступен с клавиатуры и экранному диктору */
+.party-contract-input{
+    @apply absolute w-px h-px opacity-0 pointer-events-none;
+}
+
+/* Договор подписан — состав сторон не меняется */
+.party-contract.locked{
+    @apply cursor-default opacity-70;
+}
+
+.party-contract.locked:hover{
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+}
+
+.party-contract.on.locked:hover{
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.party-contract-lock{
+    @apply text-xs;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .party-contract{
+        transition: none;
+    }
+}
+
 /* Индикатор внутри поля (поиск по ИИН в personFields.vue) — справа, поверх поля */
 .field-spinner{
     @apply absolute top-1/2 right-3 -translate-y-1/2 z-20 text-corp pointer-events-none;

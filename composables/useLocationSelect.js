@@ -1,19 +1,29 @@
-import { ref } from "vue";
+import { markRaw, ref, toRaw, watch } from "vue";
 
+// Выпадающие списки населённого пункта по дереву locations (область → район → …).
+// Дерево — справочник только для чтения: списки уровней не делаем реактивными
+// (markRaw), а путь к выбранному пункту ищем без прокси.
 export function useLocationSelect({
     treeRef,          // locations
-    modelRef,         // docData
+    modelRef,         // объект адреса { id, is_district, … }
 }) {
     const selections = ref([]);
 
+    const rawTree = () => toRaw(treeRef.value);
+    const rawList = (list) => markRaw(toRaw(list || []));
+
+    // id, который записал сам выбор в списках: на него watch ниже не реагирует —
+    // списки уже в нужном состоянии
+    let ownId;
+
     // 🔹 Инициализация первого уровня
     const init = () => {
-        const tree = treeRef.value;
+        const tree = rawTree();
         if (!Array.isArray(tree) || !tree.length) return;
 
         selections.value = [
             {
-                options: tree[0].childs || [],
+                options: rawList(tree[0].childs),
                 selectedId: "",
             },
         ];
@@ -36,37 +46,36 @@ export function useLocationSelect({
 
         if (selectedOption?.childs?.length) {
             selections.value.push({
-                options: selectedOption.childs,
+                options: rawList(selectedOption.childs),
                 selectedId: "",
             });
 
+            ownId = null;
             modelRef.value = {
                 ...modelRef.value,
                 id: null,
                 is_district: false,
             };
         } else {
+            ownId = selectedLevel.selectedId;
             modelRef.value = {
                 ...modelRef.value,
                 id: selectedLevel.selectedId,
-                is_district: selectedOption.location_type_slug === 'district',
+                is_district: selectedOption?.location_type_slug === 'district',
             };
         }
     };
 
-    // 🔹 Восстановление при редактировании
+    // 🔹 Восстановление при редактировании (и при подстановке адреса поиском по ИИН)
     let isRestoring = false;
 
     const restore = () => {
         if (isRestoring) return;
 
-        isRestoring = true;
-
         const targetId = modelRef.value?.id;
-        if (!targetId) {
-            isRestoring = false;
-            return;
-        }
+        if (!targetId) return;
+
+        isRestoring = true;
 
         const buildPath = (nodes, path = []) => {
             for (const node of nodes) {
@@ -84,23 +93,23 @@ export function useLocationSelect({
             return null;
         };
 
-        const root = treeRef.value?.[0]?.childs || [];
+        const root = rawTree()?.[0]?.childs || [];
         const path = buildPath(root);
         if (!path) {
             isRestoring = false;
             return;
         }
 
-        selections.value = [];
         let currentOptions = root;
 
-        path.forEach((node) => {
-            selections.value.push({
-                options: currentOptions,
+        selections.value = path.map((node) => {
+            const level = {
+                options: rawList(currentOptions),
                 selectedId: node.location_id,
-            });
+            };
 
             currentOptions = node.childs || [];
+            return level;
         });
 
         const lastNode = path[path.length - 1];
@@ -116,10 +125,15 @@ export function useLocationSelect({
         isRestoring = false;
     };
 
-    // 🔥 ВАЖНО: синхронизация при изменении model
+    // 🔥 ВАЖНО: синхронизация при изменении model — только если адрес поменяли извне
+    // (подставлен поиском по ИИН, форма сброшена). Свой выбор не перестраивает списки:
+    // иначе смена области после полного выбора сбрасывала бы её обратно
     watch(
         () => modelRef.value?.id,
         (val) => {
+            if (val === ownId) return;
+            ownId = undefined;
+
             if (!val) {
                 init();
             } else {
@@ -128,12 +142,13 @@ export function useLocationSelect({
         }
     );
 
-    // 🔥 ВАЖНО: синхронизация при смене дерева
+    // 🔥 ВАЖНО: синхронизация при смене дерева (в том числе первая загрузка)
     watch(
         () => treeRef.value,
         () => {
             init();
-        }
+        },
+        { immediate: true }
     );
 
     return {

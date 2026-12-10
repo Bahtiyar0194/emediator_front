@@ -4,88 +4,23 @@
     :class="{ removing: removing, 'party-card-new': highlight }"
     @animationend="onAnimationEnd"
   >
-    <!-- Шапка: номер стороны, краткая сводка, участие в договоре, удаление -->
-    <div class="party-card-head">
-      <button
-        type="button"
-        class="party-card-toggle"
-        :aria-expanded="collapsed ? 'false' : 'true'"
-        :aria-controls="`${uid}-body`"
-        :title="$t(collapsed ? 'pages.documents.party_card.expand' : 'pages.documents.party_card.collapse')"
-        @click="collapsed = !collapsed"
-      >
-        <i
-          class="pi pi-chevron-down party-card-chevron"
-          :class="{ collapsed: collapsed }"
-          aria-hidden="true"
-        ></i>
-        <span class="party-card-title">
-          {{ $t("pages.documents.party") }} {{ props.partyIndex + 1 }}
-        </span>
-        <span class="party-card-summary">{{ summary }}</span>
-        <span v-if="hasPartyErrors" class="party-card-error">
-          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-          {{ $t("pages.documents.party_card.has_errors") }}
-        </span>
-      </button>
+    <!-- Шапка: номер стороны, краткая сводка, участие в договоре, порядок, удаление -->
+    <partyCardHead
+      :party="party"
+      :partyIndex="props.partyIndex"
+      :partiesCount="docData.agreement_parties.length"
+      :collapsed="collapsed"
+      :hasErrors="hasPartyErrors"
+      :removing="removing"
+      :bodyId="`${uid}-body`"
+      @toggle="collapsed = !collapsed"
+      @delete="deleteParty()"
+    />
 
-      <div class="party-card-actions">
-        <!-- Участие в договоре медиации — на виду, а не в конце формы -->
-        <label
-          class="custom-checkbox"
-          :class="{ 'opacity-60 pointer-events-none': contractLocked }"
-          :title="contractLocked ? $t('pages.documents.contract.locked.short') : null"
-        >
-          <input
-            type="checkbox"
-            :disabled="contractLocked"
-            :aria-describedby="contractHintId"
-            v-model="party.data.contract.includes"
-          />
-          <span>{{ $t("pages.documents.contract.includes") }}</span>
-        </label>
-
-        <!-- Порядок сторон: от него зависят роли в тексте соглашения (Сторона-1, Сторона-2…) -->
-        <div v-if="moveParty && docData.agreement_parties.length > 1" class="party-card-order">
-          <button
-            ref="moveUpButton"
-            type="button"
-            class="btn btn-light btn-sm btn-square"
-            :disabled="props.partyIndex === 0 || removing"
-            :aria-label="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
-            :title="$t('pages.documents.party_card.move_up', { num: props.partyIndex + 1 })"
-            @click="move(-1)"
-          >
-            <i class="pi pi-arrow-up"></i>
-          </button>
-          <button
-            ref="moveDownButton"
-            type="button"
-            class="btn btn-light btn-sm btn-square"
-            :disabled="props.partyIndex === docData.agreement_parties.length - 1 || removing"
-            :aria-label="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
-            :title="$t('pages.documents.party_card.move_down', { num: props.partyIndex + 1 })"
-            @click="move(1)"
-          >
-            <i class="pi pi-arrow-down"></i>
-          </button>
-        </div>
-
-        <button
-          v-if="docData.agreement_parties.length > 2"
-          type="button"
-          class="btn btn-outline-danger btn-sm"
-          :disabled="removing"
-          @click="deleteParty()"
-        >
-          <i class="pi pi-trash"></i>
-          {{ $t("delete") }}
-        </button>
-      </div>
-    </div>
-
+    <!-- Тело монтируется при первом раскрытии и потом сохраняется (v-show):
+         свёрнутые при редактировании стороны не строят форму, пока их не откроют -->
     <div v-show="!collapsed" :id="`${uid}-body`" class="p-5">
-      <div class="custom-grid">
+      <div v-if="bodyMounted" class="custom-grid">
         <stepName :num="1" :title="$t('subject_type')" />
 
         <div class="col-span-12">
@@ -363,18 +298,13 @@
 </template>
 
 <script setup>
-import { computed, inject, nextTick, ref, toRefs, watch } from "vue";
+import { computed, inject, ref, toRefs, watch } from "vue";
 import stepName from "../ui/stepName.vue";
+import partyCardHead from "./partyCardHead.vue";
 import addressFields from "./addressFields.vue";
 import personFields from "./personFields.vue";
 import { useFieldError } from "../../composables/useFieldError";
 import { uniqueId } from "../../utils/uniqueId";
-
-// Договор уже подписан — состав его сторон не меняется
-const contractLocked = inject("contractLocked", ref(false));
-
-// Пояснение к галочке участия в договоре (выводит список сторон)
-const contractHintId = inject("contractHintId", null);
 
 const props = defineProps({
   errors: {
@@ -417,17 +347,11 @@ const props = defineProps({
     required: true,
   },
 
-  // Сторона добавлена кнопкой «Добавить сторону» — коротко подсветить её
-  highlightOnMount: {
-    type: Boolean,
-    default: false,
-  },
 });
 
 const { errors, locations, legalForms, posts, attorneyTypes, subjectTypes, docData } =
   toRefs(props);
 
-const { t } = useI18n();
 const uid = uniqueId("party");
 const { hasError, errorText } = useFieldError(errors);
 
@@ -458,15 +382,11 @@ const collapsed = computed({
   },
 });
 
-// «Иванов Иван · ИИН 900101300123»; у юрлица — название организации
-const summary = computed(() => {
-  const p = party.value;
-  const name = isLegal.value && p?.data?.company_name
-    ? p.data.company_name
-    : [p?.last_name, p?.first_name].filter(Boolean).join(" ");
-  const parts = [name, p?.iin ? `${t("form.iin.title")} ${p.iin}` : ""].filter(Boolean);
+// Тело карточки строим при первом раскрытии
+const bodyMounted = ref(!collapsed.value);
 
-  return parts.length ? parts.join(" · ") : t("pages.documents.party_card.not_filled");
+watch(collapsed, (value) => {
+  if (!value) bodyMounted.value = true;
 });
 
 const hasPartyErrors = computed(() => {
@@ -480,29 +400,12 @@ watch(hasPartyErrors, (value) => {
   if (value) collapsed.value = false;
 });
 
-/* ---------- Порядок сторон ---------- */
-
-const moveParty = inject("moveParty", null);
-const moveUpButton = ref(null);
-const moveDownButton = ref(null);
-
-// После перестановки фокус остаётся на той же кнопке (или на соседней, если эта стала недоступна),
-// чтобы с клавиатуры можно было двигать сторону дальше
-const move = async (direction) => {
-  if (!moveParty?.(party.value, direction)) return;
-
-  await nextTick();
-
-  const same = direction < 0 ? moveUpButton.value : moveDownButton.value;
-  const other = direction < 0 ? moveDownButton.value : moveUpButton.value;
-
-  (same && !same.disabled ? same : other)?.focus();
-};
-
 /* ---------- Подсветка новой стороны и удаление ---------- */
 
-// Значение берём один раз: подсветка нужна только в момент появления
-const highlight = ref(props.highlightOnMount);
+// Подсвечиваем только стороны, добавленные после открытия формы. Флаг списка читаем
+// один раз при создании карточки — он не реактивный, и его смена не перерисовывает карточки
+const isListMounted = inject("partyListMounted", () => false);
+const highlight = ref(isListMounted());
 const removing = ref(false);
 
 // Удаление: сначала анимация исчезновения, по её окончании — убираем сторону из списка.

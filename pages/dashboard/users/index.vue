@@ -843,22 +843,11 @@ const locationModel = computed({
 
 const {
   selections: locationSelections,
-  init: initLocation,
   onSelect: onSelectLocation,
 } = useLocationSelect({
   treeRef: locationsRef,
   modelRef: locationModel,
 });
-
-watch(
-  () => attributes.value?.locations,
-  (locations) => {
-    if (locations?.length) {
-      initLocation();
-    }
-  },
-  { immediate: true },
-);
 
 const showHideUserSearchFilter = () => {
   if (searchFilter.value === true) {

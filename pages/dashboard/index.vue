@@ -935,7 +935,9 @@ const toggleActionFilter = (key) => {
   getAgreements();
 };
 const currentAgreement = ref(null);
-const locations = ref([]);
+// Дерево населённых пунктов — справочник только для чтения и заменяется целиком:
+// без глубокой реактивности обход дерева при выборе адреса идёт без прокси
+const locations = shallowRef([]);
 const legalForms = ref([]);
 const posts = ref([]);
 const attorneyTypes = ref([]);

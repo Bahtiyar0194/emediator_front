@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { computed, toRef, watch } from "vue";
+import { computed, toRef } from "vue";
 import { useLocationSelect } from "../../composables/useLocationSelect";
 import { useFieldError } from "../../composables/useFieldError";
 import { uniqueId } from "../../utils/uniqueId";
@@ -158,26 +158,12 @@ const model = computed({
   set: (value) => emit("update:location", value),
 });
 
-const { selections, init, onSelect } = useLocationSelect({
+// Списки строятся при загрузке справочника и перестраиваются, только если адрес
+// поменяли не из них (подставлен поиском по ИИН) — это делает сам useLocationSelect
+const { selections, onSelect } = useLocationSelect({
   treeRef: toRef(props, "locations"),
   modelRef: model,
 });
-
-watch(() => props.locations, init, { immediate: true });
-
-// Адрес поменялся не из списков (подставлен поиском по ИИН) — перестраиваем списки.
-// Выбор в самих списках сюда не попадает: id совпадает с выбранным значением
-// последнего уровня или ещё не задан.
-watch(
-  () => props.location?.id,
-  (id) => {
-    const last = selections.value[selections.value.length - 1]?.selectedId;
-
-    if (id && id !== last) {
-      init();
-    }
-  },
-);
 
 const selectColumnClass = computed(() => {
   const count = selections.value.length;

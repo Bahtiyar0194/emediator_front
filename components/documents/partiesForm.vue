@@ -38,7 +38,6 @@
         v-for="(party, partyIndex) in docData.agreement_parties"
         :key="partyKey(party)"
         :partyIndex="partyIndex"
-        :highlightOnMount="listMounted"
         :errors="errors"
         :locations="locations"
         :legalForms="legalForms"
@@ -266,11 +265,13 @@ const moveParty = (party, direction) => {
 
 provide("moveParty", moveParty);
 
-// Подсвечиваем только стороны, добавленные после открытия формы,
-// а не все при каждом открытии
-const listMounted = ref(false);
+// Подсвечиваем только стороны, добавленные после открытия формы, а не все при каждом
+// открытии. Обычная переменная, не ref: её смена после монтирования не должна
+// перерисовывать все карточки — каждая читает флаг один раз при создании
+let listMounted = false;
+provide("partyListMounted", () => listMounted);
 
 onMounted(() => {
-  listMounted.value = true;
+  listMounted = true;
 });
 </script>
