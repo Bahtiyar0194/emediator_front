@@ -32,6 +32,6 @@ const previewDocument = props.doctype === "contract"
   ? inject("contractPreviewDocument", ref(""))
   : inject("previewDocument", ref(""));
 
-// Очищаем один раз при изменении шапки, а не при каждой перерисовке (sanitize-html тяжёлый)
+// Очищаем один раз при изменении шапки, а не при каждой перерисовке
 const safeHtml = computed(() => sanitize(previewDocument.value || ""));
 </script>
