@@ -1,36 +1,22 @@
 <template>
-  <div class="py-8" v-if="pending">
-    <loader
-      :className="'overlay !relative'"
-      :showPendingText="true"
-      :pendingText="$t('pages.documents.view.loading')"
-    />
-  </div>
-
-  <!-- Сбой загрузки — предлагаем повторить -->
-  <alert v-else-if="loadError === 'failed'" :className="'danger'">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="mb-0" role="alert">
-        <b>{{ $t("pages.documents.view.load_error") }}</b>
-      </p>
-      <button type="button" class="btn btn-sm btn-light" @click="loadPdf">
-        <i class="pi pi-refresh"></i>
-        {{ $t("pages.auth.sign.retry") }}
-      </button>
-    </div>
-  </alert>
-
-  <!-- На десктопе: PDF слева, справа сверху действия, под ними стороны.
-       На телефоне действия — над PDF, чтобы «Подписать» было сразу видно.
-       Нет доступа к тексту — вместо PDF спокойное пояснение, стороны и статус остаются -->
-  <!-- Высоты: PDF — от экрана; правая колонка на десктопе той же высоты и прокручивается сама,
-       на телефоне — без своей прокрутки, над PDF -->
-  <div
-    v-else-if="pdfData || noAccess"
-    class="custom-grid [--doc-viewer-h:55vh] lg:[--doc-viewer-h:max(300px,calc(80vh_-_140px))] [--doc-side-h:none] lg:[--doc-side-h:var(--doc-viewer-h)]"
-  >
+  <!-- На десктопе: PDF слева, справа сверху статус и действия, под ними подписанты
+       (правая колонка той же высоты, что PDF, и прокручивается сама).
+       На телефоне: статус и действия — сверху, чтобы «Подписать» было сразу видно,
+       затем PDF без своей прокрутки, подписанты — под ним.
+       Статус и подписанты известны сразу — PDF грузится только в своей области -->
+  <div class="custom-grid lg:[--doc-viewer-h:max(300px,calc(80vh_-_140px))]">
     <div class="col-span-12 lg:col-span-8 order-2 lg:order-1">
-      <div v-if="noAccess" class="doc-locked">
+      <!-- Файл ещё загружается -->
+      <div v-if="pending" class="doc-pdf-placeholder">
+        <loader
+          :className="'overlay !relative'"
+          :showPendingText="true"
+          :pendingText="$t('pages.documents.view.loading')"
+        />
+      </div>
+
+      <!-- Нет доступа к тексту — спокойное пояснение вместо PDF -->
+      <div v-else-if="noAccess" class="doc-locked">
         <span class="doc-locked-icon" aria-hidden="true">
           <i class="pi pi-lock"></i>
         </span>
@@ -38,91 +24,106 @@
         <p class="doc-locked-text">{{ $t(`pages.documents.tab.no_access.${props.type}.text`) }}</p>
       </div>
 
-      <client-only v-else>
+      <!-- Сбой загрузки — предлагаем повторить; статус и подписанты остаются на месте -->
+      <alert v-else-if="loadFailed" :className="'danger'">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="mb-0" role="alert">
+            <b>{{ $t("pages.documents.view.load_error") }}</b>
+          </p>
+          <button type="button" class="btn btn-sm btn-light" @click="loadPdf">
+            <i class="pi pi-refresh"></i>
+            {{ $t("pages.auth.sign.retry") }}
+          </button>
+        </div>
+      </alert>
+
+      <client-only v-else-if="pdfData">
         <div class="border-inactive !border-2 rounded-xl overflow-hidden">
-          <scrollFadeContainer :maxHeight="'var(--doc-viewer-h)'" :fadeSize="80">
+          <!-- На телефоне без своей прокрутки (doc-scroll): страница листается целиком,
+               без «ловушки» для пальца. Контейнер один и тот же — при смене раскладки
+               просмотрщик не пересоздаётся -->
+          <scrollFadeContainer :maxHeight="'var(--doc-viewer-h)'" :fadeSize="80" class="doc-scroll">
             <PdfViewer :source="pdfData" />
           </scrollFadeContainer>
         </div>
       </client-only>
     </div>
 
-    <!-- Состояние подписания, действия и стороны — одной колонкой с прокруткой -->
     <div class="col-span-12 lg:col-span-4 order-1 lg:order-2">
-      <scrollFadeContainer :maxHeight="'var(--doc-side-h)'" :fadeSize="40" class="doc-side">
-      <div class="doc-status" :class="statusInfo.className" role="status">
-        <i class="pi" :class="statusInfo.icon" aria-hidden="true"></i>
-        <div class="min-w-0">
-          <p class="doc-status-title">{{ statusInfo.title }}</p>
-          <p v-if="statusInfo.text" class="doc-status-text">{{ statusInfo.text }}</p>
+      <scrollFadeContainer :maxHeight="'var(--doc-viewer-h)'" :fadeSize="40" class="doc-side doc-scroll">
+        <div class="doc-status" :class="statusInfo.className" role="status">
+          <i class="pi" :class="statusInfo.icon" aria-hidden="true"></i>
+          <div class="min-w-0">
+            <p class="doc-status-title">{{ statusInfo.title }}</p>
+            <p v-if="statusInfo.text" class="doc-status-text">{{ statusInfo.text }}</p>
+          </div>
         </div>
-      </div>
 
-      <!-- Медиатор подписывает последним — после всех сторон -->
-      <p v-if="mediatorWaiting" class="field-hint mt-3">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
-        {{ $t("pages.documents.tab.mediator_last") }}
-      </p>
+        <!-- Свой договор медиации ещё не подписан — сначала его, затем соглашение -->
+        <p v-if="showContractFirstHint" class="field-hint mt-3">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ $t("pages.documents.tab.contract_first") }}
+        </p>
 
-      <!-- Соглашение подписывают после договора медиации -->
-      <p v-if="showContractFirstHint" class="field-hint mt-3">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
-        {{ $t("pages.documents.tab.contract_first") }}
-      </p>
+        <div class="btn-wrap mt-3">
+          <!-- Пока файл грузится — кнопка видна, но неактивна: подписывают прочитанный документ.
+               Файл не загрузился — подписывать нечего -->
+          <button
+            v-if="canSign && !loadFailed"
+            type="button"
+            class="btn btn-success"
+            :disabled="pending"
+            :aria-busy="pending ? 'true' : null"
+            @click="props.openSignModal(props.type)"
+          >
+            <i class="pi" :class="pending ? 'pi-spin pi-spinner' : 'pi-pen-to-square'"></i>
+            {{ $t("pages.documents.sign." + props.type) }}
+          </button>
 
-      <div class="btn-wrap mt-3">
-        <button
-          v-if="canSign"
-          type="button"
-          class="btn btn-success"
-          @click="props.openSignModal(props.type)"
-        >
-          <i class="pi pi-pen-to-square"></i>
-          {{ $t("pages.documents.sign." + props.type) }}
-        </button>
+          <!-- Проверить можно уже первую подпись, не дожидаясь всех -->
+          <button
+            v-if="canVerify && !noAccess"
+            type="button"
+            class="btn btn-light"
+            @click="props.openVerifySignModal(props.type)"
+          >
+            <i class="pi pi-verified"></i>
+            {{ $t("pages.documents.sign.verify.title") }}
+          </button>
 
-        <button
-          v-if="canVerify && !noAccess"
-          type="button"
-          class="btn btn-light"
-          @click="props.openVerifySignModal(props.type)"
-        >
-          <i class="pi pi-verified"></i>
-          {{ $t("pages.documents.sign.verify.title") }}
-        </button>
+          <button v-if="canEdit" type="button" class="btn btn-light" @click="props.openModal('edit')">
+            <i class="pi pi-pencil"></i>
+            {{ $t("edit") }}
+          </button>
 
-        <button v-if="canEdit" type="button" class="btn btn-light" @click="props.openModal('edit')">
-          <i class="pi pi-pencil"></i>
-          {{ $t("edit") }}
-        </button>
+          <button v-if="pdfBytes" type="button" class="btn btn-light" @click="downloadPdf">
+            <i class="pi pi-download"></i>
+            {{ $t("download_pdf") }}
+          </button>
+        </div>
 
-        <button v-if="pdfBytes" type="button" class="btn btn-light" @click="downloadPdf">
-          <i class="pi pi-download"></i>
-          {{ $t("download_pdf") }}
-        </button>
-      </div>
-
-      <h3 class="text-inactive text-base font-normal mt-6 mb-3">
-        {{ $t("pages.documents.parties") }}:
-        <b>{{ props.document.parties.length }}</b>
-      </h3>
-      <ul class="sign-card-list">
-        <userSignCard
-          v-for="(party, partyIndex) in props.document.parties"
-          :key="partyIndex"
-          :party="party"
-          :partyIndex="partyIndex"
-          :number="partyNumbers[partyIndex]"
+        <signPartiesList
+          v-if="isDesktop"
+          class="mt-6"
+          :parties="parties"
+          :partyNumbers="partyNumbers"
         />
-      </ul>
       </scrollFadeContainer>
     </div>
+
+    <!-- Телефон: подписанты — под документом, а не между статусом и PDF -->
+    <signPartiesList
+      v-if="!isDesktop"
+      class="col-span-12 order-3"
+      :parties="parties"
+      :partyNumbers="partyNumbers"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import userSignCard from "../userSignCard.vue";
+import signPartiesList from "../signPartiesList.vue";
 import scrollFadeContainer from "../../ui/scrollFadeContainer.vue";
 // Просмотр PDF — отдельным файлом, только когда документ открыли (pdf.js ~2,7 МБ)
 import { PdfViewer, loadPdfViewer } from "../../../utils/pdfViewer";
@@ -142,6 +143,17 @@ const pending = ref(true);
 // forbidden — нет доступа (403), failed — сбой загрузки
 const loadError = ref(null);
 const noAccess = computed(() => loadError.value === "forbidden");
+const loadFailed = computed(() => loadError.value === "failed");
+
+// Раскладка: десктоп (подписанты в правой колонке) или телефон (подписанты под PDF).
+// Прокрутку колонок переключает CSS (doc-scroll), здесь — только место списка подписантов.
+// Без matchMedia (SSR) — десктоп
+const isDesktop = ref(true);
+let desktopMedia = null;
+
+const syncLayout = () => {
+  isDesktop.value = Boolean(desktopMedia?.matches);
+};
 
 const props = defineProps({
   type: {
@@ -163,10 +175,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  // Для вкладки соглашения: договор медиации уже подписан всеми
-  contractSigned: {
-    type: Boolean,
-    default: true,
+  // Для вкладки соглашения: договор медиации этого соглашения (для подсказки
+  // «сначала подпишите договор», если в нём осталась подпись текущего пользователя)
+  contract: {
+    type: Object,
+    default: null,
   },
   // Название и дата для имени скачиваемого файла
   fileTitle: {
@@ -199,8 +212,33 @@ const signerOf = (party) =>
     ? party.data.attorney.person
     : party;
 
-const fullName = (person) =>
-  [person?.last_name, person?.first_name, person?.given_name].filter(Boolean).join(" ");
+// «Иванов И.» — коротко, для перечня в статусе (полные ФИО — в карточках ниже)
+const shortName = (person) =>
+  [person?.last_name, person?.first_name ? `${person.first_name[0]}.` : ""].filter(Boolean).join(" ");
+
+// Перечень подписантов: по одному на человека (представитель за двоих — один раз);
+// больше трёх — первые двое и «и ещё N»
+const NAMES_SHOWN = 2;
+
+const namesOf = (list) => {
+  const seen = new Set();
+  const names = [];
+
+  for (const party of list) {
+    const person = signerOf(party);
+    const id = person?.iin || shortName(person);
+    if (!id || seen.has(id)) continue;
+
+    seen.add(id);
+    names.push(shortName(person));
+  }
+
+  if (names.length <= NAMES_SHOWN + 1) return names.join(", ");
+
+  return `${names.slice(0, NAMES_SHOWN).join(", ")} ${t("pages.documents.tab.status.and_more", {
+    count: names.length - NAMES_SHOWN,
+  })}`;
+};
 
 const isSigned = (party) => Boolean(party.sigex_sign_id);
 
@@ -212,10 +250,10 @@ const partyNumbers = computed(() => {
   return parties.value.map((party) => (party.is_mediator === 1 ? null : ++count));
 });
 
+const isMine = (party) => Boolean(authUser.value?.iin) && signerOf(party).iin === authUser.value.iin;
+
 // Стороны, за которые подписывает текущий пользователь
-const myParties = computed(() =>
-  parties.value.filter((party) => authUser.value?.iin && signerOf(party).iin === authUser.value.iin),
-);
+const myParties = computed(() => parties.value.filter(isMine));
 
 const unsignedParties = computed(() => parties.value.filter((party) => !isSigned(party)));
 
@@ -237,14 +275,20 @@ const canSign = computed(
   () => !mediatorWaiting.value && myParties.value.some((party) => !isSigned(party)),
 );
 
-const canVerify = computed(() => parties.value.length > 0 && unsignedParties.value.length === 0);
+// Проверить подписи можно, как только есть хоть одна
+const canVerify = computed(() => parties.value.some(isSigned));
 
 const canEdit = computed(
   () => props.isInitiator && props.editable && unsignedParties.value.length > 0,
 );
 
+// Подсказка — только тому, у кого в договоре осталась своя подпись
+// (а не всем, пока договор не подписан полностью)
 const showContractFirstHint = computed(
-  () => props.type === "agreement" && !props.contractSigned && canSign.value,
+  () =>
+    props.type === "agreement" &&
+    canSign.value &&
+    (props.contract?.parties || []).some((party) => isMine(party) && !isSigned(party)),
 );
 
 const formatDay = (value) =>
@@ -252,10 +296,6 @@ const formatDay = (value) =>
 
 // Что сейчас с документом — для текущего пользователя
 const statusInfo = computed(() => {
-  const waiting = [...new Set(unsignedParties.value.map((party) => fullName(signerOf(party))))]
-    .filter(Boolean)
-    .join(", ");
-
   if (!unsignedParties.value.length) {
     return {
       icon: "pi-check-circle",
@@ -265,26 +305,27 @@ const statusInfo = computed(() => {
     };
   }
 
-  // Медиатор ждёт стороны — называем тех, кого ждём (без него самого)
+  // Медиатор ждёт стороны — когда сможет подписать и кого ждём (без него самого)
   if (mediatorWaiting.value) {
-    const others = [...new Set(othersUnsigned.value.map((party) => fullName(signerOf(party))))]
-      .filter(Boolean)
-      .join(", ");
-
     return {
       icon: "pi-clock",
       className: "",
       title: t("pages.documents.tab.status.mediator_last"),
-      text: t("pages.documents.tab.status.waiting", { names: others }),
+      text: t("pages.documents.tab.status.mediator_waiting", { names: namesOf(othersUnsigned.value) }),
     };
   }
 
+  // Нужна подпись — остальных, кто не подписал, называем без самого пользователя
   if (canSign.value) {
+    const others = unsignedParties.value.filter((party) => !isMine(party));
+
     return {
       icon: "pi-pen-to-square",
       className: "action",
       title: t("pages.documents.tab.status.your_turn"),
-      text: t("pages.documents.tab.status.waiting", { names: waiting }),
+      text: others.length
+        ? t("pages.documents.tab.status.others_waiting", { names: namesOf(others) })
+        : "",
     };
   }
 
@@ -296,7 +337,7 @@ const statusInfo = computed(() => {
     title: mySignedAt
       ? t("pages.documents.tab.status.you_signed", { date: formatDay(mySignedAt) })
       : t("pages.documents.tab.status.in_progress"),
-    text: t("pages.documents.tab.status.waiting", { names: waiting }),
+    text: t("pages.documents.tab.status.waiting", { names: namesOf(unsignedParties.value) }),
   };
 });
 
@@ -350,9 +391,19 @@ const downloadPdf = () => {
   }
 };
 
-onMounted(loadPdf);
+onMounted(() => {
+  desktopMedia = window.matchMedia?.("(min-width: 1024px)") || null;
+  syncLayout();
+  // Старый Safari (до 14) знает только addListener
+  if (desktopMedia?.addEventListener) desktopMedia.addEventListener("change", syncLayout);
+  else desktopMedia?.addListener?.(syncLayout);
+
+  loadPdf();
+});
 
 onBeforeUnmount(() => {
+  if (desktopMedia?.removeEventListener) desktopMedia.removeEventListener("change", syncLayout);
+  else desktopMedia?.removeListener?.(syncLayout);
   pdfData.value = null;
   pdfBytes.value = null;
 });

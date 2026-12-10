@@ -1163,6 +1163,24 @@ const signingBadge = (document) => {
   };
 };
 
+// Вкладка при открытии соглашения: где нужна подпись пользователя — сначала договор,
+// затем соглашение; подписывать нечего — соглашение (главный документ).
+// Индексы — по порядку в tabs_data: 0 — договор, 1 — соглашение
+const hasMyUnsigned = (document) => {
+  const iin = authUser.value?.iin;
+  if (!iin) return false;
+
+  return (document?.parties || []).some((p) => {
+    const signer = p.data?.attorney?.includes === true && p.data.attorney.person ? p.data.attorney.person : p;
+    return signer.iin === iin && !p.sigex_sign_id;
+  });
+};
+
+const preferredTabIndex = (data) => {
+  if (hasMyUnsigned(data?.contract)) return 0;
+  return 1;
+};
+
 const isInitiator = computed(
   () => authUser.value?.user_id === currentAgreement.value?.agreement?.initiator_id,
 );
@@ -1256,29 +1274,8 @@ const signingSummary = computed(() =>
     .filter(Boolean),
 );
 
+// Вкладки — в порядке подписания: сначала договор медиации, затем соглашение
 const tabs_data = computed(() => [
-  {
-    name: "agreement",
-    title: t("pages.documents.agreement.title"),
-    icon: canViewDocument(currentAgreement.value.agreement) ? "pi pi-file" : "pi pi-lock",
-    ...signingBadge(currentAgreement.value.agreement),
-    component: documentTab,
-    props: {
-      type: "agreement",
-      document: currentAgreement.value.agreement,
-      editable: !agreementFullySigned.value,
-      isInitiator: isInitiator.value,
-      contractSigned: contractFullySigned.value,
-      fileTitle:
-        currentAgreement.value.agreement.template_name ||
-        currentAgreement.value.agreement.agreement_type_name ||
-        "",
-      createdAt: currentAgreement.value.agreement.created_at || "",
-      openModal: requestEdit,
-      openSignModal,
-      openVerifySignModal,
-    },
-  },
   {
     name: "contract",
     title: t("pages.documents.contract.title"),
@@ -1297,6 +1294,29 @@ const tabs_data = computed(() => [
       openVerifySignModal,
     },
   },
+  {
+    name: "agreement",
+    title: t("pages.documents.agreement.title"),
+    icon: canViewDocument(currentAgreement.value.agreement) ? "pi pi-file" : "pi pi-lock",
+    ...signingBadge(currentAgreement.value.agreement),
+    component: documentTab,
+    props: {
+      type: "agreement",
+      document: currentAgreement.value.agreement,
+      editable: !agreementFullySigned.value,
+      isInitiator: isInitiator.value,
+      // Подсказка «сначала подпишите договор» — если в нём осталась подпись пользователя
+      contract: currentAgreement.value.contract,
+      fileTitle:
+        currentAgreement.value.agreement.template_name ||
+        currentAgreement.value.agreement.agreement_type_name ||
+        "",
+      createdAt: currentAgreement.value.agreement.created_at || "",
+      openModal: requestEdit,
+      openSignModal,
+      openVerifySignModal,
+    },
+  }
 ]);
 
 const openModal = (action) => {
@@ -1833,11 +1853,10 @@ const getAgreements = async (url, { silent = false } = {}) => {
 const getAgreement = async (uuid, { syncQuery = true } = {}) => {
   if (syncQuery) pushOpenQuery(uuid);
 
-  // Другое соглашение — открываем с первой вкладки; то же (перезагрузка после подписи) — оставляем
-  if (uuid !== lastAgreementUuid.value) {
-    agreementTabIndex.value = 0;
-    lastAgreementUuid.value = uuid;
-  }
+  // Другое соглашение — вкладку выбираем по данным (см. ниже); то же (перезагрузка
+  // после подписи) — остаёмся на открытой
+  const isOtherAgreement = uuid !== lastAgreementUuid.value;
+  lastAgreementUuid.value = uuid;
 
   agreementModalIsVisible.value = true;
   pendingModal.value = true;
@@ -1850,6 +1869,7 @@ const getAgreement = async (uuid, { syncQuery = true } = {}) => {
       // перемонтировались и заново загрузили PDF
       currentAgreement.value = null;
       await nextTick();
+      if (isOtherAgreement) agreementTabIndex.value = preferredTabIndex(response.data);
       currentAgreement.value = response.data;
       pendingModal.value = false;
     })

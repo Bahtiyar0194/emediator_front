@@ -2796,6 +2796,23 @@ select.error:has(option:checked:disabled) {
     @apply lg:pr-2;
 }
 
+/* PDF и правая колонка: своя прокрутка — только на десктопе. На телефоне всё
+   одной колонкой и листается страница: без прокрутки внутри прокрутки */
+@media (max-width: 1023.98px){
+    .doc-scroll{
+        max-height: none !important;
+        overflow: visible !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+    }
+}
+
+/* Место под PDF, пока файл загружается: та же высота, что у просмотрщика, — без скачка */
+.doc-pdf-placeholder{
+    @apply flex items-center justify-center min-h-[240px] lg:h-[var(--doc-viewer-h)] rounded-xl border-2;
+    border-color: var(--border-color);
+}
+
 /* Нет доступа к тексту документа — вместо PDF, спокойно, без «ошибки» */
 .doc-locked{
     @apply flex flex-col items-center justify-center gap-2 min-h-[240px] lg:h-[var(--doc-viewer-h)] p-6 rounded-xl border-2 border-dashed text-center;
