@@ -260,6 +260,7 @@
             :party="party"
             :partyIndex="partyIndex"
             :number="partyNumbers[partyIndex]"
+            :othersPending="othersPending"
           />
         </ul>
       </div>
@@ -351,6 +352,11 @@ const partyNumbers = computed(() => {
   let count = 0;
   return (doc.value?.parties || []).map((party) => (party.is_mediator === 1 ? null : ++count));
 });
+
+// Кто-то из сторон (не медиатор) ещё не подписал — медиатор подпишет после них
+const othersPending = computed(() =>
+  (doc.value?.parties || []).some((party) => party.is_mediator !== 1 && !party.is_signed),
+);
 
 const signedCount = computed(
   () => doc.value?.parties.filter((party) => party.is_signed).length || 0,

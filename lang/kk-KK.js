@@ -655,6 +655,10 @@ export default {
                 bin: 'БСН',
                 head: 'Басшы',
                 signed_by_attorney: 'Өкіл қол қойды',
+                waiting_attorney: 'Өкілдің қолы күтілуде',
+                signs: 'Тарап атынан қол қояды',
+                mediator_last: 'Соңғы болып қол қояды',
+                signed_at: '{date}, {time} қол қойылды',
             },
             tab: {
                 no_access: {
@@ -765,7 +769,6 @@ export default {
                 signed: 'Қол қойылды',
                 pending: 'Қол қоюы күтілуде',
                 status: 'Мәртебесі',
-                at: 'Қойылған уақыты',
                 sign_with_ncalayer: 'NCALayer арқылы қол қою',
                 sign_with_qr_code: 'QR код арқылы қол қою',
                 sign_with_app: 'eGov Mobile немесе eGov Business арқылы қол қою',

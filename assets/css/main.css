@@ -2956,10 +2956,18 @@ select.error:has(option:checked:disabled) {
   border-color: var(--sign-color);
 }
 
+/* «Вы» — у имени того, кто подписывает (стороны или её представителя) */
 .sign-card-me{
-  @apply shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold;
+  @apply inline-block ml-1.5 px-2 py-0.5 rounded-full text-xs font-semibold align-middle;
   background-color: var(--accent-soft);
   color: var(--accent-color);
+}
+
+/* Представитель подписывает за сторону — пометка в его блоке, пока подпись ожидается */
+.sign-card-signs{
+  @apply ml-auto px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap;
+  color: var(--sign-color);
+  background-color: var(--sign-soft);
 }
 
 /* Цветная полоса статуса слева */
@@ -2971,16 +2979,6 @@ select.error:has(option:checked:disabled) {
 
 .sign-card-head{
   @apply flex flex-wrap items-center gap-2 mb-2;
-}
-
-.sign-card-icon{
-  @apply flex shrink-0 items-center justify-center w-7 h-7 rounded-full;
-  color: var(--sign-color);
-  background-color: var(--sign-soft);
-}
-
-.sign-card-icon > i{
-  @apply text-xs font-bold;
 }
 
 /* Роль переносится, а не обрезается: казахские подписи бывают длинными */
@@ -3031,7 +3029,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .sign-card-sublabel{
-  @apply flex items-center gap-1.5 text-xs font-medium;
+  @apply flex flex-wrap items-center gap-1.5 text-xs font-medium;
   color: var(--text-muted);
 }
 

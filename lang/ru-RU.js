@@ -652,6 +652,10 @@ export default {
                 bin: 'БИН',
                 head: 'Руководитель',
                 signed_by_attorney: 'Подписал представитель',
+                waiting_attorney: 'Ждём подпись представителя',
+                signs: 'Подписывает за сторону',
+                mediator_last: 'Подпишет последним',
+                signed_at: 'Подписано {date} в {time}',
             },
             tab: {
                 no_access: {
@@ -760,7 +764,6 @@ export default {
                 signed: 'Подписано',
                 pending: 'Подпись ожидается',
                 status: 'Статус',
-                at: 'Дата и время подписания',
                 sign_with_ncalayer: 'Подписать через NCALayer',
                 sign_with_qr_code: 'Подписать через QR код',
                 sign_with_app: 'Подписать в eGov Mobile или eGov Business',

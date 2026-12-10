@@ -11,6 +11,7 @@
         :party="party"
         :partyIndex="partyIndex"
         :number="partyNumbers[partyIndex]"
+        :othersPending="othersPending"
       />
     </ul>
   </div>
@@ -33,4 +34,9 @@ const props = defineProps({
 });
 
 const signedCount = computed(() => props.parties.filter((party) => Boolean(party.sigex_sign_id)).length);
+
+// Кто-то из сторон (не медиатор) ещё не подписал — медиатор подпишет после них
+const othersPending = computed(() =>
+  props.parties.some((party) => party.is_mediator !== 1 && !party.sigex_sign_id),
+);
 </script>
