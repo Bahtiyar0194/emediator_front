@@ -48,6 +48,11 @@ const props = defineProps({
     isChecked: {
         type: Boolean,
         required: false
+    },
+    // Одна буква вместо двух — для маленьких и перекрывающихся аватаров (стопка сторон)
+    singleInitial: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -69,9 +74,12 @@ const wrapperStyle = computed(() => {
     };
 });
 
-const initials = computed(() =>
-    `${props.user?.last_name?.charAt(0) || ""}${props.user?.first_name?.charAt(0) || ""}`.toUpperCase()
-);
+const initials = computed(() => {
+    const last = props.user?.last_name?.charAt(0) || "";
+    const first = props.user?.first_name?.charAt(0) || "";
+
+    return (props.singleInitial ? last || first : `${last}${first}`).toUpperCase();
+});
 
 // Спокойные насыщенные цвета, на которых читается белый текст
 const AVATAR_COLORS = ["#3b82f6", "#8b5cf6", "#ec4899", "#f97316", "#14b8a6", "#22c55e", "#0ea5e9", "#6366f1"];

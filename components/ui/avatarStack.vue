@@ -8,7 +8,8 @@
       class="avatar-stack-item"
       :title="person.name"
     >
-      <userAvatar :padding="0" :className="sizeClass" :user="avatarUser(person)" />
+      <!-- Одна буква: соседний кружок закрывает край, вторая уходила под него -->
+      <userAvatar :padding="0" :className="sizeClass" :user="avatarUser(person)" single-initial />
     </span>
     <span v-if="hiddenCount > 0" class="avatar-stack-item avatar-stack-more" :class="sizeClass" :title="hiddenNames">
       +{{ hiddenCount }}

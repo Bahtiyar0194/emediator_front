@@ -100,9 +100,11 @@
       </td>
       <!-- Ход подписания: сначала договор медиации, затем соглашение — одной колонкой -->
       <td>
+        <!-- Всегда две строки «этап — статус»: одинаково в каждой строке таблицы,
+             что бы ни было написано в бейджах -->
         <div class="signing-steps">
-          <span class="signing-step">
-            <span class="signing-step-label">{{ $t("pages.documents.agreement.step_contract") }}</span>
+          <span class="signing-step-label">{{ $t("pages.documents.agreement.step_contract") }}</span>
+          <span>
             <span
               v-if="agreement.contract_status_name"
               class="status-badge"
@@ -111,9 +113,8 @@
               {{ agreement.contract_status_name }}
             </span>
           </span>
-          <i class="pi pi-angle-right signing-step-arrow" aria-hidden="true"></i>
-          <span class="signing-step">
-            <span class="signing-step-label">{{ $t("pages.documents.agreement.step_agreement") }}</span>
+          <span class="signing-step-label">{{ $t("pages.documents.agreement.step_agreement") }}</span>
+          <span>
             <span
               v-if="agreement.agreement_status_name"
               class="status-badge"

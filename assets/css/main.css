@@ -2826,22 +2826,14 @@ select.error:has(option:checked:disabled) {
     box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 3px var(--border-color);
 }
 
-/* Ход подписания: договор → соглашение, одной колонкой */
+/* Ход подписания: две строки «этап — статус», подписи выровнены в одну колонку */
 .signing-steps{
-    @apply flex flex-wrap items-center gap-x-2 gap-y-1.5;
-}
-
-.signing-step{
-    @apply inline-flex flex-col items-start gap-0.5;
+    @apply grid items-center gap-x-3 gap-y-1.5;
+    grid-template-columns: auto 1fr;
 }
 
 .signing-step-label{
-    @apply text-[11px] font-medium uppercase tracking-wider;
-    color: var(--text-muted);
-}
-
-.signing-step-arrow{
-    @apply text-xs self-end mb-1;
+    @apply text-[11px] font-medium uppercase tracking-wider whitespace-nowrap;
     color: var(--text-muted);
 }
 
