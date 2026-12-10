@@ -7,10 +7,16 @@
             </div>
         </template>
         <template v-else>
-            <div v-if="user.avatar"
-                :style="{ 'backgroundImage': 'url(' + config.public.apiBase + '/auth/get_avatar/' + props.user.avatar + ')' }"
-                class="user-avatar-inner bg-cover bg-no-repeat bg-center" :class="props.className ? props.className : ''">
-            </div>
+            <!-- Картинка, а не фон: у <img> есть ленивая загрузка — фото грузится, когда
+                 аватар подходит к экрану (в списке медиаторов их сотни, каждый — запрос к серверу).
+                 Не загрузилось — инициалы -->
+            <img v-if="user.avatar && !avatarFailed"
+                :src="avatarUrl"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="user-avatar-inner object-cover" :class="props.className ? props.className : ''"
+                @error="avatarFailed = true">
 
             <!-- Инициалы на цвете, который стабильно зависит от имени: у каждого свой -->
             <div v-else class="user-avatar-inner user-avatar-initials" :style="initialsStyle"
@@ -22,7 +28,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRuntimeConfig } from "nuxt/app";
 const config = useRuntimeConfig();
 
@@ -43,6 +49,14 @@ const props = defineProps({
         type: Boolean,
         required: false
     }
+});
+
+const avatarUrl = computed(() => `${config.public.apiBase}/auth/get_avatar/${props.user.avatar}`);
+
+// Фото не загрузилось (удалено, нет сети) — показываем инициалы; другое фото — пробуем снова
+const avatarFailed = ref(false);
+watch(() => props.user?.avatar, () => {
+    avatarFailed.value = false;
 });
 
 const wrapperStyle = computed(() => {

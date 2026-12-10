@@ -82,8 +82,8 @@
       </div>
 
       <div class="col-span-12">
+        <template v-if="filteredMediators.length">
         <div
-          v-if="filteredMediators.length"
           class="mediator-list"
           role="radiogroup"
           :aria-label="$t('pages.documents.mediator.select.title')"
@@ -91,7 +91,7 @@
           :aria-describedby="errorMessage ? `${uid}-error` : null"
         >
           <label
-            v-for="mediator in filteredMediators"
+            v-for="mediator in visibleMediators"
             :key="mediator.user_id"
             class="mediator-card"
             :class="{ selected: mediator.user_id === docData.mediator_id }"
@@ -113,6 +113,18 @@
             ></i>
           </label>
         </div>
+
+        <!-- Без поиска — порциями: медиаторов могут быть сотни. При поиске видны все совпадения -->
+        <div v-if="hiddenCount > 0" class="flex flex-wrap items-center gap-3 mt-3">
+          <button type="button" class="btn btn-light btn-sm" @click="showMore">
+            <i class="pi pi-angle-down"></i>
+            {{ $t("pages.documents.mediator.select.show_more", { count: Math.min(hiddenCount, PAGE_SIZE) }) }}
+          </button>
+          <span class="text-sm text-inactive">
+            {{ $t("pages.documents.mediator.select.shown", { shown: visibleMediators.length, total: filteredMediators.length }) }}
+          </span>
+        </div>
+        </template>
 
         <!-- Поиск ничего не нашёл -->
         <div v-else-if="mediators.length" class="flex flex-wrap items-center gap-3">
@@ -187,18 +199,43 @@ const mediators = computed(() => {
   return me ? [me, ...list.filter((m) => m !== me)] : list;
 });
 
+// Строка поиска каждого медиатора — один раз при загрузке списка, а не на каждую букву:
+// ФИО, объединение (кратко и полностью) и номер сертификата в нижнем регистре
+const searchIndex = computed(
+  () =>
+    new Map(
+      mediators.value.map((m) => [
+        m,
+        [fullName(m), m.association_name_short, m.association_name_full, m.cert_num]
+          .filter(Boolean)
+          .join(" ")
+          .toLocaleLowerCase(),
+      ]),
+    ),
+);
+
 // Поиск по ФИО, объединению и номеру сертификата, без учёта регистра
 const filteredMediators = computed(() => {
   const query = search.value.trim().toLocaleLowerCase();
 
   if (!query) return mediators.value;
 
-  return mediators.value.filter((m) =>
-    [fullName(m), m.association_name_short, m.association_name_full, m.cert_num]
-      .filter(Boolean)
-      .some((text) => String(text).toLocaleLowerCase().includes(query)),
-  );
+  return mediators.value.filter((m) => searchIndex.value.get(m)?.includes(query));
 });
+
+// Без поиска показываем порциями — карточки сотен медиаторов сразу тяжелы для старых телефонов
+const PAGE_SIZE = 30;
+const visibleCount = ref(PAGE_SIZE);
+
+const visibleMediators = computed(() =>
+  search.value.trim() ? filteredMediators.value : filteredMediators.value.slice(0, visibleCount.value),
+);
+
+const hiddenCount = computed(() => filteredMediators.value.length - visibleMediators.value.length);
+
+const showMore = () => {
+  visibleCount.value += PAGE_SIZE;
+};
 
 const selectedMediator = computed(() =>
   mediators.value.find((m) => m.user_id === docData.value.mediator_id) || null,

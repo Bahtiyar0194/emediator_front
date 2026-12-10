@@ -58,6 +58,12 @@
         </div>
       </div>
 
+      <!-- Медиатор подписывает последним — после всех сторон -->
+      <p v-if="mediatorWaiting" class="field-hint mt-3">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ $t("pages.documents.tab.mediator_last") }}
+      </p>
+
       <!-- Соглашение подписывают после договора медиации -->
       <p v-if="showContractFirstHint" class="field-hint mt-3">
         <i class="pi pi-info-circle" aria-hidden="true"></i>
@@ -213,7 +219,23 @@ const myParties = computed(() =>
 
 const unsignedParties = computed(() => parties.value.filter((party) => !isSigned(party)));
 
-const canSign = computed(() => myParties.value.some((party) => !isSigned(party)));
+// Медиатор подписывает последним (как на сервере): пока не подписала хоть одна сторона,
+// подписант которой — не он сам, подписать за медиатора нельзя
+const othersUnsigned = computed(() =>
+  unsignedParties.value.filter(
+    (party) => party.is_mediator !== 1 && signerOf(party).iin !== authUser.value?.iin,
+  ),
+);
+
+const mediatorWaiting = computed(
+  () =>
+    myParties.value.some((party) => party.is_mediator === 1 && !isSigned(party)) &&
+    othersUnsigned.value.length > 0,
+);
+
+const canSign = computed(
+  () => !mediatorWaiting.value && myParties.value.some((party) => !isSigned(party)),
+);
 
 const canVerify = computed(() => parties.value.length > 0 && unsignedParties.value.length === 0);
 
@@ -240,6 +262,20 @@ const statusInfo = computed(() => {
       className: "done",
       title: t("pages.documents.tab.status.all_signed"),
       text: "",
+    };
+  }
+
+  // Медиатор ждёт стороны — называем тех, кого ждём (без него самого)
+  if (mediatorWaiting.value) {
+    const others = [...new Set(othersUnsigned.value.map((party) => fullName(signerOf(party))))]
+      .filter(Boolean)
+      .join(", ");
+
+    return {
+      icon: "pi-clock",
+      className: "",
+      title: t("pages.documents.tab.status.mediator_last"),
+      text: t("pages.documents.tab.status.waiting", { names: others }),
     };
   }
 
