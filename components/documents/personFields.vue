@@ -1,51 +1,39 @@
 <template>
   <!-- ИИН и телефон — в одной строке; слот extra — для поля рядом (например, должности) -->
+  <!-- Каждое поле — отдельный компонент: при вводе перерисовывается только оно -->
   <div class="col-span-12 sm:col-span-6 lg:col-span-4">
-    <div class="form-group-border active">
-      <i class="pi pi-id-card" aria-hidden="true"></i>
-      <input
-        :id="`${uid}-iin`"
-        v-model="props.person.iin"
-        v-mask="'############'"
-        inputmode="numeric"
-        autocomplete="off"
-        placeholder=" "
-        :aria-invalid="hasError(key('iin')) ? 'true' : null"
-        :aria-busy="iinLoading ? 'true' : null"
-      />
-      <label :for="`${uid}-iin`" :class="{ 'label-error': hasError(key('iin')) }">
-        {{ iinError || $t("form.iin.title") }}
-      </label>
-      <!-- Идёт поиск человека по ИИН — окно не блокируется, индикатор прямо в поле -->
-      <span
-        v-if="iinLoading"
-        class="field-spinner"
-        role="status"
-        :aria-label="$t('pages.documents.iin_search.searching')"
-        :title="$t('pages.documents.iin_search.searching')"
-      >
-        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-      </span>
-    </div>
+    <formField
+      :target="props.person"
+      field="iin"
+      :id="`${uid}-iin`"
+      icon="pi pi-id-card"
+      base="form.iin"
+      :errors="props.errors"
+      :errorKey="key('iin')"
+      :serverErrorWhen="isFullIin"
+      mask="############"
+      inputmode="numeric"
+      autocomplete="off"
+      :loading="iinLoading"
+      :loadingLabel="$t('pages.documents.iin_search.searching')"
+    />
   </div>
 
   <div class="col-span-12 sm:col-span-6 lg:col-span-4">
-    <div class="form-group-border active">
-      <i class="pi pi-phone" aria-hidden="true"></i>
-      <input
-        :id="`${uid}-phone`"
-        v-model="props.person.data.phone"
-        v-mask="'+7 (###) ###-####'"
-        type="tel"
-        inputmode="tel"
-        autocomplete="off"
-        placeholder="+7 (___) ___-____"
-        :aria-invalid="hasError(key('data.phone')) ? 'true' : null"
-      />
-      <label :for="`${uid}-phone`" :class="{ 'label-error': hasError(key('data.phone')) }">
-        {{ errorText(key("data.phone"), props.person.data.phone, "form.phone") || $t("form.phone.title") }}
-      </label>
-    </div>
+    <formField
+      :target="props.person.data"
+      field="phone"
+      :id="`${uid}-phone`"
+      icon="pi pi-phone"
+      base="form.phone"
+      :errors="props.errors"
+      :errorKey="key('data.phone')"
+      mask="+7 (###) ###-####"
+      type="tel"
+      inputmode="tel"
+      autocomplete="off"
+      placeholder="+7 (___) ___-____"
+    />
   </div>
 
   <slot name="extra" />
@@ -55,22 +43,15 @@
     :key="field.name"
     class="col-span-12 sm:col-span-6 lg:col-span-4"
   >
-    <div class="form-group-border active">
-      <i class="pi pi-user" aria-hidden="true"></i>
-      <input
-        :id="`${uid}-${field.name}`"
-        v-model="props.person[field.name]"
-        type="text"
-        placeholder=" "
-        :aria-invalid="hasError(key(field.name)) ? 'true' : null"
-      />
-      <label
-        :for="`${uid}-${field.name}`"
-        :class="{ 'label-error': hasError(key(field.name)) }"
-      >
-        {{ errorText(key(field.name), props.person[field.name], field.base) || $t(`${field.base}.title`) }}
-      </label>
-    </div>
+    <formField
+      :target="props.person"
+      :field="field.name"
+      :id="`${uid}-${field.name}`"
+      icon="pi pi-user"
+      :base="field.base"
+      :errors="props.errors"
+      :errorKey="key(field.name)"
+    />
   </div>
 
   <p class="col-span-12 party-subtitle">
@@ -88,9 +69,8 @@
 </template>
 
 <script setup>
-import { computed, toRef } from "vue";
 import addressFields from "./addressFields.vue";
-import { useFieldError } from "../../composables/useFieldError";
+import formField from "../ui/formField.vue";
 import { uniqueId } from "../../utils/uniqueId";
 
 /**
@@ -125,20 +105,11 @@ const props = defineProps({
 });
 
 const uid = uniqueId("person");
-const { hasError, errorText } = useFieldError(toRef(props, "errors"));
 const key = (field) => `${props.errorPrefix}.${field}`;
 
 // ИИН в правильном формате, но отклонён сервером (совпадает с другой стороной) —
 // показываем причину сервера, а не «неверный формат»
-const iinError = computed(() => {
-  const serverErrors = props.errors?.[key("iin")];
-
-  if (serverErrors && /^\d{12}$/.test(String(props.person.iin || ""))) {
-    return serverErrors[0];
-  }
-
-  return errorText(key("iin"), props.person.iin, "form.iin");
-});
+const isFullIin = (value) => /^\d{12}$/.test(String(value || ""));
 
 const nameFields = [
   { name: "last_name", base: "form.last_name" },

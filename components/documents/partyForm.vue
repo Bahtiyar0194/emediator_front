@@ -136,8 +136,10 @@
           :errorPrefix="key('')"
           :iinLoading="lookupPending.party"
         >
-          <template v-if="isLegal && posts.length > 0" #extra>
-            <div class="col-span-12 lg:col-span-4">
+          <!-- Слот без v-if (условие — внутри): слот с условием Vue считает динамическим
+               и перерисовывает personFields при каждом обновлении карточки -->
+          <template #extra>
+            <div v-if="isLegal && posts.length > 0" class="col-span-12 lg:col-span-4">
               <div class="form-group-border select active label-active">
                 <i class="pi pi-briefcase" aria-hidden="true"></i>
                 <select
