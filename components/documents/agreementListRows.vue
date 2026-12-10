@@ -34,12 +34,10 @@
         </span>
       </div>
 
-      <div class="flex gap-x-2 items-center text-sm">
-        <userAvatar :padding="0.5" :className="'w-6 h-6'" :user="initiator(agreement)" />
-        <span class="min-w-0 truncate">
-          {{ agreement.initiator_last_name }}
-          {{ agreement.initiator_first_name }}
-        </span>
+      <!-- Стороны — по ним соглашения и различают -->
+      <div v-if="agreement.parties?.length" class="flex gap-x-2 items-center text-sm">
+        <avatarStack :people="agreement.parties" />
+        <span class="min-w-0 agreement-parties">{{ partiesText(agreement) }}</span>
       </div>
 
       <div class="grid grid-cols-2 gap-3 text-sm">
@@ -93,30 +91,38 @@
           </span>
         </div>
       </td>
+      <!-- Стороны: стопка аватаров и короткие имена -->
       <td>
-        <div class="flex gap-x-2 items-center">
-          <userAvatar :padding="0.5" :className="'w-6 h-6'" :user="initiator(agreement)" />
-          {{ agreement.initiator_last_name }}
-          {{ agreement.initiator_first_name }}
+        <div v-if="agreement.parties?.length" class="flex gap-x-2 items-center">
+          <avatarStack :people="agreement.parties" />
+          <span class="agreement-parties max-w-[16rem]">{{ partiesText(agreement) }}</span>
         </div>
       </td>
+      <!-- Ход подписания: сначала договор медиации, затем соглашение — одной колонкой -->
       <td>
-        <span
-          v-if="agreement.contract_status_name"
-          class="status-badge"
-          :class="agreement.contract_status_color"
-        >
-          {{ agreement.contract_status_name }}
-        </span>
-      </td>
-      <td>
-        <span
-          v-if="agreement.agreement_status_name"
-          class="status-badge"
-          :class="agreement.agreement_status_color"
-        >
-          {{ agreement.agreement_status_name }}
-        </span>
+        <div class="signing-steps">
+          <span class="signing-step">
+            <span class="signing-step-label">{{ $t("pages.documents.agreement.step_contract") }}</span>
+            <span
+              v-if="agreement.contract_status_name"
+              class="status-badge"
+              :class="agreement.contract_status_color"
+            >
+              {{ agreement.contract_status_name }}
+            </span>
+          </span>
+          <i class="pi pi-angle-right signing-step-arrow" aria-hidden="true"></i>
+          <span class="signing-step">
+            <span class="signing-step-label">{{ $t("pages.documents.agreement.step_agreement") }}</span>
+            <span
+              v-if="agreement.agreement_status_name"
+              class="status-badge"
+              :class="agreement.agreement_status_color"
+            >
+              {{ agreement.agreement_status_name }}
+            </span>
+          </span>
+        </div>
       </td>
       <td :title="dateTime(agreement.created_at)">
         {{ day(agreement.created_at) }}
@@ -126,7 +132,7 @@
 </template>
 
 <script setup>
-import userAvatar from "../ui/userAvatar.vue";
+import avatarStack from "../ui/avatarStack.vue";
 import agreementRowSkeleton from "./agreementRowSkeleton.vue";
 import agreementCardSkeleton from "./agreementCardSkeleton.vue";
 import { formatDay, formatDateTime } from "../../utils/formatDate";
@@ -154,15 +160,16 @@ defineProps({
 
 const emit = defineEmits(["open"]);
 
-const { localeProperties } = useI18n();
+const { t, localeProperties } = useI18n();
+
+// «Иванов И., ТОО «Ромашка»»; больше трёх — первые двое и «и ещё N»
+const partiesText = (agreement) => {
+  const names = (agreement.parties || []).map((party) => party.name);
+  if (names.length <= 3) return names.join(", ");
+  return `${names.slice(0, 2).join(", ")} ${t("pages.documents.tab.status.and_more", { count: names.length - 2 })}`;
+};
 
 const day = (value) => formatDay(value, localeProperties.value.code);
 const dateTime = (value) => formatDateTime(value, localeProperties.value.code);
 
-// Объект для аватара — из полей строки списка
-const initiator = (agreement) => ({
-  last_name: agreement.initiator_last_name,
-  first_name: agreement.initiator_first_name,
-  avatar: agreement.initiator_avatar,
-});
 </script>

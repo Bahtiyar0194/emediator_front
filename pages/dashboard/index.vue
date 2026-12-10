@@ -11,15 +11,26 @@
         <h1 class="dashboard-title">{{ $t("pages.documents.agreement.list_title") }}</h1>
       </div>
 
-      <div class="col-span-12" v-if="hasAgreements">
-        <div class="btn-wrap">
-          <button class="btn btn-primary" @click="openModal('create')">
-            <i class="pi pi-plus"></i>
-            {{ $t("pages.documents.agreement.create") }}
-          </button>
+      <!-- Поиск — всегда на виду (самое частое действие); редкие фильтры — в панели.
+           Поле относится к форме фильтров через form=…, хотя стоит вне её -->
+      <div class="col-span-12" v-show="hasAgreements">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="form-group-border active flex-1 min-w-[14rem]">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input
+              id="filter-search"
+              type="search"
+              name="search"
+              form="agreement-filter-form"
+              autocomplete="off"
+              @input="debounceSearch"
+              placeholder=" "
+            />
+            <label for="filter-search">{{ $t("pages.documents.agreement.search_query") }}</label>
+          </div>
 
-          <button @click="showHideAgreementSearchFilter" class="btn btn-light">
-            <i class="pi pi-search"></i>
+          <button @click="showHideAgreementSearchFilter" class="btn btn-light" type="button">
+            <i class="pi pi-sliders-h"></i>
             {{
               searchFilter === true
                 ? $t("hide_search_filter")
@@ -32,11 +43,21 @@
               {{ activeFiltersCount }}
             </span>
           </button>
+
+          <button class="btn btn-primary" type="button" @click="openModal('create')">
+            <i class="pi pi-plus"></i>
+            {{ $t("pages.documents.agreement.create") }}
+          </button>
         </div>
       </div>
 
-      <!-- Блок «Требует действия»: клик по карточке включает быстрый фильтр -->
+      <!-- Блок «Требует действия»: клик по карточке включает быстрый фильтр.
+           Счётчики — всегда по своим соглашениям; администратор, смотрящий чужие, это видит -->
       <div class="col-span-12" v-if="hasAgreements">
+        <p v-if="adminWideView" class="summary-scope">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          {{ $t("pages.documents.agreement.summary.mine_only") }}
+        </p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
           <button
             v-for="card in summaryCards"
@@ -116,24 +137,8 @@
                 <i class="pi pi-times"></i>
               </button>
             </div>
-            <form @submit.prevent ref="searchFormRef">
+            <form id="agreement-filter-form" @submit.prevent ref="searchFormRef">
               <div class="custom-grid">
-                <div class="col-span-12">
-                  <div class="form-group-border active">
-                    <i class="pi pi-search"></i>
-                    <input
-                      id="filter-search"
-                      type="search"
-                      name="search"
-                      autocomplete="off"
-                      @input="debounceSearch"
-                      placeholder=" "
-                    />
-                    <label for="filter-search">{{
-                      $t("pages.documents.agreement.search_query")
-                    }}</label>
-                  </div>
-                </div>
 
                 <div class="col-span-12">
                   <div class="form-group-border select active label-active">
@@ -206,10 +211,11 @@
                   </div>
                 </div>
 
-                <roleProvider :roles="[1]">
+                <roleProvider :roles="[1, 2]">
                   <div class="col-span-12">
                     <label class="custom-radio-checkbox">
                       <input
+                        v-model="showAllAgreements"
                         type="checkbox"
                         @change="applyFilter"
                         name="show_all_agreements"
@@ -245,46 +251,29 @@
           <!-- Два статуса в списке: сначала подписывают договор медиации, затем соглашение -->
           <!-- Отступ — на обёртке: .field-hint обнуляет margin-bottom, а подпись поля
                сортировки ниже выступает над рамкой и наезжала бы на текст -->
-          <div class="mb-5">
-            <p class="field-hint">
+          <!-- Подсказка нужна один раз: «Понятно» скрывает её на этом устройстве -->
+          <div v-if="!statusHintHidden" class="mb-5 flex items-start gap-3">
+            <p class="field-hint flex-1">
               <i class="pi pi-info-circle" aria-hidden="true"></i>
               {{ $t("pages.documents.agreement.status_hint") }}
             </p>
+            <button type="button" class="btn btn-light btn-sm shrink-0" @click="hideStatusHint">
+              {{ $t("pages.documents.agreement.status_hint_ok") }}
+            </button>
           </div>
 
           <!-- Мобильная сортировка: на телефоне нет заголовков таблицы -->
-          <div v-if="!isDesktop" class="flex gap-2 mb-3">
-            <div class="form-group-border select active label-active flex-1">
-              <i class="pi pi-sort-alt"></i>
-              <select v-model="sortKey" @change="getAgreements()">
-                <option
-                  v-for="head in agreementsTableHeads"
-                  :key="head.keyName"
-                  :value="head.keyName"
-                >
-                  {{ head.title }}
+          <!-- Телефон: понятные варианты сортировки вместо заголовков колонок таблицы -->
+          <div v-if="!isDesktop" class="mb-3">
+            <div class="form-group-border select active label-active">
+              <i class="pi pi-sort-alt" aria-hidden="true"></i>
+              <select id="mobile-sort" :value="mobileSortValue" @change="applyMobileSort($event.target.value)">
+                <option v-for="option in mobileSortOptions" :key="option.value" :value="option.value">
+                  {{ option.title }}
                 </option>
               </select>
-              <label>{{ $t("sort_by") }}</label>
+              <label for="mobile-sort">{{ $t("sort_by") }}</label>
             </div>
-            <button
-              type="button"
-              class="btn btn-light"
-              :title="sortDirection === 'asc' ? $t('sort_asc') : $t('sort_desc')"
-              :aria-label="
-                sortDirection === 'asc' ? $t('sort_asc') : $t('sort_desc')
-              "
-              @click="toggleSortDirection"
-            >
-              <i
-                class="pi"
-                :class="
-                  sortDirection === 'asc'
-                    ? 'pi-sort-amount-up-alt'
-                    : 'pi-sort-amount-down'
-                "
-              ></i>
-            </button>
           </div>
 
           <!-- Мобильный список карточек (на компьютере не создаётся вовсе, а не скрыт стилем) -->
@@ -308,18 +297,21 @@
             <table ref="tableRef" :aria-busy="pending ? 'true' : null">
               <thead>
                 <tr>
-                  <sortTableHead
-                    v-for="(head, index) in agreementsTableHeads"
-                    :key="index"
-                    :title="head.title"
-                    :keyName="head.keyName"
-                    :sortKey="sortKey"
-                    :sortDirection="sortDirection"
-                    :sortType="head.sortType"
-                    :sortHandler="debounceAgreements"
-                    @update:sortKey="sortKey = $event"
-                    @update:sortDirection="sortDirection = $event"
-                  />
+                  <template v-for="(head, index) in agreementsTableHeads" :key="index">
+                    <sortTableHead
+                      v-if="head.keyName"
+                      :title="head.title"
+                      :keyName="head.keyName"
+                      :sortKey="sortKey"
+                      :sortDirection="sortDirection"
+                      :sortType="head.sortType"
+                      :sortHandler="debounceAgreements"
+                      @update:sortKey="sortKey = $event"
+                      @update:sortDirection="sortDirection = $event"
+                    />
+                    <!-- Без сортировки (стороны) -->
+                    <th v-else>{{ head.title }}</th>
+                  </template>
                 </tr>
               </thead>
 
@@ -411,7 +403,14 @@
         </h4>
         <!-- Дата и ход подписания обоих документов -->
         <p v-if="currentAgreement" class="doc-meta !mb-3">
+          <span v-if="currentPartiesText" class="font-medium">{{ currentPartiesText }}</span>
+          <span v-if="currentPartiesText" aria-hidden="true">·</span>
           <span>{{ formatDay(currentAgreement.agreement.created_at) }}</span>
+          <!-- Инициатор: в списке его колонки нет — показываем здесь -->
+          <template v-if="currentInitiatorName">
+            <span aria-hidden="true">·</span>
+            <span>{{ $t("pages.documents.agreement.initiator_short", { name: currentInitiatorName }) }}</span>
+          </template>
           <template v-for="item in signingSummary" :key="item.key">
             <span aria-hidden="true">·</span>
             <span :class="item.className">{{ item.label }}</span>
@@ -536,8 +535,9 @@
     :closeOnClickSelf="false"
   >
     <template v-slot:header_content>
+      <!-- Что именно подписывают: договор медиации или соглашение -->
       <h4>
-        {{ $t("pages.documents.agreement.sign") }}
+        {{ $t(docMode === "contract" ? "pages.documents.sign.title_contract" : "pages.documents.sign.title_agreement") }}
       </h4>
     </template>
     <template v-if="currentAgreement" v-slot:body_content>
@@ -607,15 +607,6 @@
             <i class="pi pi-info-circle" aria-hidden="true"></i>
             {{ $t("pages.documents.sign.verify.step_3_hint") }}
           </p>
-        </div>
-
-        <div class="col-span-12">
-          <div class="btn-wrap justify-end mt-2">
-            <button class="btn btn-light" @click="closeVerifySignModal()">
-              <i class="pi pi-arrow-left"></i>
-              {{ $t("pages.documents.sign.verify.back_to_document") }}
-            </button>
-          </div>
         </div>
       </div>
     </template>
@@ -863,11 +854,82 @@ const actionFilterTitle = computed(
 const dateFrom = ref("");
 const dateTo = ref("");
 
-// Переключение направления сортировки (кнопка в мобильной версии)
-const toggleSortDirection = () => {
-  sortDirection.value = sortDirection.value === "asc" ? "desc" : "asc";
+// Сортировка на телефоне — готовые варианты вместо «колонка + направление»
+const mobileSortOptions = computed(() => [
+  { value: "agreements.created_at|desc", title: t("pages.documents.agreement.sort.newest") },
+  { value: "agreements.created_at|asc", title: t("pages.documents.agreement.sort.oldest") },
+  { value: "types_of_agreements_lang.agreement_type_name|asc", title: t("pages.documents.agreement.sort.by_type") },
+]);
+
+const mobileSortValue = computed(() => {
+  const value = `${sortKey.value}|${sortDirection.value}`;
+  // Сортировка с компьютера, которой нет среди вариантов, — показываем «сначала новые»
+  return mobileSortOptions.value.some((option) => option.value === value)
+    ? value
+    : mobileSortOptions.value[0].value;
+});
+
+const applyMobileSort = (value) => {
+  const [key, direction] = value.split("|");
+  sortKey.value = key;
+  sortDirection.value = direction;
   getAgreements();
 };
+
+// «Показать все соглашения» (администратор) — нужно знать и вне формы
+const showAllAgreements = ref(false);
+
+// Администратор смотрит не только свои соглашения — счётчики «Требует действия» помечаем «Мои»
+const adminWideView = computed(() => showAllAgreements.value || Boolean(mediatorFilter.value));
+
+// Подсказка о двух статусах нужна один раз: «Понятно» скрывает её на этом устройстве
+const STATUS_HINT_KEY = "emediator.statusHintHidden";
+const statusHintHidden = ref(false);
+
+const hideStatusHint = () => {
+  statusHintHidden.value = true;
+  try {
+    localStorage.setItem(STATUS_HINT_KEY, "1");
+  } catch {
+    /* хранилище недоступно (приватный режим) — скрываем до перезагрузки */
+  }
+};
+
+onMounted(() => {
+  try {
+    statusHintHidden.value = localStorage.getItem(STATUS_HINT_KEY) === "1";
+  } catch {
+    statusHintHidden.value = false;
+  }
+});
+
+// Инициатор в заголовке окна соглашения: «вы» или «Иванов И.»
+const currentInitiatorName = computed(() => {
+  const agreement = currentAgreement.value?.agreement;
+  if (!agreement) return "";
+  if (agreement.initiator_id && agreement.initiator_id === authUser.value?.user_id) {
+    return t("pages.documents.agreement.initiator_you");
+  }
+
+  return [agreement.initiator_last_name, agreement.initiator_first_name ? `${agreement.initiator_first_name[0]}.` : ""]
+    .filter(Boolean)
+    .join(" ");
+});
+
+// Стороны в заголовке окна соглашения: «Иванов И., ТОО «Ромашка»» (без медиатора)
+const currentPartiesText = computed(() => {
+  const parties = (currentAgreement.value?.agreement?.parties || []).filter((p) => p.is_mediator !== 1);
+  const names = parties
+    .map((p) =>
+      p.data?.is_legal === true && p.data.company_name
+        ? p.data.company_name
+        : [p.last_name, p.first_name ? `${p.first_name[0]}.` : ""].filter(Boolean).join(" "),
+    )
+    .filter(Boolean);
+
+  if (names.length <= 3) return names.join(", ");
+  return `${names.slice(0, 2).join(", ")} ${t("pages.documents.tab.status.and_more", { count: names.length - 2 })}`;
+});
 
 /* ---------- Состояние в адресе: открытое соглашение, быстрый фильтр, сортировка ---------- */
 
@@ -1548,18 +1610,14 @@ const agreementsTableHeads = computed(() => [
     keyName: "types_of_agreements_lang.agreement_type_name",
     sortType: "alpha",
   },
+  // Стороны — стопка аватаров и имена; инициатор — в окне соглашения
   {
-    title: t("pages.documents.initiator"),
-    keyName: "initiator.last_name",
-    sortType: "alpha",
+    title: t("pages.documents.parties"),
+    keyName: null,
   },
+  // Договор и соглашение — одной колонкой «Ход подписания»; сортировка — по статусу соглашения
   {
-    title: t("pages.documents.contract.status"),
-    keyName: "contract_status_lang.status_type_name",
-    sortType: "alpha",
-  },
-  {
-    title: t("pages.documents.agreement.status"),
+    title: t("pages.documents.agreement.signing_progress"),
     keyName: "agreement_status_lang.status_type_name",
     sortType: "alpha",
   },
@@ -1837,10 +1895,13 @@ const getAgreements = async (url, { silent = false } = {}) => {
   if (!silent) pending.value = true;
 
   const formData = new FormData(searchFormRef.value);
-  activeFiltersCount.value = [...formData.values()].filter(
-    (value) => String(value).trim() !== "",
+  // Счётчик на кнопке «Фильтры» — без поиска: поле поиска и так на виду
+  activeFiltersCount.value = [...formData.entries()].filter(
+    ([key, value]) => key !== "search" && String(value).trim() !== "",
   ).length;
-  const filterActive = activeFiltersCount.value > 0 || !!actionFilter.value || !!mediatorFilter.value;
+  const searchActive = String(formData.get("search") || "").trim() !== "";
+  const filterActive =
+    activeFiltersCount.value > 0 || searchActive || !!actionFilter.value || !!mediatorFilter.value;
 
   if (actionFilter.value) {
     formData.append("action_filter", actionFilter.value);
@@ -2399,6 +2460,7 @@ const showHideAgreementSearchFilter = () => {
 
 const resetAgreementSearchFilter = () => {
   searchFormRef.value.reset();
+  showAllAgreements.value = false;
   dateFrom.value = "";
   dateTo.value = "";
   getAgreements();

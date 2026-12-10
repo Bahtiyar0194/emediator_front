@@ -2803,6 +2803,54 @@ select.error:has(option:checked:disabled) {
     @apply text-2xl lg:text-3xl mb-0;
 }
 
+/* Стороны соглашения в строке списка — по ним соглашения различают */
+.agreement-parties{
+    @apply text-sm break-words;
+    color: var(--text-muted);
+}
+
+/* Стопка аватаров сторон (components/ui/avatarStack.vue): каждый следующий
+   заходит на предыдущий; кольцо цвета фона у аватара отделяет их друг от друга */
+.avatar-stack{
+    @apply inline-flex items-center shrink-0;
+}
+
+.avatar-stack-item + .avatar-stack-item{
+    @apply -ml-1.5;
+}
+
+.avatar-stack-more{
+    @apply flex items-center justify-center rounded-full font-semibold tabular-nums select-none;
+    color: var(--text-muted);
+    background-color: var(--surface-muted);
+    box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 3px var(--border-color);
+}
+
+/* Ход подписания: договор → соглашение, одной колонкой */
+.signing-steps{
+    @apply flex flex-wrap items-center gap-x-2 gap-y-1.5;
+}
+
+.signing-step{
+    @apply inline-flex flex-col items-start gap-0.5;
+}
+
+.signing-step-label{
+    @apply text-[11px] font-medium uppercase tracking-wider;
+    color: var(--text-muted);
+}
+
+.signing-step-arrow{
+    @apply text-xs self-end mb-1;
+    color: var(--text-muted);
+}
+
+/* Счётчики «Требует действия» — по своим соглашениям, когда администратор смотрит все */
+.summary-scope{
+    @apply flex items-center gap-1.5 mb-2 text-sm;
+    color: var(--text-muted);
+}
+
 /* ===== Отчёты (pages/dashboard/reports) ===== */
 .report-month{
     @apply flex-1 sm:flex-none sm:w-64;

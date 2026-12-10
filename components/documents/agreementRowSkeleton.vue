@@ -8,8 +8,12 @@
         <span class="skeleton skeleton-text w-28"></span>
       </div>
     </td>
-    <td><span class="skeleton skeleton-badge w-28"></span></td>
-    <td><span class="skeleton skeleton-badge w-28"></span></td>
+    <td>
+      <span class="flex items-center gap-2">
+        <span class="skeleton skeleton-badge w-24"></span>
+        <span class="skeleton skeleton-badge w-24"></span>
+      </span>
+    </td>
     <td><span class="skeleton skeleton-text w-20"></span></td>
   </tr>
 </template>
