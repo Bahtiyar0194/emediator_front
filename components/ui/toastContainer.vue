@@ -41,5 +41,6 @@ const icons = {
   error: "pi-times-circle text-danger",
   success: "pi-check-circle text-success",
   info: "pi-info-circle text-corp",
+  warning: "pi-exclamation-triangle text-amber-500",
 };
 </script>

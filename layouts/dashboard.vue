@@ -26,6 +26,14 @@
         >
           <nuxt-link :to="localePath(item.link)">
             <i :class="item.icon"></i>
+            <!-- Неоплаченные заказы подписей: видно и в свёрнутом меню -->
+            <span
+              v-if="item.badge === 'pendingOrders' && pendingOrders > 0"
+              class="db__menu-badge"
+              :aria-label="$t('pages.orders.menu_badge', { count: pendingOrders })"
+            >
+              {{ pendingOrders > 99 ? "99+" : pendingOrders }}
+            </span>
             <span class="font-medium" :class="{ show: showMenu === true }">{{
               $t(item.title)
             }}</span>
@@ -114,9 +122,26 @@ const dashboardMenu = [
     link: "/dashboard/reports",
     roles: [1, 2],
   },
+  {
+    title: "pages.orders.title",
+    icon: "pi pi-wallet",
+    link: "/dashboard/orders",
+    roles: [1, 2],
+    badge: "pendingOrders",
+  },
 ];
 
 const route = useRoute();
+
+// Значок у «Заказов подписей» — только администраторам; обновляем при каждом переходе
+const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();
+const isAdmin = computed(() => [1, 2].includes(authUser.value?.current_role_id));
+
+watch(
+  () => [route.path, isAdmin.value],
+  () => isAdmin.value && refreshPendingOrders(),
+  { immediate: true },
+);
 
 const hasAccess = computed(() => {
   const currentMenuItem = dashboardMenu.find(

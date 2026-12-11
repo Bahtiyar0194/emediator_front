@@ -65,11 +65,30 @@
           {{ $t("pages.documents.tab.contract_first") }}
         </p>
 
+        <!-- Подпись медиатора завершает соглашение и списывает подпись из пакета —
+             подписей нет: сначала пополнить пакет, затем подписать -->
+        <div v-if="signBlockedByBilling" class="doc-no-signatures" role="alert">
+          <p class="doc-no-signatures-title">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            {{ $t("billing.sign_blocked.title") }}
+          </p>
+          <p class="doc-no-signatures-text">{{ $t("billing.sign_blocked.text") }}</p>
+          <button
+            v-if="props.openSignaturesModal"
+            type="button"
+            class="btn btn-primary btn-sm"
+            @click="props.openSignaturesModal()"
+          >
+            <i class="pi pi-wallet"></i>
+            {{ $t("billing.banner.topup") }}
+          </button>
+        </div>
+
         <div class="btn-wrap mt-3">
           <!-- Пока файл грузится — кнопка видна, но неактивна: подписывают прочитанный документ.
                Файл не загрузился — подписывать нечего -->
           <button
-            v-if="canSign && !loadFailed"
+            v-if="canSign && !loadFailed && !signBlockedByBilling"
             type="button"
             class="btn btn-success"
             :disabled="pending"
@@ -183,6 +202,15 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  // Платное соглашение, а в пакете медиатора нет подписей: подписать за медиатора нельзя
+  noSignatures: {
+    type: Boolean,
+    default: false,
+  },
+  openSignaturesModal: {
+    type: Function,
+    default: null,
+  },
   // Название и дата для имени скачиваемого файла
   fileTitle: {
     type: String,
@@ -245,6 +273,15 @@ const mediatorWaiting = computed(
 
 const canSign = computed(
   () => !mediatorWaiting.value && myParties.value.some((party) => !isSigned(party)),
+);
+
+// Медиатору нечем подписать соглашение (его подпись завершает документ и стоит подпись из пакета)
+const signBlockedByBilling = computed(
+  () =>
+    props.type === "agreement" &&
+    props.noSignatures &&
+    canSign.value &&
+    myParties.value.some((party) => party.is_mediator === 1 && !isSigned(party)),
 );
 
 // Проверить подписи можно, как только есть хоть одна

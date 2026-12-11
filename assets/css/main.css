@@ -1600,6 +1600,10 @@ select.error:has(option:checked:disabled) {
     border-left: 4px solid theme('colors.accent.300');
 }
 
+.toast-warning{
+    border-left: 4px solid theme('colors.amber.500');
+}
+
 .toast-icon{
     @apply text-xl leading-none mt-0.5;
 }
@@ -3644,6 +3648,10 @@ select.error:has(option:checked:disabled) {
 .modal-body{
     @apply overflow-y-auto overflow-x-hidden;
     max-height: 80vh;
+    /* Небольшой внутренний отступ, чтобы обводка выбранного элемента, фокус и тени у края
+       не обрезались прокруткой; отрицательный margin сохраняет прежнее выравнивание */
+    padding: 0.375rem;
+    margin: -0.375rem;
 }
 
 /* Окно, где прокрутку ведёт содержимое (например, вкладки с scrollMaxHeight) */
@@ -3956,6 +3964,11 @@ select.error:has(option:checked:disabled) {
 
 .db__sidebar__menu i{
     @apply text-xl shrink-0;
+}
+
+/* Число на пункте меню (неоплаченные заказы) — на углу иконки, видно и в свёрнутом меню */
+.db__menu-badge{
+    @apply absolute top-1 left-7 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-[1.125rem] text-center tabular-nums;
 }
 
 .db__sidebar__menu span{
@@ -4682,6 +4695,304 @@ select.error:has(option:checked:disabled) {
     @apply bg-red-100 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30;
 }
 
+.signatures-chip{
+    @apply cursor-pointer transition-shadow;
+}
+
+.signatures-chip:hover{
+    @apply shadow-sm;
+}
+
+.signatures-chip-help{
+    @apply text-xs opacity-60;
+}
+
+/* Плашка о пакете на главной медиатора */
+.signatures-banner{
+    @apply flex flex-wrap sm:flex-nowrap items-start gap-3 p-3 lg:p-4 rounded-xl whitespace-normal;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.signatures-banner.welcome{
+    @apply bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30;
+}
+
+.signatures-banner.low{
+    @apply bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30;
+}
+
+.signatures-banner.empty{
+    @apply bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/30;
+}
+
+.signatures-banner-icon{
+    @apply text-xl mt-0.5 shrink-0;
+}
+
+.signatures-banner.welcome .signatures-banner-icon{
+    @apply text-blue-600 dark:text-blue-300;
+}
+
+.signatures-banner.low .signatures-banner-icon{
+    @apply text-amber-600 dark:text-amber-300;
+}
+
+.signatures-banner.empty .signatures-banner-icon{
+    @apply text-red-600 dark:text-red-300;
+}
+
+.signatures-banner-title{
+    @apply font-semibold mb-0.5;
+}
+
+.signatures-banner-text{
+    @apply text-sm text-inactive mb-0;
+}
+
+.signatures-banner-actions{
+    @apply flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end;
+}
+
+/* Окно «Ваш пакет подписей» */
+.signatures-stats{
+    @apply grid grid-cols-3 gap-2 mb-4;
+}
+
+.signatures-stat{
+    @apply flex flex-col items-center p-3 rounded-xl text-center;
+    background-color: var(--surface-muted);
+    border: 1px solid var(--border-color);
+}
+
+.signatures-stat.low{
+    @apply bg-amber-100 border-amber-200 dark:bg-amber-500/15 dark:border-amber-500/30;
+}
+
+.signatures-stat.empty{
+    @apply bg-red-100 border-red-200 dark:bg-red-500/15 dark:border-red-500/30;
+}
+
+.signatures-stat-value{
+    @apply text-2xl font-semibold leading-none tabular-nums;
+}
+
+.signatures-stat-label{
+    @apply text-xs text-inactive mt-1;
+}
+
+.signatures-rules{
+    @apply flex flex-col gap-2 mb-4 list-none pl-0;
+}
+
+.signatures-rules li{
+    @apply flex items-start gap-2 text-sm;
+}
+
+.signatures-rules li > i{
+    @apply mt-0.5 text-inactive shrink-0;
+}
+
+/* Покупка пакета */
+.signatures-packages{
+    @apply grid gap-2;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.signatures-package{
+    @apply relative flex flex-col items-start sm:items-center gap-0.5 p-3 rounded-xl text-left sm:text-center cursor-pointer transition-colors;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.signatures-package.active{
+    @apply ring-2 ring-accent-300 border-transparent;
+}
+
+.signatures-package-badge{
+    @apply absolute -top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-corp text-white;
+}
+
+.signatures-package-count{
+    @apply font-semibold;
+}
+
+.signatures-package-price{
+    @apply text-lg font-semibold tabular-nums;
+}
+
+.signatures-package-unit{
+    @apply text-xs text-inactive;
+}
+
+.signatures-pending{
+    @apply flex flex-col gap-1.5 mb-0 list-none pl-0;
+}
+
+.signatures-pending li{
+    @apply flex items-center gap-2 text-sm;
+}
+
+.signatures-order-sum{
+    @apply flex items-center justify-between gap-3 p-3 rounded-xl mb-4;
+    background-color: var(--surface-muted);
+    border: 1px solid var(--border-color);
+}
+
+.signatures-order-sum b{
+    @apply text-xl tabular-nums;
+}
+
+.signatures-qr{
+    @apply flex justify-center mb-4;
+}
+
+.signatures-qr img{
+    @apply w-60 h-60 object-contain rounded-xl bg-white p-2;
+    border: 1px solid var(--border-color);
+}
+
+.signatures-steps{
+    @apply flex flex-col gap-1.5 text-sm;
+}
+
+/* Админка: редактор пакетов */
+.packages-row{
+    @apply card grid grid-cols-2 lg:grid-cols-[minmax(9rem,1fr)_minmax(9rem,1fr)_auto_auto_auto] items-start gap-3 p-3;
+    border: 1px solid transparent;
+}
+
+/* Есть несохранённые правки в числах */
+.packages-row.dirty{
+    border-color: theme('colors.amber.400');
+}
+
+.packages-field{
+    @apply min-w-0;
+}
+
+.packages-error{
+    @apply text-xs text-danger mt-1 mb-0;
+}
+
+.packages-unit{
+    @apply text-sm text-inactive whitespace-nowrap self-center;
+}
+
+.packages-flags{
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1 self-center;
+}
+
+.packages-switch{
+    @apply flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap;
+}
+
+.packages-actions{
+    @apply flex flex-wrap items-center gap-2 col-span-2 lg:col-span-1 justify-end self-center;
+}
+
+.packages-unsaved{
+    @apply text-xs text-amber-700 dark:text-amber-300 whitespace-nowrap;
+}
+
+/* Разделы страницы заказов */
+.orders-sections{
+    @apply flex gap-1 border-b;
+    border-color: var(--border-color);
+}
+
+.orders-section{
+    @apply inline-flex items-center gap-2 px-3 py-2 -mb-px text-sm font-medium border-b-2 border-transparent;
+    color: var(--text-muted);
+}
+
+.orders-section:hover{
+    color: var(--text-color);
+}
+
+.orders-section.active{
+    @apply text-corp border-corp;
+}
+
+/* Фильтр статуса — сегменты */
+.orders-filter{
+    @apply inline-flex flex-wrap p-1 rounded-xl gap-1;
+    background-color: var(--surface-muted);
+    border: 1px solid var(--border-color);
+}
+
+.orders-filter-item{
+    @apply px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap;
+    color: var(--text-muted);
+}
+
+.orders-filter-item.active{
+    @apply shadow-sm;
+    color: var(--text-color);
+    background-color: var(--surface-color);
+}
+
+.orders-age{
+    @apply inline-flex items-center gap-1 text-xs text-inactive;
+}
+
+.orders-age.stale{
+    @apply text-amber-700 dark:text-amber-300 font-medium;
+}
+
+.orders-contacts{
+    @apply flex flex-wrap gap-x-4 gap-y-1 text-sm mb-0 mt-1;
+}
+
+.orders-contacts a{
+    @apply inline-flex items-center gap-1.5 text-corp;
+}
+
+/* Админка: заказы подписей */
+.orders-list{
+    @apply flex flex-col gap-2 mb-0 list-none pl-0;
+}
+
+.orders-row{
+    @apply card flex flex-wrap sm:flex-nowrap items-start gap-3 p-3 lg:p-4 whitespace-normal;
+}
+
+.orders-row-main{
+    @apply min-w-0 flex-1 flex flex-col gap-1;
+}
+
+.orders-row-actions{
+    @apply flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end;
+}
+
+.orders-status{
+    @apply inline-flex px-2 py-0.5 rounded text-xs font-medium;
+    color: var(--text-muted);
+    background-color: var(--surface-muted);
+}
+
+.orders-status.pending{
+    @apply bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300;
+}
+
+.orders-status.approved{
+    @apply bg-green-100 text-green-800 dark:bg-green-500/15 dark:text-green-300;
+}
+
+/* Вкладка соглашения: медиатору нечем подписать */
+.doc-no-signatures{
+    @apply flex flex-col items-start gap-2 mt-3 p-3 rounded-xl;
+    @apply bg-red-50 border border-red-200 dark:bg-red-500/10 dark:border-red-500/30;
+}
+
+.doc-no-signatures-title{
+    @apply flex items-center gap-2 font-semibold mb-0 text-red-700 dark:text-red-300;
+}
+
+.doc-no-signatures-text{
+    @apply text-sm mb-0;
+}
+
 .no-signatures-contacts{
     @apply flex flex-col gap-1.5 mb-0 list-none pl-0;
 }
@@ -4724,17 +5035,6 @@ select.error:has(option:checked:disabled) {
 
 .signatures-history-amount.minus{
     color: var(--text-muted);
-}
-
-.signatures-state{
-    @apply inline-flex ml-1 px-1.5 py-0.5 rounded text-[11px] font-medium align-middle;
-    color: var(--text-muted);
-    background-color: var(--surface-color);
-    border: 1px solid var(--border-color);
-}
-
-.signatures-state.reserved{
-    @apply bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30;
 }
 
 /* Остаток подписей в отчёте по медиаторам */

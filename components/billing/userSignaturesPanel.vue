@@ -9,7 +9,7 @@
           {{ $t("billing.signatures_left", { count: summary.balance }) }}
         </p>
         <p class="text-inactive text-sm mb-0">
-          {{ $t("billing.panel.stats", { reserved: summary.reserved, spent: summary.spent }) }}
+          {{ $t("billing.panel.stats", { open: summary.open, spent: summary.spent }) }}
         </p>
       </div>
       <span v-if="!summary.payer" class="badge badge-light">{{ $t("billing.panel.free") }}</span>
@@ -65,26 +65,12 @@
           </span>
           <span class="min-w-0 flex-1">
             <b>{{ $t(`billing.type.${row.type}`) }}</b>
-            <span v-if="row.state" class="signatures-state" :class="row.state">
-              {{ $t(`billing.state.${row.state}`) }}
-            </span>
             <span class="block text-inactive text-sm whitespace-normal">
               {{ formatDateTime(row.created_at, localeProperties.code) }}
               <template v-if="row.admin"> · {{ row.admin }}</template>
               <template v-if="row.comment"> · {{ row.comment }}</template>
             </span>
           </span>
-          <button
-            v-if="row.state === 'reserved'"
-            type="button"
-            class="btn btn-sm btn-light"
-            :disabled="pending"
-            :title="$t('billing.panel.release_hint')"
-            @click="release(row)"
-          >
-            <i class="pi pi-replay"></i>
-            {{ $t("billing.panel.release") }}
-          </button>
         </li>
       </ul>
       <button
@@ -158,22 +144,6 @@ const addSignatures = async () => {
     } else {
       toast.error({ title: t("an_error_occurred") });
     }
-  } finally {
-    pending.value = false;
-  }
-};
-
-const release = async (row) => {
-  if (!window.confirm(t("billing.panel.release_confirm"))) return;
-
-  pending.value = true;
-
-  try {
-    await $axiosPlugin.post(`/billing/release/${row.id}`, { lang: localeProperties.value.code });
-    await load();
-    toast.success({ title: t("billing.panel.released") });
-  } catch (err) {
-    toast.error({ title: err?.response?.data?.message || t("an_error_occurred") });
   } finally {
     pending.value = false;
   }

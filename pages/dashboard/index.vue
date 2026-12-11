@@ -11,6 +11,15 @@
         <h1 class="dashboard-title">{{ $t("pages.documents.agreement.list_title") }}</h1>
       </div>
 
+      <!-- Пакет подписей: приветствие со стартовыми, «осталось мало», «закончились» -->
+      <div v-if="billing?.payer" class="col-span-12">
+        <signaturesBanner
+          :billing="billing"
+          :userId="authUser?.user_id"
+          @open="signaturesModalVisible = true"
+        />
+      </div>
+
       <!-- Поиск — всегда на виду (самое частое действие); редкие фильтры — в панели.
            Поле относится к форме фильтров через form=…, хотя стоит вне её -->
       <div class="col-span-12" v-show="hasAgreements">
@@ -45,7 +54,12 @@
           </button>
 
           <!-- Остаток подписей — только у медиатора, который платит за соглашения -->
-          <signaturesChip v-if="billing?.payer" :balance="billing.balance" :reserved="billing.reserved" />
+          <signaturesChip
+            v-if="billing?.payer"
+            :balance="billing.balance"
+            :starterOnly="billing.starter_only"
+            @open="signaturesModalVisible = true"
+          />
 
           <button class="btn btn-primary" type="button" @click="startCreate">
             <i class="pi pi-plus"></i>
@@ -384,7 +398,12 @@
 
   <!-- keepContent: на время подписи и правки окно скрыто, но вкладки и PDF сохраняются
        (содержимое и так удаляется при закрытии: currentAgreement = null) -->
-  <noSignaturesModal :show="noSignaturesVisible" :onClose="() => (noSignaturesVisible = false)" />
+  <signaturesModal
+    :show="signaturesModalVisible"
+    :billing="billing"
+    :onClose="closeSignaturesModal"
+    @changed="loadBilling"
+  />
 
   <modal
     :show="agreementModalIsVisible"
@@ -739,7 +758,8 @@ import agreementListRows from "../../components/documents/agreementListRows.vue"
 import { formatDay as formatDayIn } from "../../utils/formatDate";
 import alert from "../../components/ui/alert.vue";
 import signaturesChip from "../../components/billing/signaturesChip.vue";
-import noSignaturesModal from "../../components/billing/noSignaturesModal.vue";
+import signaturesModal from "../../components/billing/signaturesModal.vue";
+import signaturesBanner from "../../components/billing/signaturesBanner.vue";
 import steps from "@/components/ui/steps.vue";
 import stepName from "../../components/ui/stepName.vue";
 import stickyBox from "../../components/ui/stickyBox.vue";
@@ -1410,6 +1430,9 @@ const tabs_data = computed(() => [
       isInitiator: isInitiator.value,
       // Подсказка «сначала подпишите договор» — если в нём осталась подпись пользователя
       contract: currentAgreement.value.contract,
+      // Медиатору нечем подписать соглашение — вместо «Подписать» предлагаем пополнить пакет
+      noSignatures: agreementNeedsSignatures.value,
+      openSignaturesModal: () => openSignaturesModal({ fromAgreement: true }),
       fileTitle:
         currentAgreement.value.agreement.template_name ||
         currentAgreement.value.agreement.agreement_type_name ||
@@ -1695,9 +1718,47 @@ const notifyApiError = async (err, { keepsData = false } = {}) => {
 
 /* ---------- Пакет подписей ---------- */
 
-// { payer, balance, reserved, spent } — у администратора и обычного пользователя payer=false
+// { payer, starter_only, welcome, balance, spent, open, packages, orders } —
+// у администратора и обычного пользователя payer=false.
+// Подпись списывается, когда соглашение подписано всеми (медиатор подписывает последним);
+// без подписей медиатор не может подписать соглашение — создавать можно сколько угодно
 const billing = ref(null);
-const noSignaturesVisible = ref(false);
+const signaturesModalVisible = ref(false);
+
+// Окно пакета открыто из соглашения — после закрытия возвращаемся к нему
+let reopenAgreementAfterSignatures = false;
+
+const openSignaturesModal = ({ fromAgreement = false } = {}) => {
+  reopenAgreementAfterSignatures = fromAgreement;
+  if (fromAgreement) agreementModalIsVisible.value = false;
+  signaturesModalVisible.value = true;
+};
+
+const closeSignaturesModal = () => {
+  signaturesModalVisible.value = false;
+  if (reopenAgreementAfterSignatures) agreementModalIsVisible.value = true;
+  reopenAgreementAfterSignatures = false;
+};
+
+// Медиатор не может подписать это соглашение: платное, а подписей нет
+const agreementNeedsSignatures = computed(
+  () =>
+    Boolean(billing.value?.payer) &&
+    billing.value.balance < 1 &&
+    Boolean(currentAgreement.value?.agreement?.signature_required),
+);
+
+// Сервер отказал в подписи: подписи кончились (например, потрачены в другой вкладке)
+const isNoSignaturesError = (err) => err?.response?.data?.code === "no_signatures";
+
+const showNoSignatures = () => {
+  signModalIsViisible.value = false;
+  signError.value = null;
+  signQR.value = null;
+  docMode.value = null;
+  loadBilling();
+  openSignaturesModal({ fromAgreement: true });
+};
 
 const loadBilling = async () => {
   try {
@@ -1710,15 +1771,8 @@ const loadBilling = async () => {
 
 onMounted(loadBilling);
 
-// Подписи кончились — сразу объясняем, а не после заполнения всего мастера
-const startCreate = () => {
-  if (billing.value?.payer && billing.value.balance < 1) {
-    noSignaturesVisible.value = true;
-    return;
-  }
-
-  openModal("create");
-};
+// Создавать соглашения можно и без подписей — платится только заключённое соглашение
+const startCreate = () => openModal("create");
 
 // Поля человека, которые подставляет поиск по ИИН
 const LOOKUP_FIELDS = [
@@ -2078,7 +2132,7 @@ const saveAgreement = async () => {
         }
       } else {
         closeModal();
-        // Новое соглашение медиатора зарезервировало подпись
+        // Соглашений в работе стало больше — обновляем предупреждение о пакете
         loadBilling();
         getAgreements(undefined, { silent: true }).then(() => {
           if (res.data.uuid) {
@@ -2089,17 +2143,6 @@ const saveAgreement = async () => {
     })
     .catch((err) => {
       pendingModal.value = false;
-
-      // Подписи кончились, пока заполняли мастер (например, создали соглашение в другой вкладке):
-      // форма остаётся открытой — после пополнения пакета можно сохранить ещё раз
-      if (err.response?.status == 422 && err.response.data?.code === "no_signatures") {
-        loadBilling();
-        toast.error({
-          title: t("billing.empty.title"),
-          message: `${err.response.data.message} ${t("errors.data_kept")}`,
-        });
-        return;
-      }
 
       if (err.response?.status == 422) {
         errors.value = err.response.data;
@@ -2313,12 +2356,18 @@ const getQR = async () => {
       pendingModal.value = false;
     })
     .catch((err) => {
+      pendingModal.value = false;
+
+      if (isNoSignaturesError(err)) {
+        showNoSignatures();
+        return;
+      }
+
       signError.value = {
         message: t("errors.server_error"),
         description: err?.response?.data?.message || err?.toString(),
         status: err?.response?.status || null,
       };
-      pendingModal.value = false;
       return;
     });
 };
@@ -2390,13 +2439,19 @@ const signWithQR = async (signURL) => {
       }
     })
     .catch((err) => {
+      pendingModal.value = false;
+
+      if (isNoSignaturesError(err)) {
+        showNoSignatures();
+        return;
+      }
+
       signError.value = {
         message: t("errors.server_error"),
         description: err?.response?.data?.message || err?.toString(),
         code: err?.response?.data?.code,
         status: err?.response?.status || null,
       };
-      pendingModal.value = false;
       return;
     });
 };
@@ -2405,6 +2460,8 @@ const signWithQR = async (signURL) => {
 const afterSigned = () => {
   const uuid = currentAgreement.value.agreement.uuid;
   closeSignModal();
+  // Подписью медиатора соглашение завершилось — списана подпись из пакета
+  loadBilling();
   getAgreement(uuid, { syncQuery: false });
   getAgreements(undefined, { silent: true });
 };
@@ -2422,6 +2479,11 @@ const sign = async (signature) => {
     .catch(async (err) => {
       if (err?.response?.status === 401) {
         redirectToErrorPage(err);
+        return;
+      }
+
+      if (isNoSignaturesError(err)) {
+        showNoSignatures();
         return;
       }
 

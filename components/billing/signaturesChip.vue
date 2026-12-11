@@ -1,13 +1,20 @@
 <template>
-  <!-- Остаток подписей в пакете — рядом с кнопкой «Создать соглашение» -->
-  <span
+  <!-- Остаток подписей рядом с кнопкой «Создать соглашение»; клик открывает пояснение о пакете -->
+  <button
+    type="button"
     class="signatures-chip"
     :class="{ empty: balance < 1, low: balance > 0 && balance <= 2 }"
-    :title="reserved > 0 ? $t('billing.reserved_hint', { count: reserved }) : $t('billing.one_signature')"
+    :title="$t('billing.info.details')"
+    @click="$emit('open')"
   >
     <i class="pi pi-pen-to-square" aria-hidden="true"></i>
-    {{ $t("billing.signatures_left", { count: balance }) }}
-  </span>
+    {{
+      starterOnly && balance > 0
+        ? $t("billing.chip_starter", { count: balance })
+        : $t("billing.chip", { count: balance })
+    }}
+    <i class="pi pi-question-circle signatures-chip-help" aria-hidden="true"></i>
+  </button>
 </template>
 
 <script setup>
@@ -16,10 +23,12 @@ defineProps({
     type: Number,
     default: 0,
   },
-  // Сколько подписей зарезервировано: соглашения созданы, но ещё не подписаны всеми
-  reserved: {
-    type: Number,
-    default: 0,
+  // Пока не было покупок — все подписи стартовые, пишем «бесплатных»
+  starterOnly: {
+    type: Boolean,
+    default: false,
   },
 });
+
+defineEmits(["open"]);
 </script>

@@ -47,5 +47,6 @@ export const useToast = () => {
     error: (options) => show({ timeout: 10000, ...options, type: "error" }),
     success: (options) => show({ ...options, type: "success" }),
     info: (options) => show({ ...options, type: "info" }),
+    warning: (options) => show({ timeout: 8000, ...options, type: "warning" }),
   };
 };
