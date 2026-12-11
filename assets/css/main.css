@@ -4857,8 +4857,10 @@ select.error:has(option:checked:disabled) {
 }
 
 /* Админка: редактор пакетов */
+/* Телефон: числа в два столбца, ниже — цена за подпись, переключатели и кнопки во всю ширину.
+   Широкий экран: всё в одну строку */
 .packages-row{
-    @apply card grid grid-cols-2 lg:grid-cols-[minmax(9rem,1fr)_minmax(9rem,1fr)_auto_auto_auto] items-start gap-3 p-3;
+    @apply card grid grid-cols-2 lg:grid-cols-[minmax(9rem,1fr)_minmax(9rem,1fr)_auto_auto_auto] items-start gap-3 py-6 px-4 sm:px-5 sm:py-6;
     border: 1px solid transparent;
 }
 
@@ -4876,15 +4878,40 @@ select.error:has(option:checked:disabled) {
 }
 
 .packages-unit{
-    @apply text-sm text-inactive whitespace-nowrap self-center;
+    @apply col-span-2 lg:col-span-1 text-sm text-inactive whitespace-nowrap self-center;
 }
 
 .packages-flags{
-    @apply flex flex-wrap items-center gap-x-4 gap-y-1 self-center;
+    @apply col-span-2 lg:col-span-1 flex flex-wrap items-center gap-2 self-center;
 }
 
-.packages-switch{
-    @apply flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap;
+/* Переключатель-плашка: включён — цветной фон, выключен — пунктир */
+.packages-toggle{
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap border transition-colors;
+}
+
+.packages-toggle.on{
+    @apply bg-green-50 text-green-800 border-green-200 dark:bg-green-500/15 dark:text-green-300 dark:border-green-500/30;
+}
+
+.packages-toggle.on.popular{
+    @apply bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30;
+}
+
+/* Уже популярный — снять нельзя, только выбрать другой пакет */
+.packages-toggle.on.popular:disabled{
+    @apply opacity-100 cursor-default;
+}
+
+.packages-toggle.off{
+    @apply border-dashed;
+    color: var(--text-muted);
+    border-color: var(--border-color);
+}
+
+.packages-toggle.off:hover:not(:disabled){
+    color: var(--text-color);
+    background-color: var(--surface-muted);
 }
 
 .packages-actions{

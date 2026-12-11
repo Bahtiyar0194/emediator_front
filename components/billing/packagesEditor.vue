@@ -85,28 +85,34 @@
         }}
       </span>
 
-      <!-- Показ и «Популярный» у сохранённого пакета применяются сразу, без «Сохранить» -->
+      <!-- Переключатели: состояние видно по цвету, иконке и тексту; у сохранённого пакета
+           применяются сразу, без «Сохранить» -->
       <div class="packages-flags">
-        <label class="packages-switch">
-          <input
-            type="checkbox"
-            :checked="row.is_active"
-            :disabled="row.busy"
-            @change="toggleFlag(row, 'is_active', $event.target.checked)"
-          />
-          {{ $t("pages.orders.packages.active") }}
-        </label>
-        <label class="packages-switch" :title="$t('pages.orders.packages.recommended_hint')">
-          <input
-            type="radio"
-            name="packages-recommended"
-            :checked="row.is_recommended"
-            :disabled="row.busy"
-            @change="toggleFlag(row, 'is_recommended', true)"
-          />
-          {{ $t("pages.orders.packages.recommended") }}
-        </label>
-        <span v-if="row.saved && !row.saved.is_active" class="orders-status">{{ $t("pages.orders.packages.hidden") }}</span>
+        <button
+          type="button"
+          class="packages-toggle"
+          :class="row.is_active ? 'on' : 'off'"
+          :aria-pressed="row.is_active"
+          :disabled="row.busy"
+          :title="$t(row.is_active ? 'pages.orders.packages.visible_hint' : 'pages.orders.packages.hidden_hint')"
+          @click="toggleFlag(row, 'is_active', !row.is_active)"
+        >
+          <i class="pi" :class="row.is_active ? 'pi-eye' : 'pi-eye-slash'" aria-hidden="true"></i>
+          {{ $t(row.is_active ? "pages.orders.packages.visible" : "pages.orders.packages.hidden") }}
+        </button>
+
+        <button
+          type="button"
+          class="packages-toggle"
+          :class="row.is_recommended ? 'on popular' : 'off'"
+          :aria-pressed="row.is_recommended"
+          :disabled="row.busy || row.is_recommended"
+          :title="$t('pages.orders.packages.recommended_hint')"
+          @click="toggleFlag(row, 'is_recommended', true)"
+        >
+          <i class="pi" :class="row.is_recommended ? 'pi-star-fill' : 'pi-star'" aria-hidden="true"></i>
+          {{ $t(row.is_recommended ? "pages.orders.packages.recommended" : "pages.orders.packages.make_recommended") }}
+        </button>
       </div>
 
       <div class="packages-actions">
