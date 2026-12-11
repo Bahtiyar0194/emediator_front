@@ -212,6 +212,14 @@
                         <td class="text-right tabular-nums font-semibold">{{ row.signed_in_month }}</td>
                         <td class="text-right tabular-nums">{{ row.created_in_month }}</td>
                         <td class="text-right tabular-nums">{{ row.signed_total }}</td>
+                        <!-- Остаток в пакете; у администратора пакета нет — «—» -->
+                        <td
+                          class="text-right tabular-nums"
+                          :class="balanceClass(row)"
+                          :title="row.balance === null ? $t('pages.reports.mediators.balance_free') : null"
+                        >
+                          {{ row.balance ?? "—" }}
+                        </td>
                         <td class="whitespace-nowrap">{{ formatDay(row.last_signed_at, locale) || "—" }}</td>
                         <td class="whitespace-nowrap">{{ formatDay(row.since, locale) || "—" }}</td>
                         <td class="text-right">
@@ -259,6 +267,9 @@
                       <span><b>{{ row.signed_in_month }}</b> {{ $t("pages.reports.mediators.signed").toLowerCase() }}</span>
                       <span><b>{{ row.signed_total }}</b> {{ $t("pages.reports.mediators.total").toLowerCase() }}</span>
                       <span v-if="row.created_in_month">{{ $t("pages.reports.mediators.created") }}: {{ row.created_in_month }}</span>
+                      <span v-if="row.balance !== null" :class="balanceClass(row)">
+                        {{ $t("pages.reports.mediators.balance") }}: {{ row.balance }}
+                      </span>
                     </p>
                     <p class="mb-0 text-xs text-inactive">
                       {{ $t("pages.reports.mediators.last") }}: {{ formatDay(row.last_signed_at, locale) || "—" }}
@@ -377,6 +388,7 @@ const mediatorHeads = computed(() => [
   { keyName: "signed_in_month", title: t("pages.reports.mediators.signed"), sortType: "numeric" },
   { keyName: "created_in_month", title: t("pages.reports.mediators.created"), sortType: "numeric" },
   { keyName: "signed_total", title: t("pages.reports.mediators.total"), sortType: "numeric" },
+  { keyName: "balance", title: t("pages.reports.mediators.balance"), sortType: "numeric" },
   { keyName: "last_signed_at", title: t("pages.reports.mediators.last"), sortType: "numeric" },
   { keyName: "since", title: t("pages.reports.mediators.since"), sortType: "numeric" },
 ]);
@@ -386,7 +398,19 @@ const sortKey = ref("signed_in_month");
 const sortDirection = ref("desc");
 const noop = () => {};
 
-const sortValue = (row, key) => (key === "name" ? fullName(row).toLocaleLowerCase() : row[key] ?? "");
+const sortValue = (row, key) => {
+  if (key === "name") return fullName(row).toLocaleLowerCase();
+  // Без пакета (администратор) — ниже всех при сортировке по остатку
+  if (key === "balance") return row.balance ?? -1;
+  return row[key] ?? "";
+};
+
+// Подписей мало или нет — заметно в таблице
+const balanceClass = (row) => {
+  if (row.balance === null || row.balance === undefined) return "text-inactive";
+  if (row.balance < 1) return "report-balance-empty";
+  return row.balance <= 2 ? "report-balance-low" : null;
+};
 
 const sortedMediators = computed(() => {
   const rows = (report.value?.mediators || []).filter((row) => !onlyActivated.value || row.signed_total > 0);
@@ -423,6 +447,7 @@ const downloadCsv = () => {
     t("pages.reports.mediators.signed"),
     t("pages.reports.mediators.created"),
     t("pages.reports.mediators.total"),
+    t("pages.reports.mediators.balance"),
     t("pages.reports.mediators.last"),
     t("pages.reports.mediators.since"),
   ];
@@ -433,6 +458,7 @@ const downloadCsv = () => {
     row.signed_in_month,
     row.created_in_month,
     row.signed_total,
+    row.balance ?? "",
     formatDay(row.last_signed_at, locale.value),
     formatDay(row.since, locale.value),
   ]);

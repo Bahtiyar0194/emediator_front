@@ -220,7 +220,7 @@
   <modal
     :show="userModalIsVisible"
     :onClose="() => (userModalIsVisible = false)"
-    :className="'modal-lg'"
+    :className="'modal-2xl'"
     :showLoader="pendingUser"
     :closeOnClickSelf="true"
   >
@@ -257,6 +257,11 @@
               </div>
             </div>
           </div>
+
+          <!-- Пакет подписей медиатора: остаток, начисление, история (только администраторы) -->
+          <roleProvider :roles="[1, 2]">
+            <userSignaturesPanel :userId="user.user_id" />
+          </roleProvider>
 
           <div class="btn-wrap">
             <roleProvider :roles="[1, 2, 3]">
@@ -584,6 +589,7 @@ import { debounceHandler } from "../../../utils/debounceHandler";
 import roleProvider from "../../../components/ui/roleProvider.vue";
 import multipleSelect from "../../../components/ui/multipleSelect.vue";
 import sortTableHead from "../../../components/ui/sortTableHead.vue";
+import userSignaturesPanel from "../../../components/billing/userSignaturesPanel.vue";
 
 const router = useRouter();
 const errors = ref([]);

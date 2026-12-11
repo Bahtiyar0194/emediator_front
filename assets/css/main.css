@@ -4664,3 +4664,84 @@ select.error:has(option:checked:disabled) {
 .header-preview-body{
     @apply px-4 py-3 overflow-x-auto;
 }
+
+/* ===== Пакет подписей (components/billing) ===== */
+/* Остаток подписей рядом с кнопкой «Создать соглашение» */
+.signatures-chip{
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap tabular-nums;
+    color: var(--text-color);
+    background-color: var(--surface-muted);
+    border: 1px solid var(--border-color);
+}
+
+.signatures-chip.low{
+    @apply bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30;
+}
+
+.signatures-chip.empty{
+    @apply bg-red-100 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30;
+}
+
+.no-signatures-contacts{
+    @apply flex flex-col gap-1.5 mb-0 list-none pl-0;
+}
+
+.no-signatures-contacts li{
+    @apply flex items-center gap-2;
+}
+
+/* Панель в карточке пользователя (админка) */
+.signatures-panel{
+    @apply p-4 rounded-xl whitespace-normal;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.signatures-panel-head{
+    @apply flex items-start justify-between gap-3;
+}
+
+.signatures-panel-balance{
+    @apply text-xl font-semibold mb-1 tabular-nums;
+}
+
+.signatures-history{
+    @apply flex flex-col mb-0 list-none pl-0;
+}
+
+.signatures-history-row{
+    @apply flex items-center gap-3 py-2;
+    border-top: 1px solid var(--border-color);
+}
+
+.signatures-history-amount{
+    @apply w-10 shrink-0 text-right font-semibold tabular-nums;
+}
+
+.signatures-history-amount.plus{
+    @apply text-green-700 dark:text-green-400;
+}
+
+.signatures-history-amount.minus{
+    color: var(--text-muted);
+}
+
+.signatures-state{
+    @apply inline-flex ml-1 px-1.5 py-0.5 rounded text-[11px] font-medium align-middle;
+    color: var(--text-muted);
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+}
+
+.signatures-state.reserved{
+    @apply bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30;
+}
+
+/* Остаток подписей в отчёте по медиаторам */
+.report-balance-low{
+    @apply font-semibold text-amber-700 dark:text-amber-300;
+}
+
+.report-balance-empty{
+    @apply font-semibold text-red-600 dark:text-red-400;
+}

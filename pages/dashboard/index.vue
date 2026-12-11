@@ -44,7 +44,10 @@
             </span>
           </button>
 
-          <button class="btn btn-primary" type="button" @click="openModal('create')">
+          <!-- Остаток подписей — только у медиатора, который платит за соглашения -->
+          <signaturesChip v-if="billing?.payer" :balance="billing.balance" :reserved="billing.reserved" />
+
+          <button class="btn btn-primary" type="button" @click="startCreate">
             <i class="pi pi-plus"></i>
             {{ $t("pages.documents.agreement.create") }}
           </button>
@@ -368,7 +371,7 @@
             <button
               class="btn btn-primary"
               type="button"
-              @click="openModal('create')"
+              @click="startCreate"
             >
               <i class="pi pi-plus"></i>
               {{ $t("pages.documents.agreement.create") }}
@@ -381,6 +384,8 @@
 
   <!-- keepContent: на время подписи и правки окно скрыто, но вкладки и PDF сохраняются
        (содержимое и так удаляется при закрытии: currentAgreement = null) -->
+  <noSignaturesModal :show="noSignaturesVisible" :onClose="() => (noSignaturesVisible = false)" />
+
   <modal
     :show="agreementModalIsVisible"
     keepContent
@@ -733,6 +738,8 @@ import agreementListSkeleton from "../../components/documents/agreementListSkele
 import agreementListRows from "../../components/documents/agreementListRows.vue";
 import { formatDay as formatDayIn } from "../../utils/formatDate";
 import alert from "../../components/ui/alert.vue";
+import signaturesChip from "../../components/billing/signaturesChip.vue";
+import noSignaturesModal from "../../components/billing/noSignaturesModal.vue";
 import steps from "@/components/ui/steps.vue";
 import stepName from "../../components/ui/stepName.vue";
 import stickyBox from "../../components/ui/stickyBox.vue";
@@ -1686,6 +1693,33 @@ const notifyApiError = async (err, { keepsData = false } = {}) => {
   });
 };
 
+/* ---------- Пакет подписей ---------- */
+
+// { payer, balance, reserved, spent } — у администратора и обычного пользователя payer=false
+const billing = ref(null);
+const noSignaturesVisible = ref(false);
+
+const loadBilling = async () => {
+  try {
+    billing.value = (await $axiosPlugin.get("/billing/me")).data;
+  } catch {
+    // Счётчик вспомогательный: без него сервер всё равно не даст создать соглашение без подписей
+    billing.value = null;
+  }
+};
+
+onMounted(loadBilling);
+
+// Подписи кончились — сразу объясняем, а не после заполнения всего мастера
+const startCreate = () => {
+  if (billing.value?.payer && billing.value.balance < 1) {
+    noSignaturesVisible.value = true;
+    return;
+  }
+
+  openModal("create");
+};
+
 // Поля человека, которые подставляет поиск по ИИН
 const LOOKUP_FIELDS = [
   ["last_name"],
@@ -2044,6 +2078,8 @@ const saveAgreement = async () => {
         }
       } else {
         closeModal();
+        // Новое соглашение медиатора зарезервировало подпись
+        loadBilling();
         getAgreements(undefined, { silent: true }).then(() => {
           if (res.data.uuid) {
             getAgreement(res.data.uuid);
@@ -2053,6 +2089,17 @@ const saveAgreement = async () => {
     })
     .catch((err) => {
       pendingModal.value = false;
+
+      // Подписи кончились, пока заполняли мастер (например, создали соглашение в другой вкладке):
+      // форма остаётся открытой — после пополнения пакета можно сохранить ещё раз
+      if (err.response?.status == 422 && err.response.data?.code === "no_signatures") {
+        loadBilling();
+        toast.error({
+          title: t("billing.empty.title"),
+          message: `${err.response.data.message} ${t("errors.data_kept")}`,
+        });
+        return;
+      }
 
       if (err.response?.status == 422) {
         errors.value = err.response.data;
