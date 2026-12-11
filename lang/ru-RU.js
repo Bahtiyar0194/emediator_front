@@ -3,6 +3,12 @@ export default {
         signatures_left: 'Подписей: {count}',
         chip: 'Осталось подписей: {count}',
         chip_starter: 'Бесплатных подписей: {count}',
+        header: {
+            label: 'подписи',
+            free: 'бесплатно',
+            empty: 'пополнить',
+            menu: 'Пакет подписей',
+        },
         info: {
             details: 'Подробнее о пакете подписей',
             open: 'Соглашения в работе',

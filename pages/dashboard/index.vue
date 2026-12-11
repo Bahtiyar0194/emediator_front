@@ -16,7 +16,7 @@
         <signaturesBanner
           :billing="billing"
           :userId="authUser?.user_id"
-          @open="signaturesModalVisible = true"
+          @open="openSignaturesModal()"
         />
       </div>
 
@@ -52,14 +52,6 @@
               {{ activeFiltersCount }}
             </span>
           </button>
-
-          <!-- Остаток подписей — только у медиатора, который платит за соглашения -->
-          <signaturesChip
-            v-if="billing?.payer"
-            :balance="billing.balance"
-            :starterOnly="billing.starter_only"
-            @open="signaturesModalVisible = true"
-          />
 
           <button class="btn btn-primary" type="button" @click="startCreate">
             <i class="pi pi-plus"></i>
@@ -398,12 +390,6 @@
 
   <!-- keepContent: на время подписи и правки окно скрыто, но вкладки и PDF сохраняются
        (содержимое и так удаляется при закрытии: currentAgreement = null) -->
-  <signaturesModal
-    :show="signaturesModalVisible"
-    :billing="billing"
-    :onClose="closeSignaturesModal"
-    @changed="loadBilling"
-  />
 
   <modal
     :show="agreementModalIsVisible"
@@ -757,8 +743,6 @@ import agreementListSkeleton from "../../components/documents/agreementListSkele
 import agreementListRows from "../../components/documents/agreementListRows.vue";
 import { formatDay as formatDayIn } from "../../utils/formatDate";
 import alert from "../../components/ui/alert.vue";
-import signaturesChip from "../../components/billing/signaturesChip.vue";
-import signaturesModal from "../../components/billing/signaturesModal.vue";
 import signaturesBanner from "../../components/billing/signaturesBanner.vue";
 import steps from "@/components/ui/steps.vue";
 import stepName from "../../components/ui/stepName.vue";
@@ -1722,22 +1706,18 @@ const notifyApiError = async (err, { keepsData = false } = {}) => {
 // у администратора и обычного пользователя payer=false.
 // Подпись списывается, когда соглашение подписано всеми (медиатор подписывает последним);
 // без подписей медиатор не может подписать соглашение — создавать можно сколько угодно
-const billing = ref(null);
-const signaturesModalVisible = ref(false);
+// Общее состояние: значок в шапке и окно пакета (layouts/dashboard.vue) — те же данные
+const { billing, load: loadBilling, openModal: openBillingModal } = useBilling();
 
-// Окно пакета открыто из соглашения — после закрытия возвращаемся к нему
-let reopenAgreementAfterSignatures = false;
-
+// Окно пакета открыто из соглашения — после закрытия возвращаемся к соглашению
 const openSignaturesModal = ({ fromAgreement = false } = {}) => {
-  reopenAgreementAfterSignatures = fromAgreement;
-  if (fromAgreement) agreementModalIsVisible.value = false;
-  signaturesModalVisible.value = true;
-};
+  if (!fromAgreement) {
+    openBillingModal();
+    return;
+  }
 
-const closeSignaturesModal = () => {
-  signaturesModalVisible.value = false;
-  if (reopenAgreementAfterSignatures) agreementModalIsVisible.value = true;
-  reopenAgreementAfterSignatures = false;
+  agreementModalIsVisible.value = false;
+  openBillingModal({ onClose: () => (agreementModalIsVisible.value = true) });
 };
 
 // Медиатор не может подписать это соглашение: платное, а подписей нет
@@ -1760,16 +1740,6 @@ const showNoSignatures = () => {
   openSignaturesModal({ fromAgreement: true });
 };
 
-const loadBilling = async () => {
-  try {
-    billing.value = (await $axiosPlugin.get("/billing/me")).data;
-  } catch {
-    // Счётчик вспомогательный: без него сервер всё равно не даст создать соглашение без подписей
-    billing.value = null;
-  }
-};
-
-onMounted(loadBilling);
 
 // Создавать соглашения можно и без подписей — платится только заключённое соглашение
 const startCreate = () => openModal("create");

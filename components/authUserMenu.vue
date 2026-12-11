@@ -46,6 +46,15 @@
         </button>
       </li>
 
+      <!-- Пакет подписей — второй вход к окну пакета (первый — значок в шапке) -->
+      <li v-if="billing?.payer" class="user-menu-section">
+        <button type="button" class="user-menu-item" @click="openBillingModal()">
+          <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+          <span class="flex-1 text-left">{{ $t("billing.header.menu") }}</span>
+          <span class="user-menu-count" :class="{ empty: billing.balance < 1 }">{{ billing.balance }}</span>
+        </button>
+      </li>
+
       <li class="user-menu-section">
         <nuxt-link :to="localePath('/logout')" class="user-menu-item danger">
           <i class="pi pi-sign-out" aria-hidden="true"></i>
@@ -65,6 +74,7 @@ const authUser = useSanctumUser();
 const { $axiosPlugin } = useNuxtApp();
 const { refreshIdentity } = useSanctumAuth();
 const router = useRouter();
+const { billing, openModal: openBillingModal } = useBilling();
 
 const capitalize = (value) =>
   value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : "";

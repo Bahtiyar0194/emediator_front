@@ -7,6 +7,8 @@
       </nuxt-link>
 
       <div class="db__header-actions">
+        <!-- Остаток подписей — только у медиатора, который платит подписями -->
+        <signaturesHeaderChip />
         <selectLocale />
         <span class="db__header-divider" aria-hidden="true"></span>
         <authUserMenu />
@@ -65,6 +67,14 @@
 
     <toastContainer />
 
+    <!-- Пакет подписей: одно окно на весь кабинет (открывают значок в шапке, меню профиля, плашки) -->
+    <signaturesModal
+      :show="billingModalVisible"
+      :billing="billing"
+      :onClose="closeBillingModal"
+      @changed="loadBilling"
+    />
+
     <!-- Политика конфиденциальности: открывается из согласия при подписании (signButtons) -->
     <modal
       :show="policyModalIsVisible"
@@ -92,6 +102,8 @@ import breadcrumb from "../components/ui/breadcrumb.vue";
 import toastContainer from "../components/ui/toastContainer.vue";
 import modal from "../components/ui/modal.vue";
 import policyContent from "../components/privacy-policy/content.vue";
+import signaturesHeaderChip from "../components/billing/signaturesHeaderChip.vue";
+import signaturesModal from "../components/billing/signaturesModal.vue";
 
 const authUser = useSanctumUser();
 const menuWrapper = ref(null);
@@ -132,6 +144,13 @@ const dashboardMenu = [
 ];
 
 const route = useRoute();
+
+const {
+  billing,
+  modalVisible: billingModalVisible,
+  load: loadBilling,
+  closeModal: closeBillingModal,
+} = useBilling();
 
 // Значок у «Заказов подписей» — только администраторам; обновляем при каждом переходе
 const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();

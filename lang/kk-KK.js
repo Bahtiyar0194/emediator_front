@@ -3,6 +3,12 @@ export default {
         signatures_left: 'Қолтаңба: {count}',
         chip: 'Қалған қолтаңбалар: {count}',
         chip_starter: 'Тегін қолтаңбалар: {count}',
+        header: {
+            label: 'қолтаңба',
+            free: 'тегін',
+            empty: 'толықтыру',
+            menu: 'Қолтаңбалар пакеті',
+        },
         info: {
             details: 'Қолтаңбалар пакеті туралы толығырақ',
             open: 'Жұмыстағы келісімдер',
