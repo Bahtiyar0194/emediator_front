@@ -1,0 +1,11 @@
+# Индексируется только главная. Кабинет, вход и страницы документов
+# (/document?q=… содержит данные сторон) — закрыты, плюс noindex в самих страницах.
+User-agent: *
+Allow: /$
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /document
+Disallow: /logout
+Disallow: /error
+
+Sitemap: https://emediator.kz/sitemap.xml

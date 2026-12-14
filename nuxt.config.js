@@ -10,6 +10,14 @@ export default defineNuxtConfig({
     head: {
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
+      htmlAttrs: { lang: 'ru' },
+      meta: [
+        // По умолчанию страницы не индексируются: кабинет, вход и документы с
+        // данными сторон. Главная (pages/index.vue) разрешает индексацию сама
+        { name: 'robots', content: 'noindex, nofollow' },
+        { name: 'theme-color', content: '#56a4ff' },
+      ],
+      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
     },
   },
   modules: ['nuxt-pdfmake', "@nuxtjs/i18n", 'nuxt-auth-sanctum'],

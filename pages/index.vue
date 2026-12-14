@@ -379,8 +379,89 @@ const areas = [
   { key: "family", icon: "bi bi-house-heart" },
 ];
 
+/* ---------- SEO ----------
+   Единственная индексируемая страница (остальные — noindex в nuxt.config).
+   Адрес один для обоих языков (strategy: no_prefix), поисковик видит русскую версию */
+const SITE_URL = `https://${$contacts.url}/`;
+const OG_IMAGE = `${SITE_URL}og-image.png`;
+
+useSeoMeta({
+  title: () => t("landing.meta.title"),
+  description: () => t("landing.meta.description"),
+  robots: "index, follow",
+  ogType: "website",
+  ogSiteName: "E-Mediator",
+  ogUrl: SITE_URL,
+  ogTitle: () => t("landing.meta.title"),
+  ogDescription: () => t("landing.meta.description"),
+  ogImage: OG_IMAGE,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: () => t("landing.hero.title"),
+  ogLocale: () => (lang.value === "kk" ? "kk_KZ" : "ru_RU"),
+  twitterCard: "summary_large_image",
+  twitterTitle: () => t("landing.meta.title"),
+  twitterDescription: () => t("landing.meta.description"),
+  twitterImage: OG_IMAGE,
+});
+
+// Структурированные данные: организация, сайт, сервис и частые вопросы
+const structuredData = computed(() => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}#organization`,
+      name: "E-Mediator",
+      legalName: $contacts.legal_name[lang.value],
+      url: SITE_URL,
+      email: $contacts.email,
+      telephone: $contacts.phone,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: lang.value === "kk" ? "Әбіш Кекілбаев көш., 142" : "ул. Абиша Кекилбаева, 142",
+        addressLocality: lang.value === "kk" ? "Орал" : "Уральск",
+        postalCode: $contacts.postal_code,
+        addressCountry: "KZ",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}#website`,
+      name: "E-Mediator",
+      url: SITE_URL,
+      inLanguage: ["ru", "kk"],
+      publisher: { "@id": `${SITE_URL}#organization` },
+    },
+    {
+      "@type": "WebApplication",
+      name: "E-Mediator",
+      url: SITE_URL,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description: t("landing.meta.description"),
+      areaServed: { "@type": "Country", name: "Kazakhstan" },
+      provider: { "@id": `${SITE_URL}#organization` },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [1, 2, 3, 4, 5, 6].map((n) => ({
+        "@type": "Question",
+        name: t(`landing.faq.q${n}`),
+        acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${n}`) },
+      })),
+    },
+  ],
+}));
+
 useHead({
-  title: computed(() => t("landing.meta.title")),
-  meta: [{ name: "description", content: computed(() => t("landing.meta.description")) }],
+  htmlAttrs: { lang: () => lang.value },
+  link: [{ rel: "canonical", href: SITE_URL }],
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: () => JSON.stringify(structuredData.value).replace(/</g, "\\u003c"),
+    },
+  ],
 });
 </script>
