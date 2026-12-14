@@ -14,6 +14,7 @@
       :aria-labelledby="hasHeaderContent ? dialogTitleId : undefined"
       :aria-label="hasHeaderContent ? undefined : props.ariaLabel"
       :aria-busy="props.showLoader ? 'true' : 'false'"
+      :style="bodyMaxHeight ? { '--modal-body-max-h': `${bodyMaxHeight}px` } : undefined"
       @keydown="handleDialogKeydown"
     >
       <loader
@@ -25,7 +26,7 @@
         :pendingText="props.pendingText"
         :progress="props.progress"
       />
-      <div class="modal-header">
+      <div ref="modalHeader" class="modal-header">
         <div v-if="hasHeaderContent" :id="dialogTitleId">
           <slot name="header_content" />
         </div>
@@ -135,6 +136,53 @@ const props = defineProps({
 
 const hasHeaderContent = computed(() => Boolean(slots.header_content));
 
+/* ---------- Высота содержимого ----------
+   Окно должно целиком помещаться в видимую часть экрана, иначе центровка уводит его
+   верх (с кнопкой «Закрыть») за край. 80vh мало подходит телефонам: vh в мобильных
+   браузерах считается без адресной строки, а заголовок окна там занимает несколько строк.
+   Поэтому высоту области содержимого считаем по window.innerHeight минус отступы и
+   заголовок и отдаём в CSS-переменной --modal-body-max-h (её же берут вкладки окна). */
+const modalHeader = ref(null);
+const bodyMaxHeight = ref(null);
+let headerObserver = null;
+
+const updateBodyMaxHeight = () => {
+  const dialog = modalDialog.value;
+  const backdrop = dialog?.parentElement;
+  if (!dialog || !backdrop || typeof window === "undefined") return;
+
+  const px = (element, property) => parseFloat(getComputedStyle(element)[property]) || 0;
+  const viewport = window.innerHeight;
+  const available =
+    viewport -
+    px(backdrop, "paddingTop") -
+    px(backdrop, "paddingBottom") -
+    px(dialog, "paddingTop") -
+    px(dialog, "paddingBottom") -
+    px(dialog, "borderTopWidth") -
+    px(dialog, "borderBottomWidth") -
+    (modalHeader.value?.offsetHeight || 0);
+
+  bodyMaxHeight.value = Math.max(160, Math.floor(Math.min(viewport * 0.8, available)));
+};
+
+const startHeightTracking = () => {
+  if (typeof window === "undefined") return;
+  updateBodyMaxHeight();
+  window.addEventListener("resize", updateBodyMaxHeight);
+  if (typeof ResizeObserver !== "undefined" && modalHeader.value && !headerObserver) {
+    headerObserver = new ResizeObserver(updateBodyMaxHeight);
+    headerObserver.observe(modalHeader.value);
+  }
+};
+
+const stopHeightTracking = () => {
+  if (typeof window === "undefined") return;
+  window.removeEventListener("resize", updateBodyMaxHeight);
+  headerObserver?.disconnect();
+  headerObserver = null;
+};
+
 const getFocusableElements = () => {
   if (!modalDialog.value) {
     return [];
@@ -190,11 +238,13 @@ const openModal = async () => {
   syncBodyScrollLock(true);
 
   await nextTick();
+  startHeightTracking();
   focusModal();
 };
 
 const closeModal = () => {
   isVisible.value = false;
+  stopHeightTracking();
   syncBodyScrollLock(false);
   restoreFocus();
 
@@ -251,6 +301,7 @@ watch(
     }
 
     isVisible.value = false;
+    stopHeightTracking();
     syncBodyScrollLock(false);
     restoreFocus();
   },
@@ -259,6 +310,7 @@ watch(
 
 onBeforeUnmount(() => {
   clearTimeout(unmountTimer);
+  stopHeightTracking();
   syncBodyScrollLock(false);
 });
 </script>

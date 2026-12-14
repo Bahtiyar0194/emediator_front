@@ -436,7 +436,7 @@
             :tabs="tabs_data"
             :activeTabIndex="agreementTabIndex"
             :showTabHeader="true"
-            scrollMaxHeight="80vh"
+            scrollMaxHeight="var(--modal-body-max-h, 80vh)"
             @update:activeTabIndex="agreementTabIndex = $event"
           />
         </div>

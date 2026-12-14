@@ -3570,8 +3570,12 @@ select.error:has(option:checked:disabled) {
 }
 
 .modal-backdrop{
-    @apply fixed w-full h-full top-0 bottom-0 left-0 right-0 z-50 duration-200 flex justify-center items-center p-4 opacity-0 pointer-events-none;
+    @apply fixed w-full h-full top-0 bottom-0 left-0 right-0 z-50 duration-200 flex justify-center items-start p-3 sm:p-4 opacity-0 pointer-events-none;
     background-color: rgb(15 23 42 / 58%);
+    /* Окно центрируется через margin: auto, а не align-items: center — если оно всё же
+       выше экрана, верх с кнопкой «Закрыть» не уходит за край, а окно прокручивается */
+    overflow-y: auto;
+    overscroll-behavior: contain;
     /* Закрытые окна остаются в DOM: visibility убирает их из отрисовки после затухания */
     visibility: hidden;
     transition: opacity 0.2s ease, visibility 0s linear 0.2s;
@@ -3590,7 +3594,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .modal{
-    @apply bg-active p-6 shadow-md rounded-xl duration-200 w-full relative overflow-hidden;
+    @apply bg-active p-4 sm:p-6 shadow-md rounded-xl duration-200 w-full relative overflow-hidden my-auto shrink-0;
     border: 1px solid var(--border-color);
     border-radius: 1.5rem;
     box-shadow: 0 30px 90px -45px rgb(15 23 42 / 60%);
@@ -3642,12 +3646,13 @@ select.error:has(option:checked:disabled) {
 }
 
 .modal-header{
-    @apply pr-6;
+    @apply pr-8 sm:pr-6;
 }
 
 .modal-body{
     @apply overflow-y-auto overflow-x-hidden;
-    max-height: 80vh;
+    /* Переменную задаёт modal.vue: видимая высота экрана минус отступы и заголовок */
+    max-height: var(--modal-body-max-h, 80vh);
     /* Небольшой внутренний отступ, чтобы обводка выбранного элемента, фокус и тени у края
        не обрезались прокруткой; отрицательный margin сохраняет прежнее выравнивание */
     padding: 0.375rem;
@@ -3665,7 +3670,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .modal-close-button{
-    @apply absolute right-5 top-6 text-3xl cursor-pointer text-inactive leading-none;
+    @apply absolute right-3 top-4 sm:right-5 sm:top-6 text-3xl cursor-pointer text-inactive leading-none;
 }
 
 .full-overlay {
