@@ -3646,7 +3646,8 @@ select.error:has(option:checked:disabled) {
 }
 
 .modal-header{
-    @apply pr-8 sm:pr-6;
+    /* Место под кнопку «Закрыть» (2.25rem) у правого края */
+    @apply pr-10 sm:pr-12;
 }
 
 .modal-body{
@@ -3670,7 +3671,35 @@ select.error:has(option:checked:disabled) {
 }
 
 .modal-close-button{
-    @apply absolute right-3 top-4 sm:right-5 sm:top-6 text-3xl cursor-pointer text-inactive leading-none;
+    @apply absolute right-3 top-3 sm:right-5 sm:top-5 flex items-center justify-center w-9 h-9 rounded-lg text-2xl leading-none cursor-pointer border-0;
+    /* Светло-серая в покое (тёмный крестик — белый на светлом не виден),
+       красная с белым крестиком при наведении и фокусе */
+    color: #475569;
+    background-color: #e2e8f0;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.dark .modal-close-button{
+    color: #cbd5e1;
+    background-color: #334155;
+}
+
+.modal-close-button:hover,
+.modal-close-button:focus-visible,
+.dark .modal-close-button:hover,
+.dark .modal-close-button:focus-visible{
+    color: #fff;
+    background-color: #dc2626;
+    box-shadow: 0 6px 16px -8px rgb(220 38 38 / 70%);
+}
+
+.modal-close-button:active{
+    transform: scale(0.94);
+}
+
+.modal-close-button:focus-visible{
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 35%);
 }
 
 .full-overlay {
