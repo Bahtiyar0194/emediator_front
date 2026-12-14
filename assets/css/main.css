@@ -5115,3 +5115,502 @@ select.error:has(option:checked:disabled) {
 .report-balance-empty{
     @apply font-semibold text-red-600 dark:text-red-400;
 }
+
+/* ===== Главная страница (pages/index.vue) ===== */
+.landing{
+    @apply min-h-screen flex flex-col;
+}
+
+.landing main{
+    @apply flex-1;
+}
+
+.landing-container{
+    @apply w-full max-w-6xl mx-auto px-4 sm:px-6;
+}
+
+.landing-header{
+    @apply sticky top-0 z-30 border-b;
+    border-color: var(--border-color);
+    background-color: color-mix(in srgb, var(--page-bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+}
+
+.landing-header-inner{
+    @apply flex items-center justify-between gap-4 h-16;
+}
+
+.landing-brand{
+    @apply flex items-center gap-2 shrink-0 rounded-xl outline-none;
+}
+
+.landing-brand:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.landing-brand-name{
+    @apply hidden sm:inline text-lg font-semibold tracking-tight;
+    color: var(--text-color);
+}
+
+.landing-nav{
+    @apply hidden xl:flex items-center gap-1;
+}
+
+.landing-nav a{
+    @apply px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap;
+    color: var(--text-muted);
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.landing-nav a:hover{
+    color: var(--text-color);
+    background-color: var(--accent-soft);
+}
+
+.landing-header-actions{
+    @apply flex items-center gap-2 sm:gap-3;
+}
+
+.landing-header-login{
+    @apply whitespace-nowrap py-1.5 px-3;
+}
+
+/* Первый экран */
+.landing-hero{
+    @apply py-12 sm:py-16 lg:py-24 overflow-hidden;
+    background:
+        radial-gradient(60rem 30rem at 85% -10%, var(--accent-soft), transparent 70%),
+        radial-gradient(40rem 24rem at -10% 110%, var(--accent-soft), transparent 70%);
+}
+
+.landing-hero-inner{
+    @apply grid gap-10 lg:gap-14 lg:grid-cols-[1.15fr_1fr] items-center;
+}
+
+.landing-badge{
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-medium;
+    color: var(--accent-color);
+    background-color: var(--accent-soft);
+}
+
+.landing-hero-title{
+    @apply mt-4 mb-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight;
+    line-height: 1.12;
+    color: var(--text-color);
+}
+
+.landing-hero-lead{
+    @apply mb-7 text-base sm:text-lg max-w-xl;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.landing-hero-actions{
+    @apply flex flex-col sm:flex-row gap-3;
+}
+
+.landing-cta{
+    @apply w-full sm:w-auto px-6 text-base;
+}
+
+.landing-hero-note{
+    @apply flex items-center gap-2 mt-4 mb-0 text-sm;
+    color: var(--text-muted);
+}
+
+/* Иллюстрация — карточка соглашения */
+.landing-mock{
+    @apply w-full max-w-md mx-auto lg:mr-0 p-5 sm:p-6 rounded-3xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    box-shadow: var(--shadow-card);
+    transform: rotate(1.5deg);
+}
+
+.landing-mock-head{
+    @apply flex items-center gap-3 pb-4 mb-4 border-b;
+    border-color: var(--border-color);
+}
+
+.landing-mock-icon{
+    @apply flex items-center justify-center w-11 h-11 shrink-0 rounded-2xl text-xl;
+    color: var(--accent-color);
+    background-color: var(--accent-soft);
+}
+
+.landing-mock-title{
+    @apply mb-0 font-semibold truncate;
+    color: var(--text-color);
+}
+
+.landing-mock-sub{
+    @apply mb-0 text-xs truncate;
+    color: var(--text-muted);
+}
+
+.landing-mock-list{
+    @apply flex flex-col gap-2.5 mb-4;
+}
+
+.landing-mock-row{
+    @apply flex items-center gap-3 p-2.5 rounded-2xl;
+    background-color: var(--surface-muted);
+}
+
+.landing-mock-avatar{
+    @apply flex items-center justify-center w-8 h-8 shrink-0 rounded-full text-sm;
+}
+
+.landing-mock-avatar.signed{
+    @apply bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400;
+}
+
+.landing-mock-avatar.waiting{
+    @apply bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300;
+}
+
+.landing-mock-name{
+    @apply flex-1 text-sm font-medium;
+    color: var(--text-color);
+}
+
+.landing-mock-status{
+    @apply text-xs font-medium;
+}
+
+.landing-mock-status.signed{
+    @apply text-green-700 dark:text-green-400;
+}
+
+.landing-mock-status.waiting{
+    @apply text-amber-700 dark:text-amber-300;
+}
+
+.landing-mock-progress{
+    @apply h-1.5 rounded-full overflow-hidden mb-3;
+    background-color: var(--surface-muted);
+}
+
+.landing-mock-progress > span{
+    @apply block h-full rounded-full bg-corp;
+}
+
+.landing-mock-foot{
+    @apply flex items-center gap-1.5 mb-0 text-xs;
+    color: var(--text-muted);
+}
+
+/* Разделы */
+.landing-section{
+    @apply py-14 sm:py-20;
+    scroll-margin-top: 4rem;
+}
+
+.landing-section-muted{
+    background-color: var(--page-bg-secondary);
+}
+
+.landing-section-title{
+    @apply mb-3 text-2xl sm:text-3xl font-bold tracking-tight text-center;
+    color: var(--text-color);
+}
+
+.landing-section-lead{
+    @apply mb-0 mx-auto max-w-2xl text-center text-base;
+    color: var(--text-muted);
+}
+
+.landing-card{
+    @apply flex flex-col p-6 rounded-3xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    box-shadow: var(--shadow-soft);
+}
+
+.landing-icon{
+    @apply flex items-center justify-center w-11 h-11 shrink-0 mb-4 rounded-2xl text-xl;
+    color: var(--accent-color);
+    background-color: var(--accent-soft);
+}
+
+.landing-card-title{
+    @apply mb-2 text-lg font-semibold;
+    color: var(--text-color);
+}
+
+.landing-card-text{
+    @apply mb-0 text-sm sm:text-base;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.landing-checklist{
+    @apply flex flex-col gap-2.5 list-none p-0 m-0;
+}
+
+.landing-checklist li{
+    @apply flex items-start gap-2.5 text-sm sm:text-base;
+    line-height: 1.5;
+    color: var(--text-color);
+}
+
+.landing-checklist i{
+    @apply mt-0.5 shrink-0 text-lg leading-none;
+    color: var(--accent-color);
+}
+
+.landing-audience{
+    @apply grid gap-5 md:grid-cols-2 mt-10;
+}
+
+.landing-features{
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-10;
+}
+
+/* Шаги */
+.landing-steps{
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-4 mt-10 list-none p-0;
+}
+
+.landing-step{
+    @apply relative p-6 rounded-3xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.landing-step-num{
+    @apply flex items-center justify-center w-10 h-10 mb-4 rounded-full bg-corp text-white font-bold;
+    box-shadow: 0 10px 20px -12px rgb(86 164 255 / 80%);
+}
+
+/* Отрасли права */
+.landing-areas{
+    @apply grid gap-5 sm:grid-cols-2 mt-10;
+}
+
+.landing-area-head{
+    @apply flex items-center gap-3 mb-3;
+}
+
+.landing-area-head .landing-icon{
+    @apply mb-0;
+}
+
+.landing-areas-note{
+    @apply flex items-start sm:items-center justify-center gap-2 mt-6 mb-0 text-sm text-center;
+    color: var(--text-muted);
+}
+
+/* Стоимость */
+.landing-pricing{
+    @apply grid gap-5 md:grid-cols-2 mt-10 max-w-4xl mx-auto;
+}
+
+.landing-price-card{
+    @apply gap-0;
+}
+
+.landing-price-card.featured{
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px var(--accent-color), var(--shadow-card);
+}
+
+.landing-price-value{
+    @apply mb-3 text-2xl font-bold;
+    color: var(--text-color);
+}
+
+.landing-price-card .landing-checklist{
+    @apply mb-6;
+}
+
+/* Вопросы */
+.landing-faq-wrap{
+    @apply max-w-3xl;
+}
+
+.landing-faq{
+    @apply flex flex-col gap-3 mt-8;
+}
+
+.landing-faq-item{
+    @apply rounded-2xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.landing-faq-item summary{
+    @apply flex items-center justify-between gap-4 px-5 py-4 font-medium cursor-pointer select-none list-none rounded-2xl outline-none;
+    color: var(--text-color);
+}
+
+.landing-faq-item summary::-webkit-details-marker{
+    display: none;
+}
+
+.landing-faq-item summary:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.landing-faq-item summary i{
+    @apply shrink-0 duration-200;
+    color: var(--text-muted);
+}
+
+.landing-faq-item[open] summary i{
+    transform: rotate(180deg);
+}
+
+.landing-faq-item p{
+    @apply mb-0 px-5 pb-4 text-sm sm:text-base;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.landing-faq-item a{
+    @apply inline-flex items-center gap-1 font-medium;
+    color: var(--accent-color);
+}
+
+/* Контакты */
+.landing-contact{
+    @apply flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-10 rounded-3xl border;
+    border-color: var(--border-color);
+    background:
+        radial-gradient(30rem 16rem at 100% 0%, var(--accent-soft), transparent 70%),
+        var(--surface-color);
+    box-shadow: var(--shadow-card);
+}
+
+.landing-contact-title{
+    @apply mb-2 text-2xl sm:text-3xl font-bold tracking-tight;
+    color: var(--text-color);
+}
+
+.landing-contact-actions{
+    @apply flex flex-col sm:flex-row flex-wrap gap-3;
+}
+
+.landing-contact-actions .btn{
+    @apply w-full sm:w-auto whitespace-nowrap;
+}
+
+/* Подвал */
+.landing-footer{
+    @apply py-10 border-t text-sm;
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.landing-footer-inner{
+    @apply grid gap-6 md:grid-cols-3;
+}
+
+.landing-footer p{
+    @apply mb-1;
+}
+
+.landing-footer-brand{
+    @apply flex items-center gap-2 !mb-3 text-base font-semibold;
+    color: var(--text-color);
+}
+
+.landing-footer-links{
+    @apply flex flex-col items-start md:items-end gap-1;
+}
+
+.landing-footer-link{
+    @apply underline underline-offset-2 rounded;
+    color: var(--text-muted);
+}
+
+.landing-footer-link:hover{
+    color: var(--text-color);
+}
+
+/* Плавное появление главной страницы */
+@keyframes landing-fade-up{
+    from{ opacity: 0; transform: translateY(18px); }
+    to{ opacity: 1; transform: none; }
+}
+
+@keyframes landing-mock-in{
+    from{ opacity: 0; transform: translateY(24px) rotate(4deg) scale(0.97); }
+    to{ opacity: 1; transform: rotate(1.5deg); }
+}
+
+@keyframes landing-mock-progress{
+    from{ width: 0; }
+}
+
+@keyframes landing-mock-pulse{
+    0%, 100%{ box-shadow: 0 0 0 0 rgb(245 158 11 / 35%); }
+    50%{ box-shadow: 0 0 0 6px rgb(245 158 11 / 0%); }
+}
+
+@media (prefers-reduced-motion: no-preference){
+    .landing-hero-text > *{
+        animation: landing-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .landing-hero-text > :nth-child(2){ animation-delay: 0.08s; }
+    .landing-hero-text > :nth-child(3){ animation-delay: 0.16s; }
+    .landing-hero-text > :nth-child(4){ animation-delay: 0.24s; }
+    .landing-hero-text > :nth-child(5){ animation-delay: 0.32s; }
+
+    .landing-mock{
+        animation: landing-mock-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    .landing-mock-row{
+        animation: landing-fade-up 0.5s ease-out both;
+    }
+
+    .landing-mock-row:nth-child(1){ animation-delay: 0.6s; }
+    .landing-mock-row:nth-child(2){ animation-delay: 0.75s; }
+    .landing-mock-row:nth-child(3){ animation-delay: 0.9s; }
+
+    .landing-mock-progress > span{
+        animation: landing-mock-progress 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+    }
+
+    .landing-mock-avatar.waiting{
+        animation: landing-mock-pulse 2s ease-in-out 1.8s infinite;
+    }
+
+    .landing-card,
+    .landing-step{
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .landing-card:hover,
+    .landing-step:hover{
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-card);
+    }
+
+    .landing-price-card.featured:hover{
+        box-shadow: 0 0 0 1px var(--accent-color), var(--shadow-card);
+    }
+}
+
+/* Блоки ниже первого экрана: класс ставит директива v-reveal */
+.reveal{
+    opacity: 0;
+    transform: translateY(22px);
+}
+
+.reveal.revealed{
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.landing-security{
+    @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-4 mt-10;
+}
