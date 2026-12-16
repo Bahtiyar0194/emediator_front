@@ -14,7 +14,7 @@
 
         <div class="landing-header-actions">
           <selectLocale />
-          <nuxt-link :to="cabinetLink" class="btn btn-primary btn-sm landing-header-login">
+          <nuxt-link :to="cabinetLink" class="btn btn-primary btn-sm landing-header-login" @click="reachGoal('login')">
             <i :class="isLoggedIn ? 'bi bi-grid' : 'bi bi-box-arrow-in-right'" aria-hidden="true"></i>
             {{ isLoggedIn ? $t("landing.nav.cabinet") : $t("landing.nav.login") }}
           </nuxt-link>
@@ -35,7 +35,7 @@
             <p class="landing-hero-lead">{{ $t("landing.hero.text") }}</p>
 
             <div class="landing-hero-actions">
-              <nuxt-link :to="cabinetLink" class="btn btn-primary btn-lg landing-cta">
+              <nuxt-link :to="cabinetLink" class="btn btn-primary btn-lg landing-cta" @click="reachGoal('start')">
                 {{ isLoggedIn ? $t("landing.nav.cabinet") : $t("landing.hero.start") }}
                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
               </nuxt-link>
@@ -179,7 +179,7 @@
                   {{ $t(`landing.pricing.mediators.p${n}`) }}
                 </li>
               </ul>
-              <nuxt-link :to="cabinetLink" class="btn btn-primary full mt-auto">
+              <nuxt-link :to="cabinetLink" class="btn btn-primary full mt-auto" @click="reachGoal('start_pricing')">
                 {{ isLoggedIn ? $t("landing.nav.cabinet") : $t("landing.pricing.try") }}
               </nuxt-link>
             </article>
@@ -218,13 +218,13 @@
               <p class="landing-card-text mb-0">{{ $t("landing.contacts.text") }}</p>
             </div>
             <div class="landing-contact-actions">
-              <a :href="`https://wa.me/${phoneDigits}`" target="_blank" rel="noopener" class="btn btn-success">
+              <a :href="`https://wa.me/${phoneDigits}`" target="_blank" rel="noopener" class="btn btn-success" @click="reachGoal('whatsapp')">
                 <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp
               </a>
-              <a :href="`tel:+${phoneDigits}`" class="btn btn-light">
+              <a :href="`tel:+${phoneDigits}`" class="btn btn-light" @click="reachGoal('phone')">
                 <i class="bi bi-telephone" aria-hidden="true"></i> {{ $contacts.phone_format }}
               </a>
-              <a :href="`mailto:${$contacts.email}`" class="btn btn-light">
+              <a :href="`mailto:${$contacts.email}`" class="btn btn-light" @click="reachGoal('email')">
                 <i class="bi bi-envelope" aria-hidden="true"></i> {{ $contacts.email }}
               </a>
             </div>
@@ -284,6 +284,8 @@ definePageMeta({ layout: false });
 const { t, locale } = useI18n();
 const { $contacts } = useNuxtApp();
 const user = useSanctumUser();
+// Посещаемость главной и цели: login, start, start_pricing, whatsapp, phone, email
+const { reachGoal } = useMetrika();
 
 const isLoggedIn = computed(() => Boolean(user.value));
 const cabinetLink = computed(() => (isLoggedIn.value ? "/dashboard" : "/auth"));
