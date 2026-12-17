@@ -106,6 +106,7 @@ import signaturesHeaderChip from "../components/billing/signaturesHeaderChip.vue
 import signaturesModal from "../components/billing/signaturesModal.vue";
 
 const authUser = useSanctumUser();
+const localePath = useLocalePath();
 const menuWrapper = ref(null);
 const showMenu = ref(false);
 
@@ -132,20 +133,20 @@ const dashboardMenu = [
     title: "pages.reports.title",
     icon: "pi pi-chart-bar",
     link: "/dashboard/reports",
-    roles: [1, 2],
+    roles: [1],
   },
   {
     title: "pages.orders.title",
     icon: "pi pi-wallet",
     link: "/dashboard/orders",
-    roles: [1, 2],
+    roles: [1],
     badge: "orders",
   },
   {
     title: "pages.applications.title",
     icon: "pi pi-verified",
     link: "/dashboard/applications",
-    roles: [1, 2],
+    roles: [1],
     badge: "applications",
   },
   {
@@ -165,16 +166,16 @@ const {
   closeModal: closeBillingModal,
 } = useBilling();
 
-// Значки у «Заказов подписей» и «Заявок медиаторов» — только администраторам; обновляем при каждом переходе
+// Значки у «Заказов подписей» и «Заявок медиаторов» — только главному администратору; обновляем при каждом переходе
 const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();
 const { count: pendingApplications, refresh: refreshPendingApplications } = usePendingApplications();
 const badges = computed(() => ({ orders: pendingOrders.value, applications: pendingApplications.value }));
-const isAdmin = computed(() => [1, 2].includes(authUser.value?.current_role_id));
+const isSuperAdmin = computed(() => authUser.value?.current_role_id === 1);
 
 watch(
-  () => [route.path, isAdmin.value],
+  () => [route.path, isSuperAdmin.value],
   () => {
-    if (!isAdmin.value) return;
+    if (!isSuperAdmin.value) return;
     refreshPendingOrders();
     refreshPendingApplications();
   },
@@ -182,8 +183,10 @@ watch(
 );
 
 const hasAccess = computed(() => {
+  // Без параметров и косой черты в конце: «/dashboard/orders?x=1» — та же закрытая страница
+  const path = route.path.replace(/\/+$/, "");
   const currentMenuItem = dashboardMenu.find(
-    (item) => item.link === route.fullPath,
+    (item) => localePath(item.link) === path,
   );
   if (currentMenuItem) {
     if (currentMenuItem.roles.includes(authUser.value?.current_role_id)) {
