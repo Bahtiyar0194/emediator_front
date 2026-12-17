@@ -5083,6 +5083,121 @@ select.error:has(option:checked:disabled) {
     @apply bg-green-100 text-green-800 dark:bg-green-500/15 dark:text-green-300;
 }
 
+/* ===== Мой профиль и заявка медиатора (pages/dashboard/profile, components/cabinet) ===== */
+.cabinet-card{
+    @apply p-4 lg:p-6 whitespace-normal;
+}
+
+.cabinet-photo{
+    @apply flex flex-col sm:flex-row sm:items-center gap-4 lg:gap-6;
+}
+
+.cabinet-name{
+    @apply text-lg font-semibold mb-0 break-words;
+}
+
+.cabinet-title{
+    @apply text-lg font-semibold mb-3;
+}
+
+.cabinet-steps{
+    @apply list-decimal pl-5 mb-0 flex flex-col gap-1;
+}
+
+.cabinet-link{
+    @apply inline-block w-fit text-sm text-corp cursor-pointer hover:underline;
+}
+
+.cabinet-consent > span{
+    @apply leading-snug;
+}
+
+/* Состояние заявки: на проверке, на доработке (returned), отклонена (rejected) */
+.cabinet-status{
+    @apply mb-4 p-3 lg:p-4 rounded-xl border bg-sky-50 border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/30;
+}
+
+.cabinet-status.returned{
+    @apply bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30;
+}
+
+.cabinet-status.rejected{
+    @apply bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/30;
+}
+
+/* Скан сертификата */
+.cabinet-file{
+    @apply flex flex-wrap items-center gap-3 p-3 rounded-xl border border-dashed;
+    border-color: var(--border-strong);
+}
+
+.cabinet-file.invalid{
+    @apply border-red-500;
+}
+
+/* Языки и виды дел — переключатели */
+.cabinet-chip{
+    @apply inline-flex items-center gap-2 px-3 py-2 rounded-full border text-sm cursor-pointer select-none;
+    border-color: var(--border-strong);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.cabinet-chip > .pi{
+    @apply text-xs;
+}
+
+.cabinet-chip:hover,
+.cabinet-chip.active{
+    border-color: theme('colors.accent.300');
+}
+
+.cabinet-chip.active{
+    background-color: var(--accent-soft);
+}
+
+.cabinet-chip:has(input:focus-visible){
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Анкета для чтения: в кабинете и у администратора */
+.mediator-details{
+    @apply mt-3 mb-0 flex flex-col;
+}
+
+.mediator-details-row{
+    @apply grid grid-cols-1 sm:grid-cols-[13rem,1fr] gap-x-4 gap-y-0.5 py-2 border-t;
+    border-color: var(--border-color);
+}
+
+.mediator-details-row dt{
+    @apply text-sm;
+    color: var(--text-muted);
+}
+
+.mediator-details-row dd{
+    @apply mb-0 min-w-0 break-words;
+}
+
+.mediator-details-row dd > a{
+    @apply text-corp hover:underline;
+}
+
+.mediator-details-row.changed dd > :first-child{
+    @apply font-semibold;
+}
+
+.mediator-details-was{
+    @apply block text-sm whitespace-pre-line text-amber-700 dark:text-amber-300;
+}
+
+.orders-status.returned{
+    @apply bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300;
+}
+
+.orders-status.rejected{
+    @apply bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300;
+}
+
 /* Вкладка соглашения: медиатору нечем подписать */
 .doc-no-signatures{
     @apply flex flex-col items-start gap-2 mt-3 p-3 rounded-xl;

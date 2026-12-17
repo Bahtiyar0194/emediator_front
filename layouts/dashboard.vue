@@ -28,13 +28,13 @@
         >
           <nuxt-link :to="localePath(item.link)">
             <i :class="item.icon"></i>
-            <!-- Неоплаченные заказы подписей: видно и в свёрнутом меню -->
+            <!-- Неоплаченные заказы, заявки на проверке: видно и в свёрнутом меню -->
             <span
-              v-if="item.badge === 'pendingOrders' && pendingOrders > 0"
+              v-if="item.badge && badges[item.badge] > 0"
               class="db__menu-badge"
-              :aria-label="$t('pages.orders.menu_badge', { count: pendingOrders })"
+              :aria-label="$t(`pages.${item.badge}.menu_badge`, { count: badges[item.badge] })"
             >
-              {{ pendingOrders > 99 ? "99+" : pendingOrders }}
+              {{ badges[item.badge] > 99 ? "99+" : badges[item.badge] }}
             </span>
             <span class="font-medium" :class="{ show: showMenu === true }">{{
               $t(item.title)
@@ -139,7 +139,20 @@ const dashboardMenu = [
     icon: "pi pi-wallet",
     link: "/dashboard/orders",
     roles: [1, 2],
-    badge: "pendingOrders",
+    badge: "orders",
+  },
+  {
+    title: "pages.applications.title",
+    icon: "pi pi-verified",
+    link: "/dashboard/applications",
+    roles: [1, 2],
+    badge: "applications",
+  },
+  {
+    title: "pages.profile.title",
+    icon: "pi pi-id-card",
+    link: "/dashboard/profile",
+    roles: [1, 2, 3, 4],
   },
 ];
 
@@ -152,13 +165,19 @@ const {
   closeModal: closeBillingModal,
 } = useBilling();
 
-// Значок у «Заказов подписей» — только администраторам; обновляем при каждом переходе
+// Значки у «Заказов подписей» и «Заявок медиаторов» — только администраторам; обновляем при каждом переходе
 const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();
+const { count: pendingApplications, refresh: refreshPendingApplications } = usePendingApplications();
+const badges = computed(() => ({ orders: pendingOrders.value, applications: pendingApplications.value }));
 const isAdmin = computed(() => [1, 2].includes(authUser.value?.current_role_id));
 
 watch(
   () => [route.path, isAdmin.value],
-  () => isAdmin.value && refreshPendingOrders(),
+  () => {
+    if (!isAdmin.value) return;
+    refreshPendingOrders();
+    refreshPendingApplications();
+  },
   { immediate: true },
 );
 

@@ -23,6 +23,13 @@
         </div>
       </li>
 
+      <li class="user-menu-section">
+        <nuxt-link :to="localePath('/dashboard/profile')" class="user-menu-item">
+          <i class="pi pi-id-card" aria-hidden="true"></i>
+          {{ $t("pages.profile.title") }}
+        </nuxt-link>
+      </li>
+
       <!-- Смена роли — если ролей несколько -->
       <li v-if="authUser.roles.length > 1" class="user-menu-section">
         <p class="user-menu-label">{{ $t("pages.users.user_mode") }}</p>
