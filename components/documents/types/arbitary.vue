@@ -1,5 +1,13 @@
 <template>
   <stepName :num="2" :title="$t('pages.documents.agreement.form')" />
+  <textModeSwitch
+    :points="points"
+    :lang="docData.agreement_lang"
+    :fresh="freshText"
+    :sources="knownTexts"
+    @replace="points = $event"
+  />
+
   <previewAgreement open />
 
   <!-- Ошибка текста: нет пунктов или пустой пункт («Пункт 1.1 соглашения пустой…») -->
@@ -13,21 +21,29 @@
   <div class="col-span-12" v-if="points.length">
     <div class="custom-grid">
       <div class="col-span-12">
-        <pointRemovedBar />
-        <textEditorToolbar />
-        <TransitionGroup
-          tag="ul"
-          name="point"
-          class="list-group nowrap"
-        >
-          <pointItem
-            v-for="(point, i) in points"
-            :key="point.point_id"
-            :node="point"
-            :index="i"
-            :parentList="points"
-          />
-        </TransitionGroup>
+        <freeTextEditor
+          v-if="isFreeText(points)"
+          :node="points[0]"
+          doctype="agreement"
+          :invalid="Boolean(errors['points'])"
+        />
+        <template v-else>
+          <pointRemovedBar />
+          <textEditorToolbar />
+          <TransitionGroup
+            tag="ul"
+            name="point"
+            class="list-group nowrap"
+          >
+            <pointItem
+              v-for="(point, i) in points"
+              :key="point.point_id"
+              :node="point"
+              :index="i"
+              :parentList="points"
+            />
+          </TransitionGroup>
+        </template>
       </div>
 
       <div class="col-span-12">
@@ -71,6 +87,9 @@
 <script setup>
 import pointItem from "../pointItem.vue";
 import pointRemovedBar from "../pointRemovedBar.vue";
+import textModeSwitch from "../textModeSwitch.vue";
+import freeTextEditor from "../freeTextEditor.vue";
+import { isFreeText } from "../../../utils/freeText";
 import stepName from "../../ui/stepName.vue";
 import previewAgreement from "../previewAgreement.vue";
 import textEditorToolbar from "../../ui/textEditorToolbar.vue";
@@ -94,10 +113,19 @@ const props = defineProps({
 const { errors, mode, docData } = toRefs(props);
 
 const points = inject("points", ref([]));
+// Чистый текст режима: (lang, free) => типовые пункты или пустое окно
+const freshAgreementText = inject("freshAgreementText");
 
 const itemRefs = ref({});
 
 provide("itemRefs", itemRefs);
 // Сервер не принял текст (пустой пункт) — пустые пункты подсвечиваются в карточках
 provide("pointErrors", computed(() => Boolean(errors.value?.["points"])));
+
+const freshText = (free) => freshAgreementText(docData.value.agreement_lang, free);
+
+// Тексты, которые не правили: их можно заменить без вопроса
+const knownTexts = () => [
+  freshText(false),
+];
 </script>

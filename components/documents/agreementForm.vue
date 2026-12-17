@@ -189,6 +189,7 @@ import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
 import { documentLangs } from "../../utils/documentLangs";
 import { uniqueId } from "../../utils/uniqueId";
+import { hasText } from "../../utils/freeText";
 const props = defineProps({
   errors: {
     type: Object,
@@ -222,12 +223,6 @@ const TEXT_COMPONENTS = ["arbitary", "custom"];
 
 // Снимок не меняется и не отображается (кроме сообщения) — глубокая реактивность не нужна
 const undoState = shallowRef(null);
-
-const hasText = (list) =>
-  (list || []).some(
-    (point) =>
-      String(point.content || "").replace(/<[^>]*>|&nbsp;|\s/g, "") !== "" || hasText(point.children),
-  );
 
 // Выбранный тип — с редактируемым текстом?
 const isTextType = () => TEXT_COMPONENTS.includes(selectedLeaf.value?.component);

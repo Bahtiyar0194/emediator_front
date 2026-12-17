@@ -4628,6 +4628,139 @@ select.error:has(option:checked:disabled) {
 .point-preview p:empty::before{
   content: "b";
 }
+
+/* ===== Режим текста документа: по пунктам или одним окном (textModeSwitch.vue) ===== */
+.text-mode-title{
+    @apply mb-2 text-sm font-semibold;
+}
+
+.text-mode{
+    @apply grid grid-cols-2 sm:inline-grid gap-1 p-1 rounded-xl border;
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.text-mode-option{
+    @apply flex items-center justify-center gap-2 px-3 sm:px-5 py-2 rounded-lg border border-transparent text-sm text-center leading-tight cursor-pointer select-none;
+    color: var(--text-muted);
+}
+
+.text-mode-option.selected{
+    @apply font-semibold;
+    border-color: var(--border-strong);
+    background-color: var(--surface-color);
+    color: var(--text-color);
+}
+
+.text-mode-option:focus-within{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Окно со всем текстом документа (freeTextEditor.vue). Отступы, размеры заголовков и номера
+   списков — те же, что в PDF (на сервере layouts/layout.blade.php, .free-text) */
+.free-text-paper{
+    @apply rounded-xl border p-4 sm:p-8 cursor-text;
+    border-color: var(--border-strong);
+    background-color: var(--surface-color);
+}
+
+.free-text-paper:focus-within{
+    border-color: var(--accent-color);
+}
+
+.free-text-paper.free-text-error{
+    border-color: theme('colors.red.400');
+}
+
+.free-text-paper .ProseMirror{
+    @apply outline-none;
+    min-height: 45vh;
+}
+
+.free-text-view{
+    @apply px-4 py-3 max-h-[60vh] overflow-y-auto text-sm;
+}
+
+.free-text{
+    text-align: justify;
+    overflow-wrap: break-word;
+}
+
+.free-text p{
+    @apply my-1.5;
+}
+
+/* Заголовок блока браузер считает пунктом списка — без этого номера были бы «0.1.» */
+.signed-text > summary{
+    counter-increment: none;
+}
+
+.free-text-view table, .points-view-content table{
+    @apply w-full border-collapse;
+}
+
+.free-text-view td, .free-text-view th,
+.points-view-content td, .points-view-content th{
+    @apply border p-1 text-left align-top;
+    border-color: var(--border-strong);
+}
+
+/* Пустой абзац держит строку, как в редакторе и в PDF */
+.free-text-view p:empty::before{
+    content: "\00a0";
+}
+
+.free-text h1, .free-text h2, .free-text h3,
+.free-text h4, .free-text h5, .free-text h6{
+    @apply mt-4 mb-2 font-bold text-base;
+}
+
+.free-text h1{
+    @apply text-xl;
+}
+
+.free-text h2{
+    @apply text-lg;
+}
+
+/* Номер рисуем сами: «3.1.» у вложенных. Счётчик list-item учитывает начало списка (start) */
+.free-text ol{
+    @apply list-none my-1.5 p-0;
+}
+
+.free-text ol ol, .free-text ul ol{
+    @apply pl-4;
+}
+
+.free-text ol > li{
+    @apply my-1.5;
+}
+
+.free-text ol > li::before{
+    content: counters(list-item, ".") ". ";
+}
+
+/* Номер — в одной строке с текстом */
+.free-text ol > li > p:first-child{
+    @apply inline;
+}
+
+.free-text ul{
+    @apply list-disc my-1.5 pl-6;
+}
+
+.free-text ul > li{
+    @apply my-1;
+}
+
+.free-text ul > li > p{
+    @apply my-0;
+}
+
+.free-text table{
+    @apply my-2;
+}
+
 /* ===== Выбор типа соглашения (agreementForm.vue) ===== */
 .type-list{
     @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3;

@@ -755,6 +755,7 @@ import graphic from "../../components/table/graphic.vue";
 import { debounceHandler } from "../../utils/debounceHandler";
 
 import partiesForm from "../../components/documents/partiesForm.vue";
+import { createFreeText, isFreeText, pointsToFreeHtml } from "../../utils/freeText";
 import contractForm from "../../components/documents/contractForm.vue";
 import agreementForm from "../../components/documents/agreementForm.vue";
 import selectMediator from "../../components/documents/selectMediator.vue";
@@ -1114,6 +1115,16 @@ const typicalContractPoints = (lang = defaultDocumentLang()) =>
 
 const typicalAgreementPoints = (lang = defaultDocumentLang()) =>
   typicalPointsFor(agreementTypicalPoints.value, lang);
+
+// Чистый текст документа в нужном режиме. Одним окном: договор — типовой текст
+// с номерами, произвольное соглашение — пустое окно
+const freshContractText = (lang, free = false) => {
+  const typical = typicalContractPoints(lang);
+  return free ? createFreeText(pointsToFreeHtml(typical)) : typical;
+};
+
+const freshAgreementText = (lang, free = false) =>
+  free ? createFreeText() : typicalAgreementPoints(lang);
 
 // Сюда будет сохраняться ссылка на редактор, в который кликнули
 const activeEditor = ref(null);
@@ -2209,6 +2220,9 @@ const setAgreementLang = async (lang) => {
     template.as_new = false;
   }
 
+  // Текст одним окном — свой, типового для него нет: меняется только язык шапки и подписей
+  if (isFreeText(points.value)) return;
+
   points.value = typicalAgreementPoints(docData.value.agreement_lang);
 };
 
@@ -2235,9 +2249,10 @@ const selectContractTemplate = async (templateId) => {
     (t) => t.template_id === templateId,
   );
 
+  // Шаблон открывается в своём режиме, типовой текст — в том, что выбран сейчас
   const source = template?.data?.length
     ? template.data
-    : typicalContractPoints(docData.value?.contract_lang);
+    : freshContractText(docData.value?.contract_lang, isFreeText(contractPoints.value));
 
   // Редакторы пунктов сами подхватывают новый текст — пустой список не нужен
   contractPoints.value = clonePlain(source);
@@ -2248,6 +2263,8 @@ provide("myContractTemplates", myContractTemplates);
 provide("getMyContractTemplates", getMyContractTemplates);
 provide("selectContractTemplate", selectContractTemplate);
 provide("typicalContractPoints", typicalContractPoints);
+provide("freshContractText", freshContractText);
+provide("freshAgreementText", freshAgreementText);
 
 const signWithNCALayer = async () => {
   pendingModal.value = true;

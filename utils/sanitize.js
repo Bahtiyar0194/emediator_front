@@ -33,6 +33,7 @@ const ALLOWED_ATTRIBUTES = {
   img: ["src", "alt", "width", "height"],
   span: ["class", "style"],
   p: ["style"],
+  ol: ["start"],
   table: ["style", "width"],
   col: ["style"],
   td: ["colspan", "rowspan", "colwidth", "style"],

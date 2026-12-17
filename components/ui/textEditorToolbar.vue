@@ -44,6 +44,25 @@
 
       <span class="toolbar-divider" aria-hidden="true"></span>
 
+      <!-- Заголовки и списки — только в окне со всем текстом: у пунктов своя нумерация -->
+      <template v-if="props.editor">
+        <button
+          v-for="item in blockButtons"
+          :key="item.key"
+          type="button"
+          class="btn btn-square btn-sm"
+          :class="item.active ? 'btn-primary' : 'btn-light'"
+          :title="item.label"
+          :aria-label="item.label"
+          :aria-pressed="item.active ? 'true' : 'false'"
+          @click="item.run"
+        >
+          <i :class="item.icon"></i>
+        </button>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+      </template>
+
       <!-- Выравнивание абзаца под курсором -->
       <button
         v-for="item in alignButtons"
@@ -129,12 +148,31 @@ import dropdownMenu from "./dropdownMenu.vue";
 
 const { t } = useI18n();
 
-const openTableModal = inject("openTableModal");
-const openDeleteTableModal = inject("openDeleteTableModal");
+const props = defineProps({
+  // Редактор со всем текстом документа: панель работает только с ним.
+  // Не передан — панель общая на все пункты и работает с тем, где курсор
+  editor: {
+    type: Object,
+    default: null,
+  },
+});
+
+const showTableModal = inject("openTableModal");
+const showDeleteTableModal = inject("openDeleteTableModal");
+
+// Окна таблицы работают с активным редактором, а курсора в тексте могло ещё не быть
+const openTableModal = () => {
+  if (props.editor) context?.setActiveEditor(props.editor);
+  showTableModal();
+};
+const openDeleteTableModal = () => {
+  if (props.editor) context?.setActiveEditor(props.editor);
+  showDeleteTableModal();
+};
 
 // Активный редактор — пункт, в который кликнули последним (одна панель на все пункты)
 const context = inject("activeEditorContext", null);
-const editor = computed(() => context?.activeEditor.value || null);
+const editor = computed(() => props.editor || context?.activeEditor.value || null);
 
 /* ---------- Состояние кнопок следует за курсором ---------- */
 
@@ -197,6 +235,13 @@ const markButtons = computed(() => [
   { key: "strike", icon: "bi bi-type-strikethrough", label: t("text.strikethrough"), active: isActive("strike"), run: () => run((c) => c.toggleStrike()) },
 ]);
 
+const blockButtons = computed(() => [
+  { key: "h2", icon: "bi bi-type-h1", label: t("text.title"), active: isActive("heading", { level: 2 }), run: () => run((c) => c.toggleHeading({ level: 2 })) },
+  { key: "h3", icon: "bi bi-type-h2", label: t("text.subtitle"), active: isActive("heading", { level: 3 }), run: () => run((c) => c.toggleHeading({ level: 3 })) },
+  { key: "ol", icon: "bi bi-list-ol", label: t("text.ol"), active: isActive("orderedList"), run: () => run((c) => c.toggleOrderedList()) },
+  { key: "ul", icon: "bi bi-list-ul", label: t("text.li"), active: isActive("bulletList"), run: () => run((c) => c.toggleBulletList()) },
+]);
+
 // Выравнивание по ширине — самое частое в договорах
 const ALIGNS = [
   { key: "left", icon: "bi bi-text-left", label: "text.text_left" },
@@ -206,8 +251,10 @@ const ALIGNS = [
 ];
 
 const alignButtons = computed(() => {
-  // Без явного выравнивания абзац выровнен по левому краю
-  const current = ALIGNS.find((a) => a.key !== "left" && isActive({ textAlign: a.key }))?.key || "left";
+  // Без явного выравнивания абзац пункта выровнен по левому краю, а свободный текст —
+  // по ширине, как в PDF
+  const current =
+    ALIGNS.find((a) => isActive({ textAlign: a.key }))?.key || (props.editor ? "justify" : "left");
 
   return ALIGNS.map((a) => ({
     key: a.key,

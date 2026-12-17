@@ -25,7 +25,8 @@
             <i class="pi pi-file" aria-hidden="true"></i>
             {{ $t("pages.documents.contract.signed_text") }}
           </summary>
-          <pointsView :points="filledPoints" />
+          <div v-if="isFreeText(filledPoints)" class="free-text free-text-view" v-html="signedHtml"></div>
+          <pointsView v-else :points="filledPoints" />
         </details>
       </div>
     </template>
@@ -122,6 +123,14 @@
       </div>
     </div>
 
+    <textModeSwitch
+      :points="contractPoints"
+      :lang="docData.contract_lang"
+      :fresh="freshText"
+      :sources="knownTexts"
+      @replace="contractPoints = $event"
+    />
+
     <!-- Шапка договора: стороны и медиатор, как в PDF -->
     <previewAgreement doctype="contract" open />
 
@@ -146,7 +155,20 @@
     </div>
 
     <div class="col-span-12">
-      <template v-if="contractPoints.length">
+      <template v-if="isFreeText(contractPoints)">
+        <freeTextEditor
+          :node="contractPoints[0]"
+          doctype="contract"
+          :invalid="Boolean(errors['contract_points'])"
+          :typicalHtml="() => freshText(true)[0].content"
+        />
+        <p class="field-hint mt-3">
+          <i class="pi pi-check-square" aria-hidden="true"></i>
+          <span>{{ $t("pages.documents.text_mode.checklist") }}</span>
+        </p>
+      </template>
+
+      <template v-else-if="contractPoints.length">
         <pointsOutline :points="contractPoints" />
 
         <pointRemovedBar />
@@ -226,6 +248,10 @@ import { computed, inject, nextTick, onMounted, provide, ref, shallowRef, watch 
 import pointItem from "./pointItem.vue";
 import pointsOutline from "./pointsOutline.vue";
 import pointRemovedBar from "./pointRemovedBar.vue";
+import textModeSwitch from "./textModeSwitch.vue";
+import freeTextEditor from "./freeTextEditor.vue";
+import { isFreeText, hasText, sameText } from "../../utils/freeText";
+import { sanitize } from "../../utils/sanitize";
 import { createPoint } from "../../composables/usePointEditor";
 import stepName from "../ui/stepName.vue";
 import alert from "../ui/alert.vue";
@@ -265,6 +291,8 @@ const getMyContractTemplates = inject("getMyContractTemplates");
 const selectContractTemplate = inject("selectContractTemplate");
 // Типовой текст договора на языке: (lang) => пункты
 const typicalContractPoints = inject("typicalContractPoints", null);
+// Типовой текст в нужном режиме: (lang, free) => пункты или одно окно
+const freshContractText = inject("freshContractText");
 
 const hasTemplates = computed(() => myContractTemplates.value.length > 0 || Boolean(docData.value.contract_template.id));
 
@@ -295,6 +323,18 @@ const fillTokens = (points) => {
 };
 
 const filledPoints = computed(() => fillTokens(contractPoints.value));
+const signedHtml = computed(() => sanitize(filledPoints.value[0]?.content || ""));
+
+/* ---------- Режим текста: по пунктам или одним окном ---------- */
+
+const freshText = (free) => freshContractText(docData.value.contract_lang, free);
+
+// Тексты, которые не правили: типовой и выбранный шаблон
+const knownTexts = () => [
+  freshText(false),
+  freshText(true),
+  ...(selectedTemplate.value?.data ? [selectedTemplate.value.data] : []),
+];
 
 /* ---------- Сворачивание разделов (оглавление — pointsOutline) ---------- */
 
@@ -385,11 +425,6 @@ const onSelectTemplate = (value) => {
 // Снимок не меняется и не отображается (кроме сообщения) — глубокая реактивность не нужна
 const undoState = shallowRef(null);
 
-const hasText = (points) =>
-  (points || []).some(
-    (point) => String(point.content || "").replace(/<[^>]*>|&nbsp;|\s/g, "") !== "" || hasText(point.children),
-  );
-
 // Без копии: замена текста (шаблон, язык, типовой) присваивает новый массив пунктов,
 // а прежний больше никто не меняет — он и есть снимок для «Вернуть»
 const takeSnapshot = () => ({
@@ -458,9 +493,20 @@ const onUserSelectLang = (lang) => {
 // Если выбран шаблон на другом языке — берём шаблон с тем же названием на новом
 // языке, а если такого нет — сбрасываем шаблон и подставляем типовой текст.
 const onSelectLang = (lang) => {
+  const templateId = docData.value.contract_template.id;
+
+  // Свой текст одним окном (вставили готовый договор) при смене языка остаётся:
+  // меняется только язык шапки и подписей
+  const ownText =
+    !templateId &&
+    isFreeText(contractPoints.value) &&
+    hasText(contractPoints.value) &&
+    !sameText(contractPoints.value, freshText(true));
+
   docData.value.contract_lang = lang;
 
-  const templateId = docData.value.contract_template.id;
+  if (ownText) return false;
+
   const current = myContractTemplates.value.find(
     (t) => t.template_id === templateId,
   );
