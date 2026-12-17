@@ -238,7 +238,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import alert from "../../../components/ui/alert.vue";
 import loader from "../../../components/ui/loader.vue";
 import modal from "../../../components/ui/modal.vue";
@@ -314,7 +314,9 @@ const load = async ({ keepList = false } = {}) => {
   }
 };
 
-watch(status, () => load(), { immediate: true });
+// Запросы — только в браузере: на сервере сайта $axiosPlugin нет, и страница открывалась бы с «Не удалось загрузить»
+onMounted(() => load());
+watch(status, () => load());
 
 // Поиск — с задержкой, чтобы не слать запрос на каждую букву
 let searchTimer = null;
@@ -344,7 +346,8 @@ onBeforeRouteLeave(() => {
 /* ---------- Давность заказа ---------- */
 
 const now = ref(Date.now());
-const clock = setInterval(() => (now.value = Date.now()), 60000);
+let clock = null;
+onMounted(() => (clock = setInterval(() => (now.value = Date.now()), 60000)));
 onBeforeUnmount(() => clearInterval(clock));
 
 const ageHours = (order) => {
