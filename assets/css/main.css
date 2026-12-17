@@ -5075,7 +5075,8 @@ select.error:has(option:checked:disabled) {
     background-color: var(--surface-muted);
 }
 
-.orders-status.pending{
+.orders-status.pending,
+.orders-status.signing{
     @apply bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300;
 }
 
@@ -5123,6 +5124,17 @@ select.error:has(option:checked:disabled) {
 
 .cabinet-status.rejected{
     @apply bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/30;
+}
+
+/* Договор присоединения: текст прокручивается, кнопки под ним видны всегда */
+.contract-viewer{
+    @apply overflow-auto rounded-xl border p-2;
+    border-color: var(--border-color);
+    max-height: calc(var(--modal-body-max-h, 80vh) - 10rem);
+}
+
+.contract-actions{
+    @apply flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mt-4;
 }
 
 /* Скан сертификата */

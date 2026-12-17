@@ -25,7 +25,15 @@
         </alert>
       </div>
 
-      <div v-else-if="profile" class="col-span-12">
+      <div v-else-if="profile" class="col-span-12 flex flex-col gap-4 lg:gap-6">
+        <joiningContract
+          v-if="profile.contract"
+          :contract="profile.contract"
+          :isMediator="Boolean(mediator)"
+          @signed="afterSubmit"
+          @stale="load"
+        />
+
         <section class="card cabinet-card">
           <h2 class="cabinet-title">
             {{ $t(mediator ? "pages.profile.mediator.title" : "pages.profile.become.title") }}
@@ -41,6 +49,13 @@
               {{ $t("pages.profile.status.sent_at", { date: formatDateTime(application.submitted_at, locale) }) }}
               {{ $t("pages.profile.status.pending_text") }}
             </p>
+          </div>
+          <div v-else-if="status === 'signing'" class="cabinet-status" role="status">
+            <p class="mb-1">
+              <i class="pi pi-check mr-1" aria-hidden="true"></i>
+              <b>{{ $t("pages.profile.status.signing") }}</b>
+            </p>
+            <p class="mb-0 text-sm">{{ $t("pages.profile.status.signing_text") }}</p>
           </div>
           <div v-else-if="status === 'returned' || status === 'rejected'" class="cabinet-status" :class="status" role="status">
             <p class="mb-1"><b>{{ $t(`pages.profile.status.${status}`) }}</b></p>
@@ -81,12 +96,12 @@
             <template v-else-if="!status || status === 'approved'">
               <p>{{ $t("pages.profile.become.text") }}</p>
               <ol class="cabinet-steps">
-                <li v-for="step in 3" :key="step">{{ $t(`pages.profile.become.step${step}`) }}</li>
+                <li v-for="step in 3" :key="step">{{ $t(`pages.profile.become.step${step}${step === 3 && profile.contract_enabled ? "_contract" : ""}`) }}</li>
               </ol>
             </template>
 
             <!-- Отправленная анкета -->
-            <template v-if="status === 'pending'">
+            <template v-if="status === 'pending' || status === 'signing'">
               <p v-if="mediator" class="font-semibold mt-4 mb-0">{{ $t("pages.profile.mediator.new_data") }}</p>
               <mediatorDetails
                 :data="application.data"
@@ -98,7 +113,7 @@
             </template>
 
             <div class="btn-wrap mt-4">
-              <button v-if="status === 'pending'" type="button" class="btn btn-light" @click="withdrawVisible = true">
+              <button v-if="status === 'pending' || status === 'signing'" type="button" class="btn btn-light" @click="withdrawVisible = true">
                 <i class="pi pi-undo" aria-hidden="true"></i>
                 {{ $t("pages.profile.withdraw.button") }}
               </button>
@@ -148,6 +163,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import alert from "../../../components/ui/alert.vue";
 import loader from "../../../components/ui/loader.vue";
 import modal from "../../../components/ui/modal.vue";
+import joiningContract from "../../../components/cabinet/joiningContract.vue";
 import mediatorDetails from "../../../components/cabinet/mediatorDetails.vue";
 import mediatorForm from "../../../components/cabinet/mediatorForm.vue";
 import profilePhoto from "../../../components/cabinet/profilePhoto.vue";
@@ -159,6 +175,8 @@ const { t, localeProperties } = useI18n();
 const authUser = useSanctumUser();
 const { refreshIdentity } = useSanctumAuth();
 const toast = useToast();
+const route = useRoute();
+const router = useRouter();
 
 definePageMeta({
   layout: "dashboard",
@@ -235,7 +253,37 @@ const load = async () => {
   }
 };
 
-onMounted(load);
+onMounted(() => {
+  load();
+  if (typeof route.query.d === "string") handleSignReturn(route.query.d);
+});
+
+/* ---------- Возврат из приложения eGov после подписи договора (?d=ключ) ---------- */
+
+const handleSignReturn = async (key) => {
+  router.replace({ query: {} });
+
+  let result = null;
+
+  // Подпись могла ещё сохраняться: ждём до 20 секунд
+  for (let i = 0; i < 14; i++) {
+    try {
+      result = (await $axiosPlugin.post("/auth/sign_return", { key })).data;
+    } catch {
+      toast.error({ title: t("pages.profile.contract.return_expired") });
+      return;
+    }
+
+    if (result.status !== "pending") break;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  if (result.status === "signed") toast.success({ title: t("pages.profile.contract.done") });
+  else if (result.status === "error") toast.error({ title: t("pages.documents.sign_return.failed"), message: result.message || "" });
+  else toast.info({ title: t("pages.documents.sign_return.pending") });
+
+  load();
+};
 
 const afterSubmit = async () => {
   await load();

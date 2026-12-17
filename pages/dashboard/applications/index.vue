@@ -106,19 +106,23 @@
             </details>
 
             <div class="orders-row-actions !w-full flex-wrap">
-              <button v-if="item.has_certificate" type="button" class="btn btn-sm btn-light mr-auto" @click="viewCertificate(item)">
-                <i class="pi pi-file" aria-hidden="true"></i>
-                {{ $t("pages.profile.form.file_view") }}
+              <div class="flex flex-wrap gap-2 mr-auto">
+                <button v-if="item.has_certificate" type="button" class="btn btn-sm btn-light" @click="openFile(`/mediator_applications/${item.id}/certificate`)">
+                  <i class="pi pi-file" aria-hidden="true"></i>
+                  {{ $t("pages.profile.form.file_view") }}
+                </button>
+                <button v-if="item.contract" type="button" class="btn btn-sm btn-light" @click="openFile(`/joining_contract/${item.contract.uuid}/file`)">
+                  <i class="pi pi-file-check" aria-hidden="true"></i>
+                  {{ $t("pages.applications.contract", { date: formatDay(item.contract.signed_at, locale) }) }}
+                </button>
+              </div>
+              <button v-if="item.status === 'pending' || item.status === 'signing'" type="button" class="btn btn-sm btn-light" @click="openDecline(item)">
+                {{ $t("pages.applications.decline") }}
               </button>
-              <template v-if="item.status === 'pending'">
-                <button type="button" class="btn btn-sm btn-light" @click="openDecline(item)">
-                  {{ $t("pages.applications.decline") }}
-                </button>
-                <button type="button" class="btn btn-sm btn-success" @click="approveTarget = item">
-                  <i class="pi pi-check"></i>
-                  {{ $t("pages.applications.approve") }}
-                </button>
-              </template>
+              <button v-if="item.status === 'pending'" type="button" class="btn btn-sm btn-success" @click="approveTarget = item">
+                <i class="pi pi-check"></i>
+                {{ $t("pages.applications.approve") }}
+              </button>
             </div>
           </li>
         </ul>
@@ -143,7 +147,7 @@
     </template>
     <template v-if="approveTarget" v-slot:body_content>
       <p><b>{{ fullName(approveTarget.user) }}</b></p>
-      <p>{{ $t(approveTarget.is_mediator ? "pages.applications.approve_change" : "pages.applications.approve_new") }}</p>
+      <p>{{ $t(`pages.applications.${approveTarget.is_mediator ? "approve_change" : contractEnabled ? "approve_contract" : "approve_new"}`) }}</p>
       <p class="text-sm text-inactive">{{ $t("pages.applications.approve_check") }}</p>
       <div class="btn-wrap justify-end">
         <button type="button" class="btn btn-light" :disabled="busy" @click="approveTarget = null">
@@ -204,7 +208,7 @@ import loader from "../../../components/ui/loader.vue";
 import modal from "../../../components/ui/modal.vue";
 import userAvatar from "../../../components/ui/userAvatar.vue";
 import mediatorDetails from "../../../components/cabinet/mediatorDetails.vue";
-import { formatDateTime } from "../../../utils/formatDate";
+import { formatDateTime, formatDay } from "../../../utils/formatDate";
 import { openBlob } from "../../../utils/openBlob";
 import { formatPhone, phoneDigits } from "../../../utils/phone";
 
@@ -223,7 +227,9 @@ useHead({
   meta: [{ name: "description", content: computed(() => t("site.description")) }],
 });
 
-const FILTERS = ["pending", "returned", "approved", "rejected", "all"];
+// «Ждут подписи» — только когда включён договор присоединения
+const contractEnabled = ref(false);
+const FILTERS = computed(() => ["pending", "returned", contractEnabled.value && "signing", "approved", "rejected", "all"].filter(Boolean));
 
 const locale = computed(() => localeProperties.value.code);
 const status = ref("pending");
@@ -265,6 +271,7 @@ const load = async ({ keepList = false } = {}) => {
     list.value = data.applications;
     locations.value = data.locations;
     total.value = data.total;
+    contractEnabled.value = data.contract_enabled;
     pendingApplications.value = data.pending;
   } catch {
     if (id !== requestId) return;
@@ -285,9 +292,9 @@ watch(search, () => {
 });
 onBeforeUnmount(() => clearTimeout(searchTimer));
 
-const viewCertificate = async (item) => {
+const openFile = async (url) => {
   try {
-    await openBlob($axiosPlugin, `/mediator_applications/${item.id}/certificate`);
+    await openBlob($axiosPlugin, url);
   } catch {
     toast.error({ title: t("an_error_occurred") });
   }
