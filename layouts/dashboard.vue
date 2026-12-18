@@ -130,7 +130,7 @@ const dashboardMenu = [
     title: "pages.users.title",
     icon: "pi pi-users",
     link: "/dashboard/users",
-    roles: [1],
+    roles: [1, 2],
   },
   {
     title: "pages.reports.title",
