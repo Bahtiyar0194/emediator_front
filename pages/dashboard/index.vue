@@ -1008,11 +1008,50 @@ const dropOpenQuery = () => {
   }
 };
 
+// Уведомление открыло другое соглашение, пока страница уже открыта
+const openFromQuery = (open, previous) => {
+  if (typeof open !== "string") return;
+  if (agreementModalIsVisible.value && lastAgreementUuid.value === open) return;
+
+  if (modalIsVisible.value && editDirty.value) {
+    // Несохранённые правки: возвращаем адрес и спрашиваем
+    router.replace({ query: queryWith({ open: previous || null }) });
+    closeConfirmVisible.value = true;
+    return;
+  }
+
+  signModalIsViisible.value = false;
+  verifySignModalIsViisible.value = false;
+  // Адрес сменили переходом — «Назад» закроет окно
+  openPushed = true;
+
+  if (modalIsVisible.value) {
+    // Мастер закрывается с задержкой на анимацию — открываем после неё
+    closeModal({ keepQuery: true });
+    setTimeout(() => getAgreement(open, { syncQuery: false }), 250);
+    return;
+  }
+
+  getAgreement(open, { syncQuery: false });
+};
+
+// Пришли новые уведомления (подпись, изменение) — обновляем список без лоадера
+const { refresh: refreshNotifications, version: notificationsVersion } = useNotifications();
+
+watch(notificationsVersion, () => {
+  if (!pendingPage.value) getAgreements(undefined, { silent: true });
+});
+
 // «Назад» в браузере убрал ?open= — закрываем окна соглашения
 watch(
   () => route.query.open,
   (open, previous) => {
-    if (open || !previous) return;
+    if (open) {
+      openFromQuery(open, previous);
+      return;
+    }
+
+    if (!previous) return;
     openPushed = false;
 
     if (modalIsVisible.value && editDirty.value) {
@@ -2040,6 +2079,8 @@ const getAgreement = async (uuid, { syncQuery = true } = {}) => {
       if (isOtherAgreement) agreementTabIndex.value = preferredTabIndex(response.data);
       currentAgreement.value = response.data;
       pendingModal.value = false;
+      // Сервер отметил уведомления по этому документу прочитанными — обновляем колокольчик
+      refreshNotifications();
     })
     .catch((err) => {
       // Закрываем пустое окно с лоадером, пользователь остаётся в списке

@@ -1,4 +1,30 @@
 export default {
+    notifications: {
+        title: 'Уведомления',
+        button: 'Уведомления',
+        button_unread: 'Уведомления, непрочитанных: {count}',
+        read_all: 'Прочитать все',
+        new_many: 'Новых уведомлений: {count}',
+        empty: 'Уведомлений пока нет',
+        failed: 'Не удалось загрузить уведомления',
+        time: {
+            now: 'только что',
+            minutes: '{count} мин назад',
+            hours: '{count} ч назад',
+            days: '{count} дн. назад',
+        },
+        document: {
+            agreement: 'Соглашение',
+            contract: 'Договор медиации',
+        },
+        types: {
+            created: { title: 'Новый документ с вашим участием', text: 'Соглашение «{doc}». Автор: {actor}' },
+            updated: { title: 'Документ изменён', text: 'Соглашение «{doc}». Автор изменений: {actor}' },
+            signed: { title: 'Новая подпись', text: '{document} «{doc}». Подпись: {actor}' },
+            completed: { title: 'Подписано всеми сторонами', text: '{document} «{doc}»' },
+            your_turn: { title: 'Ваша очередь подписать', text: '{document} «{doc}»: стороны подписали, осталась ваша подпись' },
+        },
+    },
     billing: {
         signatures_left: 'Подписей: {count}',
         chip: 'Осталось подписей: {count}',

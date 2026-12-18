@@ -1,0 +1,168 @@
+<template>
+  <!-- Колокольчик в шапке кабинета: число непрочитанных и последние уведомления -->
+  <dropdownMenu
+    v-if="authUser"
+    :dropdownArrow="false"
+    menuClass="notif-menu"
+    buttonClass="notif-btn"
+  >
+    <template v-slot:btn_content>
+      <i class="pi pi-bell" aria-hidden="true"></i>
+      <span v-if="unread > 0" class="notif-badge" aria-hidden="true">{{ unread > 99 ? "99+" : unread }}</span>
+      <span class="sr-only">{{ unread > 0 ? $t("notifications.button_unread", { count: unread }) : $t("notifications.button") }}</span>
+    </template>
+
+    <template v-slot:menu_content>
+      <li class="notif-head">
+        <p class="notif-head-title">{{ $t("notifications.title") }}</p>
+        <button v-if="unread > 0" type="button" class="notif-read-all" @click.stop="markAllRead()">
+          {{ $t("notifications.read_all") }}
+        </button>
+      </li>
+
+      <li v-if="!items.length" class="notif-empty">
+        <i class="pi" :class="failed ? 'pi-exclamation-circle' : 'pi-bell-slash'" aria-hidden="true"></i>
+        {{ failed ? $t("notifications.failed") : $t("notifications.empty") }}
+      </li>
+
+      <li v-else class="notif-list">
+        <!-- Длинный список прокручивается, края плавно затухают -->
+        <scrollFadeContainer :maxHeight="'min(70vh, 28rem)'" :fadeSize="32" class="notif-scroll">
+          <button
+            v-for="item in items"
+            :key="item.id"
+            type="button"
+            class="notif-item"
+            :class="{ unread: !item.read }"
+            @click="openItem(item)"
+          >
+            <span class="notif-icon" :class="'notif-icon-' + item.type" aria-hidden="true">
+              <i class="pi" :class="icons[item.type] || 'pi-bell'"></i>
+            </span>
+            <span class="notif-body">
+              <span class="notif-title">{{ texts(item).title }}</span>
+              <span class="notif-text">{{ texts(item).text }}</span>
+              <span class="notif-time">{{ timeAgo(item.created_at) }}</span>
+            </span>
+            <span v-if="!item.read" class="notif-dot" aria-hidden="true"></span>
+          </button>
+        </scrollFadeContainer>
+      </li>
+    </template>
+  </dropdownMenu>
+</template>
+
+<script setup>
+import { ref, watch, onMounted, onBeforeUnmount } from "vue";
+import dropdownMenu from "../ui/dropdownMenu.vue";
+import scrollFadeContainer from "../ui/scrollFadeContainer.vue";
+
+// Сайт спрашивает сервер раз в 30 секунд, пока вкладка на виду
+const POLL_MS = 30000;
+// Больше стольких новых сразу — одно общее сообщение вместо нескольких
+const TOAST_LIMIT = 3;
+
+const { t, locale } = useI18n();
+const authUser = useSanctumUser();
+const toast = useToast();
+const localePath = useLocalePath();
+const { items, unread, failed, refresh, markRead, markAllRead, reset } = useNotifications();
+
+const icons = {
+  created: "pi-file-plus",
+  updated: "pi-file-edit",
+  signed: "pi-pen-to-square",
+  completed: "pi-check-circle",
+  your_turn: "pi-exclamation-circle",
+};
+
+const capitalize = (value) =>
+  (value || "")
+    .split(" ")
+    .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ""))
+    .join(" ");
+
+const texts = (item) => {
+  const key = `notifications.types.${item.type}`;
+  const params = {
+    doc: item.title || "",
+    actor: capitalize(item.actor) || "—",
+    document: t(`notifications.document.${item.document || "agreement"}`),
+  };
+
+  return { title: t(`${key}.title`), text: t(`${key}.text`, params) };
+};
+
+// «5 мин назад» — свои тексты: в браузерах нет казахских данных для Intl.RelativeTimeFormat.
+// Отсчёт от времени последнего опроса
+const now = ref(Date.now());
+
+const timeAgo = (iso) => {
+  if (!iso) return "";
+
+  const date = new Date(iso);
+  const minutes = Math.floor((now.value - date.getTime()) / 60000);
+
+  if (minutes < 1) return t("notifications.time.now");
+  if (minutes < 60) return t("notifications.time.minutes", { count: minutes });
+  if (minutes < 24 * 60) return t("notifications.time.hours", { count: Math.floor(minutes / 60) });
+  if (minutes < 7 * 24 * 60) return t("notifications.time.days", { count: Math.floor(minutes / 1440) });
+
+  return date.toLocaleDateString("ru-RU");
+};
+
+const openItem = (item) => {
+  markRead(item);
+  navigateTo({ path: localePath("/dashboard"), query: { open: item.uuid } });
+};
+
+const poll = async () => {
+  now.value = Date.now();
+  const fresh = await refresh();
+  now.value = Date.now();
+
+  if (fresh.length > TOAST_LIMIT) {
+    toast.info({ title: t("notifications.title"), message: t("notifications.new_many", { count: fresh.length }) });
+    return;
+  }
+
+  // Старые сначала: самое новое окажется внизу, ближе к глазам
+  [...fresh].reverse().forEach((item) => {
+    const { title, text } = texts(item);
+    toast.info({ title, message: text, timeout: 8000 });
+  });
+};
+
+let timer = null;
+
+const onVisible = () => {
+  if (document.visibilityState === "visible" && authUser.value) poll();
+};
+
+onMounted(() => {
+  if (authUser.value) poll();
+
+  timer = setInterval(() => {
+    if (document.visibilityState === "visible" && authUser.value) poll();
+  }, POLL_MS);
+  document.addEventListener("visibilitychange", onVisible);
+});
+
+onBeforeUnmount(() => {
+  clearInterval(timer);
+  document.removeEventListener("visibilitychange", onVisible);
+});
+
+// Вход, выход, другой пользователь, смена языка — список заново
+watch(
+  () => authUser.value?.user_id,
+  (id) => {
+    reset();
+    if (id) poll();
+  },
+);
+
+watch(locale, () => {
+  if (authUser.value) refresh();
+});
+</script>

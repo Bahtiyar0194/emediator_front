@@ -4917,6 +4917,137 @@ select.error:has(option:checked:disabled) {
     @apply bg-red-500;
 }
 
+/* ===== Уведомления (components/notifications/notificationBell.vue) ===== */
+.notif-btn{
+    @apply relative !gap-0 justify-center w-10 h-10 rounded-xl text-lg outline-none;
+    color: var(--text-muted);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.notif-btn:hover,
+.notif-btn[aria-expanded="true"]{
+    color: var(--text-color);
+    background-color: var(--surface-muted);
+}
+
+.notif-btn:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.notif-badge{
+    @apply absolute top-1 right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-[1.125rem] text-center tabular-nums;
+    box-shadow: 0 0 0 2px var(--surface-color);
+}
+
+.dropdown-menu.notif-menu{
+    @apply p-0 w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden;
+    /* Сплошной фон: сквозь полупрозрачный просвечивает страница под шапкой */
+    background-color: rgb(255 255 255);
+}
+
+.dark .dropdown-menu.notif-menu{
+    background-color: rgb(30 41 59);
+}
+
+/* На телефоне колокольчик не у края экрана — окно во всю ширину под шапкой,
+   правее бокового меню: оно лежит выше шапки и закрыло бы край окна */
+@media (max-width: 639px){
+    .dropdown-menu.notif-menu{
+        @apply fixed !right-3 w-auto max-w-none my-0;
+        left: calc(var(--shell-sidebar-width) + 0.5rem);
+        top: calc(var(--shell-header-height) + var(--shell-safe-top) + 0.25rem);
+    }
+}
+
+.dropdown-menu.notif-menu li{
+    @apply block p-0 border-0;
+}
+
+.dropdown-menu.notif-menu li.notif-head{
+    @apply flex items-center justify-between gap-3 px-4 py-3 border-b;
+    border-color: var(--border-color);
+}
+
+.notif-head-title{
+    @apply mb-0 text-sm font-semibold;
+    color: var(--text-color);
+}
+
+.dropdown-menu.notif-menu li > .notif-read-all{
+    @apply w-auto text-xs font-medium text-corp hover:underline;
+}
+
+.dropdown-menu.notif-menu li.notif-empty{
+    @apply flex items-center justify-center gap-2 px-4 py-8 text-sm;
+    color: var(--text-muted);
+}
+
+.notif-scroll{
+    @apply overscroll-contain p-1.5;
+}
+
+.notif-item{
+    @apply flex w-full items-start gap-3 p-2.5 rounded-lg text-left outline-none;
+    color: var(--text-color);
+    transition: background-color 0.2s ease;
+}
+
+.notif-item + .notif-item{
+    @apply mt-0.5;
+}
+
+.notif-item:hover,
+.notif-item:focus-visible{
+    color: var(--text-color);
+    background-color: var(--surface-muted);
+}
+
+.notif-item.unread{
+    @apply bg-accent-300/5;
+}
+
+.notif-item.unread:hover{
+    @apply bg-accent-300/10;
+}
+
+.notif-icon{
+    @apply inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-full bg-accent-300/10 text-accent-300;
+}
+
+.notif-icon-completed{
+    @apply bg-emerald-500/10 text-emerald-600 dark:text-emerald-400;
+}
+
+.notif-icon-your_turn{
+    @apply bg-amber-500/15 text-amber-600 dark:text-amber-400;
+}
+
+.notif-body{
+    @apply flex flex-col min-w-0 flex-1 gap-0.5;
+}
+
+.notif-title{
+    @apply text-sm font-semibold leading-snug;
+}
+
+.notif-item:not(.unread) .notif-title{
+    @apply font-medium;
+}
+
+.notif-text{
+    @apply text-xs leading-snug break-words;
+    color: var(--text-muted);
+}
+
+.notif-time{
+    @apply text-[11px];
+    color: var(--text-muted);
+}
+
+.notif-dot{
+    @apply shrink-0 w-2 h-2 mt-1.5 rounded-full bg-accent-300;
+}
+
 /* Плашка о пакете на главной медиатора */
 .signatures-banner{
     @apply flex flex-wrap sm:flex-nowrap items-start gap-3 p-3 lg:p-4 rounded-xl whitespace-normal;

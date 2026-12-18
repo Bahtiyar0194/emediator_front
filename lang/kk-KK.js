@@ -1,4 +1,30 @@
 export default {
+    notifications: {
+        title: 'Хабарламалар',
+        button: 'Хабарламалар',
+        button_unread: 'Хабарламалар, оқылмағаны: {count}',
+        read_all: 'Барлығы оқылды',
+        new_many: 'Жаңа хабарламалар: {count}',
+        empty: 'Әзірге хабарлама жоқ',
+        failed: 'Хабарламаларды жүктеу мүмкін болмады',
+        time: {
+            now: 'жаңа ғана',
+            minutes: '{count} мин бұрын',
+            hours: '{count} сағ бұрын',
+            days: '{count} күн бұрын',
+        },
+        document: {
+            agreement: 'Келісім',
+            contract: 'Медиация шарты',
+        },
+        types: {
+            created: { title: 'Сіз қатысатын жаңа құжат', text: 'Келісім «{doc}». Авторы: {actor}' },
+            updated: { title: 'Құжат өзгертілді', text: 'Келісім «{doc}». Өзгерткен: {actor}' },
+            signed: { title: 'Жаңа қолтаңба', text: '{document} «{doc}». Қол қойған: {actor}' },
+            completed: { title: 'Барлық тараптар қол қойды', text: '{document} «{doc}»' },
+            your_turn: { title: 'Сіздің қол қою кезегіңіз', text: '{document} «{doc}»: тараптар қол қойды, сіздің қолтаңбаңыз қалды' },
+        },
+    },
     billing: {
         signatures_left: 'Қолтаңба: {count}',
         chip: 'Қалған қолтаңбалар: {count}',

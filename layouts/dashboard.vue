@@ -11,6 +11,8 @@
         <signaturesHeaderChip />
         <selectLocale />
         <span class="db__header-divider" aria-hidden="true"></span>
+        <!-- Уведомления — рядом с аватаром -->
+        <notificationBell />
         <authUserMenu />
       </div>
     </header>
@@ -96,6 +98,7 @@
 <script setup>
 import selectLocale from "../components/ui/selectLocale.vue";
 import authUserMenu from "../components/authUserMenu.vue";
+import notificationBell from "../components/notifications/notificationBell.vue";
 import { useRoute } from "nuxt/app";
 import roleProvider from "../components/ui/roleProvider.vue";
 import breadcrumb from "../components/ui/breadcrumb.vue";
