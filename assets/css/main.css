@@ -741,12 +741,17 @@ input[type=text]:disabled, input[type=number]:disabled {
     @apply cursor-pointer outline-none;
 }
 
-.table.selectable table tbody tr:hover > td,
+.table.selectable table tbody tr:not(.row-locked):hover > td,
 .table.selectable table tbody tr:focus-visible > td{
     background-color: var(--accent-soft);
 }
 
-.table.selectable table tbody tr:hover > td:first-child,
+/* Чужое соглашение у главного администратора: строка видна, но не открывается */
+.table.selectable table tbody tr.row-locked{
+    @apply cursor-default;
+}
+
+.table.selectable table tbody tr:not(.row-locked):hover > td:first-child,
 .table.selectable table tbody tr:focus-visible > td:first-child{
     box-shadow: inset 3px 0 0 var(--accent-color);
 }
@@ -3096,6 +3101,14 @@ select.error:has(option:checked:disabled) {
 /* «Ждёт вашей подписи» в строке и карточке */
 .needs-sign-badge{
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300;
+}
+
+.locked-badge{
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300;
+}
+
+.card.locked-card{
+    @apply cursor-default opacity-100;
 }
 
 /* ===== Вкладка документа в окне соглашения (documentTab.vue) ===== */

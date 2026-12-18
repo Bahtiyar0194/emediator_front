@@ -14,7 +14,9 @@
       :key="agreement.uuid"
       type="button"
       class="card p-4 text-left w-full flex flex-col gap-3"
-      @click="emit('open', agreement.uuid)"
+      :class="{ 'locked-card': locked(agreement) }"
+      :disabled="locked(agreement)"
+      @click="open(agreement)"
     >
       <div class="flex justify-between items-start gap-3">
         <span class="min-w-0 flex flex-col items-start gap-1">
@@ -24,6 +26,10 @@
           <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
             <i class="pi pi-pen-to-square" aria-hidden="true"></i>
             {{ $t("pages.documents.agreement.needs_my_signature") }}
+          </span>
+          <span v-if="locked(agreement)" class="locked-badge">
+            <i class="pi pi-lock" aria-hidden="true"></i>
+            {{ $t("pages.documents.agreement.participants_only") }}
           </span>
         </span>
         <span
@@ -77,10 +83,11 @@
       v-else
       v-for="agreement in items"
       :key="agreement.uuid"
-      tabindex="0"
-      @click="emit('open', agreement.uuid)"
-      @keydown.enter.prevent="emit('open', agreement.uuid)"
-      @keydown.space.prevent="emit('open', agreement.uuid)"
+      :tabindex="locked(agreement) ? -1 : 0"
+      :class="{ 'row-locked': locked(agreement) }"
+      @click="open(agreement)"
+      @keydown.enter.prevent="open(agreement)"
+      @keydown.space.prevent="open(agreement)"
     >
       <td>
         <div class="flex flex-col items-start gap-1">
@@ -88,6 +95,10 @@
           <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
             <i class="pi pi-pen-to-square" aria-hidden="true"></i>
             {{ $t("pages.documents.agreement.needs_my_signature") }}
+          </span>
+          <span v-if="locked(agreement)" class="locked-badge">
+            <i class="pi pi-lock" aria-hidden="true"></i>
+            {{ $t("pages.documents.agreement.participants_only") }}
           </span>
         </div>
       </td>
@@ -160,6 +171,12 @@ defineProps({
 });
 
 const emit = defineEmits(["open"]);
+
+// Чужое соглашение в списке главного администратора: видно, но открыть может только участник
+const locked = (agreement) => agreement.can_open === false;
+const open = (agreement) => {
+  if (!locked(agreement)) emit("open", agreement.uuid);
+};
 
 const { t, localeProperties } = useI18n();
 

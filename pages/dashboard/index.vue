@@ -220,7 +220,7 @@
                   </div>
                 </div>
 
-                <roleProvider :roles="[1, 2]">
+                <roleProvider :roles="[1]">
                   <div class="col-span-12">
                     <label class="custom-radio-checkbox">
                       <input
