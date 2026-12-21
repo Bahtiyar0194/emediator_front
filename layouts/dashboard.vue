@@ -119,44 +119,51 @@ provide("openPolicyModal", () => {
   policyModalIsVisible.value = true;
 });
 
+// Роли: 1 — супер-администратор, 2 — администратор, 3 — медиатор, 4 — пользователь, 5 — владелец
 const dashboardMenu = [
   {
     title: "pages.dashboard.title",
     icon: "pi pi-home",
     link: "/dashboard",
-    roles: [1, 2, 3, 4],
+    roles: [1, 2, 3, 4, 5],
   },
   {
     title: "pages.users.title",
     icon: "pi pi-users",
     link: "/dashboard/users",
-    roles: [1, 2],
+    roles: [1, 2, 5],
   },
   {
     title: "pages.reports.title",
     icon: "pi pi-chart-bar",
     link: "/dashboard/reports",
-    roles: [1],
+    roles: [1, 5],
   },
   {
     title: "pages.orders.title",
     icon: "pi pi-wallet",
     link: "/dashboard/orders",
-    roles: [1],
+    roles: [1, 5],
     badge: "orders",
   },
   {
     title: "pages.applications.title",
     icon: "pi pi-verified",
     link: "/dashboard/applications",
-    roles: [1],
+    roles: [1, 5],
     badge: "applications",
+  },
+  {
+    title: "pages.operator.title",
+    icon: "pi pi-building",
+    link: "/dashboard/operator",
+    roles: [5],
   },
   {
     title: "pages.profile.title",
     icon: "pi pi-id-card",
     link: "/dashboard/profile",
-    roles: [1, 2, 3, 4],
+    roles: [1, 2, 3, 4, 5],
   },
 ];
 
@@ -169,11 +176,11 @@ const {
   closeModal: closeBillingModal,
 } = useBilling();
 
-// Значки у «Заказов подписей» и «Заявок медиаторов» — только главному администратору; обновляем при каждом переходе
+// Значки у «Заказов подписей» и «Заявок медиаторов» — только владельцу и главному администратору; обновляем при каждом переходе
 const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();
 const { count: pendingApplications, refresh: refreshPendingApplications } = usePendingApplications();
 const badges = computed(() => ({ orders: pendingOrders.value, applications: pendingApplications.value }));
-const isSuperAdmin = computed(() => authUser.value?.current_role_id === 1);
+const isSuperAdmin = computed(() => [1, 5].includes(authUser.value?.current_role_id));
 
 watch(
   () => [route.path, isSuperAdmin.value],

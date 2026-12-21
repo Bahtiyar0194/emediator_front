@@ -220,7 +220,7 @@
                   </div>
                 </div>
 
-                <roleProvider :roles="[1]">
+                <roleProvider :roles="[1, 5]">
                   <div class="col-span-12">
                     <label class="custom-radio-checkbox">
                       <input
@@ -1353,7 +1353,7 @@ const contractFullySigned = computed(() => allSigned(currentAgreement.value?.con
 // Нет — на вкладке замок, внутри пояснение вместо PDF (сервер проверяет то же самое)
 const isAdmin = computed(() =>
   (authUser.value?.roles || []).some((role) =>
-    ["super_admin", "admin"].includes(role?.role_type_slug),
+    ["owner", "super_admin", "admin"].includes(role?.role_type_slug),
   ),
 );
 

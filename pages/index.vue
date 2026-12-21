@@ -290,7 +290,7 @@ const { reachGoal } = useMetrika();
 const isLoggedIn = computed(() => Boolean(user.value));
 const cabinetLink = computed(() => (isLoggedIn.value ? "/dashboard" : "/auth"));
 const lang = computed(() => (locale.value === "kk" ? "kk" : "ru"));
-const phoneDigits = String($contacts.phone).replace(/\D/g, "");
+const phoneDigits = computed(() => String($contacts.phone).replace(/\D/g, ""));
 const year = new Date().getFullYear();
 const policyVisible = ref(false);
 
@@ -421,8 +421,8 @@ const structuredData = computed(() => ({
       telephone: $contacts.phone,
       address: {
         "@type": "PostalAddress",
-        streetAddress: lang.value === "kk" ? "Әбіш Кекілбаев көш., 142" : "ул. Абиша Кекилбаева, 142",
-        addressLocality: lang.value === "kk" ? "Орал" : "Уральск",
+        streetAddress: $contacts.street[lang.value],
+        addressLocality: $contacts.city[lang.value],
         postalCode: $contacts.postal_code,
         addressCountry: "KZ",
       },

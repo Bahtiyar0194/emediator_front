@@ -258,13 +258,13 @@
             </div>
           </div>
 
-          <!-- Пакет подписей медиатора: остаток, начисление, история (только главный администратор) -->
-          <roleProvider :roles="[1]">
+          <!-- Пакет подписей медиатора: остаток, начисление, история (только владелец и главный администратор) -->
+          <roleProvider :roles="[1, 5]">
             <userSignaturesPanel :userId="user.user_id" />
           </roleProvider>
 
           <div class="btn-wrap">
-            <roleProvider :roles="[1, 2, 3]">
+            <roleProvider :roles="[1, 2, 3, 5]">
               <button @click="getEditUser" class="btn btn-outline-primary">
                 <i class="pi pi-user-edit"></i>
                 {{ $t("edit") }}
@@ -549,7 +549,7 @@
 
             <div class="flex flex-wrap gap-3 mt-2">
               <label
-                v-for="role in roles"
+                v-for="role in roles.filter(canGrant)"
                 :key="role.role_type_id"
                 class="custom-radio-checkbox"
               >
@@ -613,6 +613,8 @@ const skeletonRows = computed(() =>
 );
 const user = ref(null);
 const roles = ref([]);
+// Роль владельца выдаёт и снимает только владелец (сервер проверяет то же самое)
+const canGrant = (role) => role.role_type_slug !== "owner" || authUser.value?.current_role_id === 5;
 const attributes = ref([]);
 
 const userModalIsVisible = ref(false);

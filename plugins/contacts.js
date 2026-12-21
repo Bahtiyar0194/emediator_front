@@ -1,54 +1,64 @@
-export default defineNuxtPlugin(() => {
-    const contacts = {
-        url: 'emediator.kz',
-        name: 'Emediator', // Не удалять
-        site_name: 'Emediator.kz',
-        email: 'info@emediator.kz',
-        phone: '+77013814026',
-        phone_format: '+7 (701) 381 4026',
-        bin: '970803400548',
-        postal_code: '090000',
-        vat_percent: 12.00,
+// Адрес и название сайта нужны и тогда, когда API недоступен (SEO, Метрика)
+const SITE = {
+    url: 'emediator.kz',
+    name: 'Emediator', // Не удалять
+    site_name: 'Emediator.kz',
+};
 
-        founder: 'Марқаш Мейір Кенжалықызы',
-        founder_short: 'Марқаш М.К.',
-                
-        legal_name: {
-            ru: 'ИП Марқаш М.К.',
-            kk: 'ЖК Марқаш М.К.'
-        },
+// Пока данных нет, страницы открываются с пустыми контактами, а не с ошибкой
+const langs = () => ({ ru: '', kk: '' });
+const empty = () => ({
+    email: '',
+    phone: '',
+    phone_format: '',
+    bin: '',
+    postal_code: '',
+    founder: '',
+    founder_short: '',
+    legal_name: langs(),
+    legal_name_full: langs(),
+    city: langs(),
+    street: langs(),
+    legal_address: langs(),
+    fact_address: langs(),
+});
 
-        legal_name_full: {
-            ru: 'Индивидуальный предприниматель "Марқаш М.К."',
-            kk: 'Жеке кәсіпкер "Марқаш М.К."'
-        },
+// Копия на сервере сайта — одна на всех посетителей: API не спрашиваем на каждой странице
+const CACHE_MS = 60 * 1000;
+let cached = null;
+let cachedAt = 0;
+let pending = null;
 
-        legal_address: {
-            ru: 'Республика Казахстан, Западно-Казахстанская область, г. Уральск, ул. Абиша Кекилбаева, 142',
-            kk: 'Қазақстан Республикасы, Батыс Қазақстан облысы, Орал қ, Әбіш Кекілбаев көш 142',
-            map_link: 'https://yandex.kz/maps/-/CLAbqGk-'
-        },
-        fact_address: {
-            ru: 'Республика Казахстан, Западно-Казахстанская область, г. Уральск, ул. Абиша Кекилбаева, 142',
-            kk: 'Қазақстан Республикасы, Батыс Қазақстан облысы, Орал қ, Әбіш Кекілбаев көш 142'
-        },
+/* Контакты и реквизиты ИП ($contacts) — из базы, таблица operator_details (GET /contacts).
+   Загружает их сервер, браузер получает готовые вместе со страницей */
+export default defineNuxtPlugin(async () => {
+    const { apiBase } = useRuntimeConfig().public;
+    const loaded = useState('contacts', () => null);
+    const load = () => $fetch('/contacts', { baseURL: apiBase, timeout: 3000, retry: 0 });
 
-        bank: {
-            name: {
-                ru: 'АО "Kaspi Bank"',
-                kk: '"Kaspi Bank" АҚ'
-            },
-            bik: 'CASPKZKA',
-            iik: 'KZ30722C000023118888',
-            currency: {
-                iso: 'KZT',
-                symbol: '₸',
-                name: {
-                    ru: 'Теңге',
-                    kk: 'Теңге'
-                }
-            }
-        },
+    if (import.meta.server) {
+        if (!pending && Date.now() - cachedAt > CACHE_MS) {
+            // И после сбоя следующая попытка — через минуту: до неё отдаём прежнюю копию
+            pending = load()
+                .then((data) => { cached = data; })
+                .catch((err) => console.error('Contacts are not loaded:', err?.message))
+                .finally(() => {
+                    cachedAt = Date.now();
+                    pending = null;
+                });
+        }
+
+        // Есть прежняя копия — отдаём её сразу, новая придёт к следующей странице
+        if (!cached && pending) await pending;
+
+        loaded.value = cached;
+    }
+
+    const contacts = reactive({ ...SITE, ...empty(), ...loaded.value });
+
+    // Сервер их не получил — пробуем из браузера, не задерживая страницу
+    if (import.meta.client && !loaded.value) {
+        load().then((data) => Object.assign(contacts, data)).catch(() => {});
     }
 
     return {
