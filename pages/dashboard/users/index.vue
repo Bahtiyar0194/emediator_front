@@ -264,7 +264,8 @@
           </roleProvider>
 
           <div class="btn-wrap">
-            <roleProvider :roles="[1, 2, 3, 5]">
+            <!-- Обычный администратор карточки только смотрит (сервер проверяет то же самое) -->
+            <roleProvider :roles="[1, 5]">
               <button @click="getEditUser" class="btn btn-outline-primary">
                 <i class="pi pi-user-edit"></i>
                 {{ $t("edit") }}
