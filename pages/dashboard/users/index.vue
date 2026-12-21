@@ -564,6 +564,10 @@
                 <span>{{ role.user_role_type_name }}</span>
               </label>
             </div>
+
+            <p v-if="isMediator && !mediatorIsSelected" class="text-inactive mt-2 mb-0">
+              {{ $t("pages.users.mediator_role_removal") }}
+            </p>
           </div>
         </div>
 
@@ -615,7 +619,15 @@ const skeletonRows = computed(() =>
 const user = ref(null);
 const roles = ref([]);
 // Роль владельца выдаёт и снимает только владелец (сервер проверяет то же самое)
-const canGrant = (role) => role.role_type_slug !== "owner" || authUser.value?.current_role_id === 5;
+// Роль медиатора выдаётся через заявку, здесь её можно только снять
+const isMediator = computed(() =>
+  Boolean(user.value?.available_roles?.some((r) => r.role_type_slug === "mediator")),
+);
+const canGrant = (role) => {
+  if (role.role_type_slug === "owner") return authUser.value?.current_role_id === 5;
+  if (role.role_type_slug === "mediator") return isMediator.value;
+  return true;
+};
 const attributes = ref([]);
 
 const userModalIsVisible = ref(false);
