@@ -49,6 +49,10 @@
           <div class="col-span-12">
             <breadcrumb />
           </div>
+          <!-- В профиле есть сам договор — там плашка не нужна -->
+          <div v-if="authUser?.joining_contract && !onProfilePage" class="col-span-12">
+            <contractBanner />
+          </div>
           <NuxtPage />
         </div>
         <div v-else class="custom-grid">
@@ -101,6 +105,7 @@ import authUserMenu from "../components/authUserMenu.vue";
 import notificationBell from "../components/notifications/notificationBell.vue";
 import { useRoute } from "nuxt/app";
 import roleProvider from "../components/ui/roleProvider.vue";
+import contractBanner from "../components/cabinet/contractBanner.vue";
 import breadcrumb from "../components/ui/breadcrumb.vue";
 import toastContainer from "../components/ui/toastContainer.vue";
 import modal from "../components/ui/modal.vue";
@@ -191,6 +196,8 @@ watch(
   },
   { immediate: true },
 );
+
+const onProfilePage = computed(() => route.path.replace(/\/+$/, "") === localePath("/dashboard/profile"));
 
 const hasAccess = computed(() => {
   // Без параметров и косой черты в конце: «/dashboard/orders?x=1» — та же закрытая страница

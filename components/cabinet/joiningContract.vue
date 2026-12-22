@@ -6,6 +6,10 @@
       <div class="cabinet-status returned" role="status">
         <p class="mb-1"><b>{{ $t(`pages.profile.contract.${kind}.title`) }}</b></p>
         <p class="mb-0 text-sm">{{ $t(`pages.profile.contract.${kind}.text`) }}</p>
+        <p v-if="notice" class="mb-0 mt-1 text-sm" :class="{ 'text-danger': notice.overdue }">
+          {{ $t(`pages.profile.contract.${notice.overdue ? "overdue_title" : "due_title"}`, { date: formatDateOnly(notice.due) }) }}.
+          {{ $t(`pages.profile.contract.${notice.overdue ? "overdue_text" : "due_text"}`) }}
+        </p>
       </div>
       <button type="button" class="btn btn-primary" :disabled="preparing" @click="open">
         <i class="pi" :class="preparing ? 'pi-spin pi-spinner' : 'pi-file-edit'" aria-hidden="true"></i>
@@ -90,7 +94,7 @@ import signButtons from "../sign/signButtons.vue";
 import { useJoiningContractSign } from "../../composables/useJoiningContractSign";
 import { isChunkLoadError } from "../../utils/chunkError";
 import { downloadBytes } from "../../utils/downloadBytes";
-import { formatDateTime } from "../../utils/formatDate";
+import { formatDateOnly, formatDateTime } from "../../utils/formatDate";
 import { openBlob } from "../../utils/openBlob";
 import { PdfViewer, loadPdfViewer } from "../../utils/pdfViewer";
 
@@ -99,6 +103,8 @@ const props = defineProps({
   contract: { type: Object, required: true },
   // Уже медиатор: договор подписывает, чтобы продолжить работу, а не чтобы начать
   isMediator: { type: Boolean, default: false },
+  // Срок для действующего медиатора: { due, overdue } или null
+  notice: { type: Object, default: null },
 });
 
 const emit = defineEmits(["signed", "stale"]);
@@ -163,6 +169,9 @@ const open = async () => {
     preparing.value = false;
   }
 };
+
+// Профиль открывает договор сам, если пришли по кнопке «Прочитать и подписать» из плашки
+defineExpose({ open });
 
 const close = () => {
   visible.value = false;

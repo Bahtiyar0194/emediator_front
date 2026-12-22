@@ -192,9 +192,12 @@ const fullName = (m) => [m.last_name, m.first_name, m.given_name].filter(Boolean
 
 const isMe = (m) => Boolean(authUser.value?.user_id) && m.user_id === authUser.value.user_id;
 
+const initialMediatorId = docData.value.mediator_id;
+
 // Текущий пользователь-медиатор — первым: чаще всего процедуру ведёт он сам
 const mediators = computed(() => {
-  const list = unref(props.mediators) || [];
+  // on_hold — не подписал в срок договор с E-Mediator: другим не предлагаем, кроме уже начатого соглашения
+  const list = (unref(props.mediators) || []).filter((m) => !m.on_hold || isMe(m) || m.user_id === initialMediatorId);
   const me = list.find(isMe);
   return me ? [me, ...list.filter((m) => m !== me)] : list;
 });

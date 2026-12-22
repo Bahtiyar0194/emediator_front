@@ -40,6 +40,10 @@ export const formatDay = (value, locale) => {
   return date ? formatter("day", locale, DAY_OPTIONS).format(date) : "";
 };
 
+// «2026-12-07» → «07.12.2026». Дата без времени: одинаково на сервере и в любом браузере
+// (казахских форматов в Chrome нет — он показал бы 2026-12-07)
+export const formatDateOnly = (value) => String(value || "").slice(0, 10).split("-").reverse().join(".");
+
 // 07.12.2026, 14:05
 export const formatDateTime = (value, locale) => {
   const date = toDate(value);

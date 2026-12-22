@@ -28,9 +28,11 @@
       <div v-else-if="profile" class="col-span-12 flex flex-col gap-4 lg:gap-6">
         <joiningContract
           v-if="profile.contract"
+          ref="contractRef"
           :contract="profile.contract"
           :isMediator="Boolean(mediator)"
-          @signed="afterSubmit"
+          :notice="profile.contract_notice"
+          @signed="afterContract"
           @stale="load"
         />
 
@@ -159,7 +161,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import alert from "../../../components/ui/alert.vue";
 import loader from "../../../components/ui/loader.vue";
 import modal from "../../../components/ui/modal.vue";
@@ -174,6 +176,7 @@ const { $axiosPlugin } = useNuxtApp();
 const { t, localeProperties } = useI18n();
 const authUser = useSanctumUser();
 const { refreshIdentity } = useSanctumAuth();
+const { refresh: refreshNotifications } = useNotifications();
 const toast = useToast();
 const route = useRoute();
 const router = useRouter();
@@ -254,9 +257,24 @@ const load = async () => {
 };
 
 onMounted(() => {
-  load();
+  const loaded = load();
   if (typeof route.query.d === "string") handleSignReturn(route.query.d);
+  else loaded.then(openRequestedContract);
 });
+
+// Пришли из плашки или уведомления (?contract=open): сразу открываем договор
+const contractRef = ref(null);
+
+const openRequestedContract = async () => {
+  if (route.query.contract !== "open") return;
+
+  router.replace({ query: {} });
+  await nextTick();
+  if (profile.value?.contract?.required) contractRef.value?.open();
+};
+
+// Уже на странице профиля, а нажали ссылку в колокольчике
+watch(() => route.query.contract, (value) => value === "open" && profile.value && openRequestedContract());
 
 /* ---------- Возврат из приложения eGov после подписи договора (?d=ключ) ---------- */
 
@@ -278,7 +296,11 @@ const handleSignReturn = async (key) => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
 
-  if (result.status === "signed") toast.success({ title: t("pages.profile.contract.done") });
+  if (result.status === "signed") {
+    toast.success({ title: t("pages.profile.contract.done") });
+    refreshIdentity();
+    refreshNotifications();
+  }
   else if (result.status === "error") toast.error({ title: t("pages.documents.sign_return.failed"), message: result.message || "" });
   else toast.info({ title: t("pages.documents.sign_return.pending") });
 
@@ -288,6 +310,13 @@ const handleSignReturn = async (key) => {
 const afterSubmit = async () => {
   await load();
   window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+// Договор подписан: плашка в кабинете и уведомления о нём больше не нужны
+const afterContract = async () => {
+  await afterSubmit();
+  refreshIdentity();
+  refreshNotifications();
 };
 
 const stopEditing = () => {

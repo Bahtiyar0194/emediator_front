@@ -56,6 +56,7 @@
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import dropdownMenu from "../ui/dropdownMenu.vue";
 import scrollFadeContainer from "../ui/scrollFadeContainer.vue";
+import { formatDateOnly } from "../../utils/formatDate";
 
 // Сайт спрашивает сервер раз в 30 секунд, пока вкладка на виду
 const POLL_MS = 30000;
@@ -64,6 +65,7 @@ const TOAST_LIMIT = 3;
 
 const { t, locale } = useI18n();
 const authUser = useSanctumUser();
+const { refreshIdentity } = useSanctumAuth();
 const toast = useToast();
 const localePath = useLocalePath();
 const { items, unread, failed, refresh, markRead, markAllRead, reset } = useNotifications();
@@ -74,6 +76,9 @@ const icons = {
   signed: "pi-pen-to-square",
   completed: "pi-check-circle",
   your_turn: "pi-exclamation-circle",
+  contract_notice: "pi-file-edit",
+  contract_reminder: "pi-clock",
+  contract_overdue: "pi-ban",
 };
 
 const capitalize = (value) =>
@@ -82,13 +87,20 @@ const capitalize = (value) =>
     .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ""))
     .join(" ");
 
+// Уведомления о договоре присоединения — без документа: ведут в профиль
+const isContract = (item) => item.type.startsWith("contract_");
+
 const texts = (item) => {
   const key = `notifications.types.${item.type}`;
   const params = {
     doc: item.title || "",
     actor: capitalize(item.actor) || "—",
     document: t(`notifications.document.${item.document || "agreement"}`),
+    due: formatDateOnly(item.due),
   };
+
+  // Срока нет — договор уже подписан
+  if (isContract(item) && !item.due) return { title: t(`${key}.title`), text: t("notifications.contract_signed") };
 
   return { title: t(`${key}.title`), text: t(`${key}.text`, params) };
 };
@@ -113,6 +125,8 @@ const timeAgo = (iso) => {
 
 const openItem = (item) => {
   markRead(item);
+  // Договор ещё не подписан — профиль сразу откроет его
+  if (isContract(item)) return navigateTo({ path: localePath("/dashboard/profile"), query: item.due ? { contract: "open" } : {} });
   navigateTo({ path: localePath("/dashboard"), query: { open: item.uuid } });
 };
 
@@ -120,6 +134,9 @@ const poll = async () => {
   now.value = Date.now();
   const fresh = await refresh();
   now.value = Date.now();
+
+  // Начался или истёк срок подписания договора — плашка в кабинете
+  if (fresh.some(isContract)) refreshIdentity();
 
   if (fresh.length > TOAST_LIMIT) {
     toast.info({ title: t("notifications.title"), message: t("notifications.new_many", { count: fresh.length }) });

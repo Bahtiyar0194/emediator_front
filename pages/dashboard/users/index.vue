@@ -104,6 +104,19 @@
                   />
                 </div>
 
+                <!-- Кто из медиаторов не подписал договор присоединения -->
+                <div v-if="attributes.joining_contract" class="col-span-12">
+                  <div class="form-group-border select active label-active">
+                    <i class="pi pi-file-edit"></i>
+                    <select id="filter-joining-contract" name="joining_contract" @change="debounceUsers">
+                      <option value="">{{ $t("pages.users.contract.any") }}</option>
+                      <option value="unsigned">{{ $t("pages.users.contract.unsigned") }}</option>
+                      <option value="overdue">{{ $t("pages.users.contract.overdue") }}</option>
+                    </select>
+                    <label for="filter-joining-contract">{{ $t("pages.users.contract.title") }}</label>
+                  </div>
+                </div>
+
                 <div class="col-span-12">
                   <div class="form-group-border active">
                     <i class="pi pi-calendar"></i>
@@ -257,6 +270,11 @@
               </div>
             </div>
           </div>
+
+          <p v-if="contractText" class="mb-0 whitespace-normal">
+            <span class="text-inactive">{{ $t("pages.users.contract.title") }}: </span>
+            <b>{{ contractText }}</b>
+          </p>
 
           <!-- Пакет подписей медиатора: остаток, начисление, история (только владелец и главный администратор) -->
           <roleProvider :roles="[1, 5]">
@@ -590,6 +608,7 @@ import alert from "../../../components/ui/alert.vue";
 import userAvatar from "../../../components/ui/userAvatar.vue";
 import stickyBox from "../../../components/ui/stickyBox.vue";
 import pagination from "../../../components/ui/pagination.vue";
+import { formatDateOnly } from "../../../utils/formatDate";
 import { debounceHandler } from "../../../utils/debounceHandler";
 import roleProvider from "../../../components/ui/roleProvider.vue";
 import multipleSelect from "../../../components/ui/multipleSelect.vue";
@@ -629,6 +648,19 @@ const canGrant = (role) => {
   return true;
 };
 const attributes = ref([]);
+
+// Договор присоединения медиатора (сервер отдаёт его только владельцу и главному администратору)
+const contractText = computed(() => {
+  const contract = user.value?.joining_contract;
+  if (!contract) return "";
+
+  if (contract.notice) {
+    return t(`pages.users.contract.${contract.notice.overdue ? "was_due" : "due"}`, { date: formatDateOnly(contract.notice.due) });
+  }
+  if (contract.required) return t("pages.users.contract.unsigned");
+
+  return contract.signed ? t("pages.users.contract.signed", { date: formatDateOnly(contract.signed.signed_at) }) : "";
+});
 
 const userModalIsVisible = ref(false);
 const editModalIsVisible = ref(false);
