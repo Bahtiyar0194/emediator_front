@@ -101,7 +101,7 @@ const title = computed(() => {
       ? t("billing.banner.low_last")
       : t("billing.banner.low_title", { count: balance.value });
   }
-  return t("billing.banner.welcome_title", { count: props.billing.welcome || 3 });
+  return t("billing.banner.welcome_title", { count: props.billing.welcome || 5 });
 });
 
 const text = computed(() => {

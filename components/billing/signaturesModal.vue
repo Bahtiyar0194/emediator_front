@@ -142,7 +142,7 @@
           </li>
           <li v-if="billing?.starter_only">
             <i class="pi pi-gift" aria-hidden="true"></i>
-            <span>{{ $t("billing.info.starter_rule", { count: billing.welcome || 3 }) }}</span>
+            <span>{{ $t("billing.info.starter_rule", { count: billing.welcome || 5 }) }}</span>
           </li>
         </ul>
 
