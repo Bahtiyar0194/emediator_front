@@ -131,7 +131,7 @@
           </template>
         </section>
 
-        <catalogVisibility v-if="profile.catalog" :catalog="profile.catalog" @update="profile.catalog = $event" />
+        <catalogVisibility v-if="profile.catalog" id="catalog-card" :catalog="profile.catalog" @update="profile.catalog = $event" />
       </div>
     </div>
   </div>
@@ -262,7 +262,7 @@ const load = async () => {
 onMounted(() => {
   const loaded = load();
   if (typeof route.query.d === "string") handleSignReturn(route.query.d);
-  else loaded.then(openRequestedContract);
+  else loaded.then(openRequestedContract).then(showRequestedCatalog);
 });
 
 // Пришли из плашки или уведомления (?contract=open): сразу открываем договор
@@ -278,6 +278,17 @@ const openRequestedContract = async () => {
 
 // Уже на странице профиля, а нажали ссылку в колокольчике
 watch(() => route.query.contract, (value) => value === "open" && profile.value && openRequestedContract());
+
+// Приглашение в каталог из колокольчика (?catalog=open): прокручиваем к переключателю согласия
+const showRequestedCatalog = async () => {
+  if (route.query.catalog !== "open") return;
+
+  router.replace({ query: {} });
+  await nextTick();
+  document.getElementById("catalog-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+watch(() => route.query.catalog, (value) => value === "open" && profile.value && showRequestedCatalog());
 
 /* ---------- Возврат из приложения eGov после подписи договора (?d=ключ) ---------- */
 
