@@ -1,26 +1,6 @@
 <template>
   <div class="landing">
-    <!-- Шапка: бренд, якоря разделов, язык, вход -->
-    <header class="landing-header">
-      <div class="landing-container landing-header-inner">
-        <nuxt-link to="/" class="landing-brand" aria-label="E-Mediator">
-          <span class="db__brand-mark" aria-hidden="true">E</span>
-          <span class="landing-brand-name">E-Mediator</span>
-        </nuxt-link>
-
-        <nav class="landing-nav" :aria-label="$t('landing.nav.label')">
-          <a v-for="item in navItems" :key="item" :href="`#${item}`">{{ $t(`landing.nav.${item}`) }}</a>
-        </nav>
-
-        <div class="landing-header-actions">
-          <selectLocale />
-          <nuxt-link :to="cabinetLink" class="btn btn-primary btn-sm landing-header-login" @click="reachGoal('login')">
-            <i :class="isLoggedIn ? 'bi bi-grid' : 'bi bi-box-arrow-in-right'" aria-hidden="true"></i>
-            {{ isLoggedIn ? $t("landing.nav.cabinet") : $t("landing.nav.login") }}
-          </nuxt-link>
-        </div>
-      </div>
-    </header>
+    <landingHeader :showMediators="catalog.length > 0" />
 
     <main>
       <!-- Первый экран -->
@@ -158,6 +138,9 @@
         </div>
       </section>
 
+      <!-- Медиаторы: первые три из каталога, полный список — /mediators -->
+      <mediatorCatalog teaser :mediators="catalog" />
+
       <!-- Стоимость -->
       <section id="pricing" class="landing-section landing-section-muted">
         <div class="landing-container">
@@ -233,70 +216,35 @@
       </section>
     </main>
 
-    <footer class="landing-footer">
-      <div class="landing-container landing-footer-inner">
-        <div>
-          <p class="landing-footer-brand">
-            <span class="db__brand-mark" aria-hidden="true">E</span>
-            E-Mediator
-          </p>
-          <p>{{ $t("site.description") }}</p>
-        </div>
-        <div>
-          <p>{{ $contacts.legal_name[lang] }}</p>
-          <p>{{ $t("landing.footer.bin") }}: {{ $contacts.bin }}</p>
-          <p>{{ $contacts.legal_address[lang] }}</p>
-        </div>
-        <div class="landing-footer-links">
-          <button type="button" class="landing-footer-link" @click="policyVisible = true">
-            {{ $t("pages.privacy-policy.title") }}
-          </button>
-          <p>© {{ year }} {{ $contacts.site_name }}</p>
-        </div>
-      </div>
-    </footer>
-
-    <modal
-      :show="policyVisible"
-      :onClose="() => (policyVisible = false)"
-      :className="'modal-full'"
-      :showLoader="false"
-      :closeOnClickSelf="true"
-    >
-      <template v-slot:header_content>
-        <h3>{{ $t("pages.privacy-policy.title") }}</h3>
-      </template>
-      <template v-slot:body_content>
-        <policyContent />
-      </template>
-    </modal>
+    <landingFooter />
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref } from "vue";
-import selectLocale from "../components/ui/selectLocale.vue";
-import modal from "../components/ui/modal.vue";
-import policyContent from "../components/privacy-policy/content.vue";
+import { computed, onBeforeUnmount, provide } from "vue";
+import landingHeader from "../components/landing/landingHeader.vue";
+import landingFooter from "../components/landing/landingFooter.vue";
+import mediatorCatalog from "../components/landing/mediatorCatalog.vue";
 
 definePageMeta({ layout: false });
 
 const { t, locale } = useI18n();
 const { $contacts } = useNuxtApp();
 const user = useSanctumUser();
-// Посещаемость главной и цели: login, start, start_pricing, whatsapp, phone, email
+// Посещаемость главной и цели: login, start, start_pricing, whatsapp, phone, email, catalog_*.
+// Счётчик подключается один раз — здесь; шапке и каталогу отправка целей передаётся через provide
 const { reachGoal } = useMetrika();
+provide("reachGoal", reachGoal);
 
 const isLoggedIn = computed(() => Boolean(user.value));
 const cabinetLink = computed(() => (isLoggedIn.value ? "/dashboard" : "/auth"));
 const lang = computed(() => (locale.value === "kk" ? "kk" : "ru"));
 const phoneDigits = computed(() => String($contacts.phone).replace(/\D/g, ""));
-const year = new Date().getFullYear();
-const policyVisible = ref(false);
 
 const edsHelpUrl = computed(() => `https://egov.kz/cms/${lang.value}/services/pass_onlineecp`);
 
-const navItems = ["features", "how", "security", "pricing", "faq", "contacts"];
+// Каталог медиаторов: на главной — первые три и ссылка на /mediators
+const catalog = await useMediatorCatalog();
 
 const mockRows = [
   { key: "party_1", state: "signed", icon: "bi bi-check-lg" },

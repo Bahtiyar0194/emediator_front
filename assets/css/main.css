@@ -5612,6 +5612,11 @@ select.error:has(option:checked:disabled) {
     background-color: var(--accent-soft);
 }
 
+/* Открытая страница (каталог медиаторов) */
+.landing-nav a.active{
+    color: var(--accent-color);
+}
+
 .landing-header-actions{
     @apply flex items-center gap-2 sm:gap-3;
 }
@@ -5844,6 +5849,142 @@ select.error:has(option:checked:disabled) {
 .landing-areas-note{
     @apply flex items-start sm:items-center justify-center gap-2 mt-6 mb-0 text-sm text-center;
     color: var(--text-muted);
+}
+
+/* Каталог медиаторов (components/landing/mediatorCatalog.vue) */
+.catalog-filters{
+    @apply flex flex-col sm:flex-row flex-wrap justify-center gap-3 mt-8;
+}
+
+.catalog-filter{
+    @apply relative flex items-center sm:w-56;
+}
+
+.catalog-filter i{
+    @apply absolute left-3.5 pointer-events-none;
+    color: var(--text-muted);
+}
+
+.catalog-filter select{
+    @apply w-full h-11 pl-10 pr-8 rounded-2xl border text-sm appearance-none cursor-pointer;
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='%2394a3b8'%3E%3Cpath d='M1.6 5.2 8 11.6l6.4-6.4-1.1-1.1L8 9.4 2.7 4.1z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+}
+
+.catalog-filter select:focus-visible{
+    @apply outline-none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.catalog-grid{
+    @apply flex flex-col gap-5 mt-8;
+}
+
+/* Карточка во всю ширину: фото слева, рядом данные; виды дел и кнопка под данными.
+   На телефоне фото меньше, а виды дел и кнопка — во всю ширину карточки */
+.catalog-card{
+    @apply grid items-start gap-x-4 gap-y-4 sm:gap-x-5;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.catalog-info{
+    @apply min-w-0;
+}
+
+.catalog-wide{
+    @apply col-span-2 sm:col-span-1 sm:col-start-2;
+}
+
+.catalog-actions{
+    @apply w-full sm:w-44;
+}
+
+.catalog-card-head{
+    @apply flex items-start gap-4 mb-4;
+}
+
+.catalog-photo{
+    @apply w-16 h-16 shrink-0 rounded-xl sm:rounded-2xl object-cover;
+    background-color: var(--accent-soft);
+}
+
+/* На компьютере фото — на всю высоту карточки: занимает все строки сетки */
+@media (min-width: 640px){
+    .catalog-card > .catalog-photo{
+        grid-row: 1 / span 3;
+        align-self: stretch;
+        width: 10rem;
+        height: 100%;
+        min-height: 8rem;
+    }
+}
+
+.catalog-photo-lg{
+    @apply w-28 h-28;
+}
+
+.catalog-name{
+    @apply mb-1 text-lg sm:text-xl font-semibold leading-snug break-words;
+    color: var(--text-color);
+}
+
+.catalog-meta{
+    @apply flex items-start gap-1.5 mb-1 text-sm;
+    color: var(--text-muted);
+}
+
+.catalog-meta i{
+    @apply mt-0.5 shrink-0;
+}
+
+.catalog-meta-row{
+    @apply mb-0 text-sm;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+
+.catalog-meta-row > span{
+    @apply mr-4;
+}
+
+.catalog-meta-row i{
+    @apply mr-1;
+}
+
+.catalog-empty{
+    @apply mt-8 text-center;
+    color: var(--text-muted);
+}
+
+.catalog-facts{
+    @apply flex flex-col gap-4 m-0;
+}
+
+.catalog-facts dt{
+    @apply mb-1 text-xs font-semibold uppercase tracking-wide;
+    color: var(--text-muted);
+}
+
+.catalog-facts dd{
+    @apply m-0 text-sm sm:text-base break-words;
+    color: var(--text-color);
+}
+
+.catalog-link{
+    @apply inline-flex items-center gap-1 ml-2 text-corp;
+}
+
+.catalog-error{
+    @apply mt-3 mb-0 text-sm text-danger;
+}
+
+.catalog-spin{
+    @apply inline-block animate-spin;
 }
 
 /* Стоимость */

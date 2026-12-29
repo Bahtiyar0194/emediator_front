@@ -130,6 +130,8 @@
             </div>
           </template>
         </section>
+
+        <catalogVisibility v-if="profile.catalog" :catalog="profile.catalog" @update="profile.catalog = $event" />
       </div>
     </div>
   </div>
@@ -163,6 +165,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import alert from "../../../components/ui/alert.vue";
+import catalogVisibility from "../../../components/cabinet/catalogVisibility.vue";
 import loader from "../../../components/ui/loader.vue";
 import modal from "../../../components/ui/modal.vue";
 import joiningContract from "../../../components/cabinet/joiningContract.vue";
