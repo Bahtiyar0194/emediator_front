@@ -5396,6 +5396,14 @@ select.error:has(option:checked:disabled) {
     @apply inline-block w-fit text-sm text-corp cursor-pointer hover:underline;
 }
 
+.cabinet-link-danger{
+    @apply text-red-600 dark:text-red-400;
+}
+
+.quit-list{
+    @apply list-disc pl-5 mb-4 space-y-1;
+}
+
 .cabinet-consent > span{
     @apply leading-snug;
 }

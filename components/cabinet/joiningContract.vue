@@ -22,6 +22,10 @@
         <i class="pi pi-check-circle text-green-600 mr-1" aria-hidden="true"></i>
         {{ $t("pages.profile.contract.signed_at", { date: formatDateTime(contract.signed.signed_at, locale), version: contract.signed.version }) }}
       </p>
+      <p v-if="contract.signed.terminated_at" class="text-sm">
+        <i class="pi pi-ban mr-1" aria-hidden="true"></i>
+        {{ $t("pages.profile.contract.terminated_at", { date: formatDateTime(contract.signed.terminated_at, locale) }) }}
+      </p>
       <div class="btn-wrap">
         <button type="button" class="btn btn-light" @click="view">
           <i class="pi pi-file" aria-hidden="true"></i>
@@ -99,7 +103,7 @@ import { openBlob } from "../../utils/openBlob";
 import { PdfViewer, loadPdfViewer } from "../../utils/pdfViewer";
 
 const props = defineProps({
-  // { required, signed: { uuid, version, signed_at } | null }
+  // { required, signed: { uuid, version, signed_at, terminated_at } | null }
   contract: { type: Object, required: true },
   // Уже медиатор: договор подписывает, чтобы продолжить работу, а не чтобы начать
   isMediator: { type: Boolean, default: false },

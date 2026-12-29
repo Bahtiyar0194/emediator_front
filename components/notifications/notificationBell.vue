@@ -80,6 +80,7 @@ const icons = {
   contract_reminder: "pi-clock",
   contract_overdue: "pi-ban",
   catalog_invite: "pi-users",
+  mediator_left: "pi-user-minus",
 };
 
 const capitalize = (value) =>
@@ -127,6 +128,7 @@ const timeAgo = (iso) => {
 const openItem = (item) => {
   markRead(item);
   // Договор ещё не подписан — профиль сразу откроет его
+  if (item.type === "mediator_left") return navigateTo(localePath("/dashboard/users"));
   if (item.type === "catalog_invite") return navigateTo({ path: localePath("/dashboard/profile"), query: { catalog: "open" } });
   if (isContract(item)) return navigateTo({ path: localePath("/dashboard/profile"), query: item.due ? { contract: "open" } : {} });
   navigateTo({ path: localePath("/dashboard"), query: { open: item.uuid } });

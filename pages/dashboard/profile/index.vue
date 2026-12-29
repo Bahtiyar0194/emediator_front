@@ -128,6 +128,11 @@
                 {{ $t("pages.profile.form.file_view") }}
               </button>
             </div>
+
+            <!-- Отказ от договора присоединения (пункт 10.2) -->
+            <button v-if="profile.leave" type="button" class="cabinet-link cabinet-link-danger mt-4" @click="openQuit">
+              {{ $t("pages.profile.quit.button") }}
+            </button>
           </template>
         </section>
 
@@ -135,6 +140,53 @@
       </div>
     </div>
   </div>
+
+  <!-- Завершить деятельность -->
+  <modal
+    :show="quitVisible"
+    :onClose="() => (quitVisible = false)"
+    :className="'modal-lg'"
+    :showLoader="false"
+    :closeOnClickSelf="!busy"
+  >
+    <template v-slot:header_content>
+      <h4>{{ $t("pages.profile.quit.title") }}</h4>
+    </template>
+    <template v-slot:body_content>
+      <p class="mb-2">{{ $t("pages.profile.quit.text") }}</p>
+      <ul class="quit-list">
+        <li v-for="n in 3" :key="n">{{ $t(`pages.profile.quit.effect${n}`) }}</li>
+      </ul>
+      <p>{{ $t("pages.profile.quit.return") }}</p>
+
+      <template v-if="profile?.leave?.unfinished.length">
+        <p class="font-semibold mb-2">{{ $t("pages.profile.quit.unfinished", { count: profile.leave.unfinished.length }) }}</p>
+        <ul class="quit-list">
+          <li v-for="doc in profile.leave.unfinished" :key="doc.uuid">
+            <nuxt-link :to="localePath({ path: '/dashboard', query: { open: doc.uuid } })" class="cabinet-link">
+              {{ doc.title || $t("pages.profile.quit.untitled") }}
+            </nuxt-link>
+            <span class="text-sm text-inactive"> — {{ formatDateTime(doc.created_at, locale) }}</span>
+          </li>
+        </ul>
+      </template>
+
+      <label class="custom-checkbox mb-4">
+        <input v-model="quitConfirmed" type="checkbox" :disabled="busy" />
+        <span>{{ $t("pages.profile.quit.confirm") }}</span>
+      </label>
+
+      <div class="btn-wrap justify-end">
+        <button type="button" class="btn btn-light" :disabled="busy" @click="quitVisible = false">
+          {{ $t("pages.profile.quit.keep") }}
+        </button>
+        <button type="button" class="btn btn-danger" :disabled="busy || !quitConfirmed" @click="quit">
+          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-sign-out'"></i>
+          {{ $t("pages.profile.quit.submit") }}
+        </button>
+      </div>
+    </template>
+  </modal>
 
   <!-- Отозвать заявку -->
   <modal
@@ -202,6 +254,9 @@ const loadError = ref(false);
 const editing = ref(false);
 const dirty = ref(false);
 const withdrawVisible = ref(false);
+const quitVisible = ref(false);
+const quitConfirmed = ref(false);
+const localePath = useLocalePath();
 const busy = ref(false);
 
 const mediator = computed(() => profile.value?.mediator || null);
@@ -352,6 +407,29 @@ const withdraw = async () => {
     busy.value = false;
     withdrawVisible.value = false;
     await load();
+  }
+};
+
+const openQuit = () => {
+  quitConfirmed.value = false;
+  quitVisible.value = true;
+};
+
+// Отказ от договора присоединения: роль снята — обновляем меню и профиль
+const quit = async () => {
+  busy.value = true;
+
+  try {
+    await $axiosPlugin.post("/cabinet/leave", { lang: locale.value, confirm: true });
+    quitVisible.value = false;
+    toast.success({ title: t("pages.profile.quit.done") });
+    refreshIdentity();
+    refreshNotifications();
+    await afterSubmit();
+  } catch (err) {
+    toast.error({ title: err?.response?.data?.message || t("an_error_occurred") });
+  } finally {
+    busy.value = false;
   }
 };
 
