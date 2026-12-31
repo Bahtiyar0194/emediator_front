@@ -137,6 +137,8 @@
         </section>
 
         <catalogVisibility v-if="profile.catalog" id="catalog-card" :catalog="profile.catalog" @update="profile.catalog = $event" />
+
+        <telegramConnect v-if="profile.telegram" :telegram="profile.telegram" @update="profile.telegram = $event" />
       </div>
     </div>
   </div>
@@ -224,6 +226,7 @@ import joiningContract from "../../../components/cabinet/joiningContract.vue";
 import mediatorDetails from "../../../components/cabinet/mediatorDetails.vue";
 import mediatorForm from "../../../components/cabinet/mediatorForm.vue";
 import profilePhoto from "../../../components/cabinet/profilePhoto.vue";
+import telegramConnect from "../../../components/cabinet/telegramConnect.vue";
 import { formatDateTime } from "../../../utils/formatDate";
 import { openBlob } from "../../../utils/openBlob";
 

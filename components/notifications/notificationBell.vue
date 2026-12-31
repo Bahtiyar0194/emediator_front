@@ -69,6 +69,7 @@ const { refreshIdentity } = useSanctumAuth();
 const toast = useToast();
 const localePath = useLocalePath();
 const { items, unread, failed, refresh, markRead, markAllRead, reset } = useNotifications();
+const { openModal: openSignatures, load: loadBilling } = useBilling();
 
 const icons = {
   created: "pi-file-plus",
@@ -81,6 +82,13 @@ const icons = {
   contract_overdue: "pi-ban",
   catalog_invite: "pi-users",
   mediator_left: "pi-user-minus",
+  application_approved: "pi-check-circle",
+  application_returned: "pi-replay",
+  application_rejected: "pi-ban",
+  application_new: "pi-id-card",
+  order_new: "pi-shopping-cart",
+  order_paid: "pi-wallet",
+  order_cancelled: "pi-times-circle",
 };
 
 const capitalize = (value) =>
@@ -129,6 +137,14 @@ const openItem = (item) => {
   markRead(item);
   // Договор ещё не подписан — профиль сразу откроет его
   if (item.type === "mediator_left") return navigateTo(localePath("/dashboard/users"));
+  if (item.type === "application_new") return navigateTo(localePath("/dashboard/applications"));
+  if (item.type === "order_new") return navigateTo(localePath("/dashboard/orders"));
+  if (item.type.startsWith("application_")) return navigateTo(localePath("/dashboard/profile"));
+  // Пакет подписей — окно поверх любой страницы кабинета
+  if (item.type.startsWith("order_")) {
+    loadBilling();
+    return openSignatures();
+  }
   if (item.type === "catalog_invite") return navigateTo({ path: localePath("/dashboard/profile"), query: { catalog: "open" } });
   if (isContract(item)) return navigateTo({ path: localePath("/dashboard/profile"), query: item.due ? { contract: "open" } : {} });
   navigateTo({ path: localePath("/dashboard"), query: { open: item.uuid } });

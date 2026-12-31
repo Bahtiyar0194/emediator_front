@@ -178,8 +178,20 @@ const {
   billing,
   modalVisible: billingModalVisible,
   load: loadBilling,
+  openModal: openBillingModal,
   closeModal: closeBillingModal,
 } = useBilling();
+
+// Ссылка из Telegram «оплата подтверждена» (?signatures=open): открываем пакет подписей
+const router = useRouter();
+const openRequestedSignatures = () => {
+  if (route.query.signatures !== "open") return;
+  loadBilling();
+  openBillingModal();
+  const { signatures, ...query } = route.query;
+  router.replace({ query });
+};
+watch(() => route.query.signatures, openRequestedSignatures);
 
 // Значки у «Заказов подписей» и «Заявок медиаторов» — только владельцу и главному администратору; обновляем при каждом переходе
 const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();
@@ -224,6 +236,7 @@ const handleClickOutside = (event) => {
 
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
+  openRequestedSignatures();
 });
 
 onBeforeUnmount(() => {
