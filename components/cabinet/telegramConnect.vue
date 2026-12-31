@@ -1,49 +1,61 @@
 <template>
-  <!-- Уведомления в Telegram: бот присылает копии уведомлений колокольчика -->
-  <section class="card cabinet-card">
+  <!-- Не подключён: яркий баннер, зовёт подключить -->
+  <section v-if="!telegram.linked" class="tg-banner" aria-labelledby="tg-banner-title">
+    <i class="pi pi-telegram tg-banner-bg" aria-hidden="true"></i>
+    <div class="tg-banner-icon" aria-hidden="true"><i class="pi pi-telegram"></i></div>
+
+    <div class="tg-banner-body">
+      <h2 id="tg-banner-title" class="tg-banner-title">{{ $t("pages.profile.telegram.banner_title") }}</h2>
+
+      <template v-if="url">
+        <p class="tg-banner-text" role="status">{{ $t("pages.profile.telegram.waiting") }}</p>
+        <a :href="url" target="_blank" rel="noopener" class="tg-banner-link">{{ $t("pages.profile.telegram.open_bot") }}</a>
+      </template>
+      <template v-else>
+        <p class="tg-banner-text">{{ $t("pages.profile.telegram.banner_text") }}</p>
+        <ul class="tg-banner-chips">
+          <li><i class="pi pi-pen-to-square" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_documents") }}</li>
+          <li><i class="pi pi-bell" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_turn") }}</li>
+          <li><i class="pi pi-shield" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_private") }}</li>
+        </ul>
+      </template>
+    </div>
+
+    <button type="button" class="tg-banner-button" :disabled="busy" @click="connect">
+      <i class="pi pi-telegram" aria-hidden="true"></i>
+      {{ $t("pages.profile.telegram.connect_short") }}
+      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </button>
+  </section>
+
+  <!-- Подключён: обычная карточка с настройками -->
+  <section v-else class="card cabinet-card">
     <h2 class="cabinet-title">{{ $t("pages.profile.telegram.title") }}</h2>
     <p>{{ $t("pages.profile.telegram.text") }}</p>
 
-    <template v-if="telegram.linked">
-      <div class="cabinet-status mb-4" role="status">
-        <p class="mb-0">
-          <i class="pi pi-check-circle mr-1" aria-hidden="true"></i>
-          <b>{{ $t("pages.profile.telegram.connected") }}</b>
-        </p>
-      </div>
+    <div class="cabinet-status mb-4" role="status">
+      <p class="mb-0">
+        <i class="pi pi-check-circle mr-1" aria-hidden="true"></i>
+        <b>{{ $t("pages.profile.telegram.connected") }}</b>
+      </p>
+    </div>
 
-      <p class="mb-2"><b>{{ $t("pages.profile.telegram.groups_title") }}</b></p>
-      <div class="flex flex-col gap-2 mb-4">
-        <label v-for="group in telegram.groups" :key="group" class="custom-checkbox">
-          <input
-            type="checkbox"
-            :checked="!telegram.muted.includes(group)"
-            :disabled="busy"
-            @change="toggle(group, $event.target)"
-          />
-          <span>{{ $t(`pages.profile.telegram.groups.${group}`) }}</span>
-        </label>
-      </div>
+    <p class="mb-2"><b>{{ $t("pages.profile.telegram.groups_title") }}</b></p>
+    <div class="flex flex-col gap-2 mb-4">
+      <label v-for="group in telegram.groups" :key="group" class="custom-checkbox">
+        <input
+          type="checkbox"
+          :checked="!telegram.muted.includes(group)"
+          :disabled="busy"
+          @change="toggle(group, $event.target)"
+        />
+        <span>{{ $t(`pages.profile.telegram.groups.${group}`) }}</span>
+      </label>
+    </div>
 
-      <button type="button" class="cabinet-link cabinet-link-danger" :disabled="busy" @click="unlink">
-        {{ $t("pages.profile.telegram.unlink") }}
-      </button>
-    </template>
-
-    <template v-else>
-      <div v-if="url" class="cabinet-status mb-4" role="status">
-        <p class="mb-1">
-          <i class="pi pi-clock mr-1" aria-hidden="true"></i>
-          <b>{{ $t("pages.profile.telegram.waiting") }}</b>
-        </p>
-        <a :href="url" target="_blank" rel="noopener" class="cabinet-link">{{ $t("pages.profile.telegram.open_bot") }}</a>
-      </div>
-
-      <button type="button" class="btn btn-primary" :disabled="busy" @click="connect">
-        <i class="pi pi-telegram"></i>
-        {{ $t("pages.profile.telegram.connect") }}
-      </button>
-    </template>
+    <button type="button" class="cabinet-link cabinet-link-danger" :disabled="busy" @click="unlink">
+      {{ $t("pages.profile.telegram.unlink") }}
+    </button>
   </section>
 </template>
 

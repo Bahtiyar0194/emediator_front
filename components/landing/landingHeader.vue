@@ -2,9 +2,8 @@
   <!-- Шапка публичных страниц: бренд, разделы главной, язык, вход -->
   <header class="landing-header">
     <div class="landing-container landing-header-inner">
-      <nuxt-link to="/" class="landing-brand" aria-label="E-Mediator">
-        <span class="db__brand-mark" aria-hidden="true">E</span>
-        <span class="landing-brand-name">E-Mediator</span>
+      <nuxt-link to="/" class="landing-brand">
+        <brandLogo compact />
       </nuxt-link>
 
       <nav class="landing-nav" :aria-label="$t('landing.nav.label')">
@@ -29,6 +28,7 @@
 <script setup>
 import { computed, inject } from "vue";
 import selectLocale from "../ui/selectLocale.vue";
+import brandLogo from "../ui/brandLogo.vue";
 
 defineProps({
   // Пункт «Медиаторы» — когда в каталоге кто-то есть

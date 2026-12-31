@@ -3,8 +3,7 @@
   <main class="auth-page relative">
     <div class="auth-brand">
       <span class="auth-brand-name">
-        <span class="db__brand-mark" aria-hidden="true">E</span>
-        E-Mediator
+        <brandLogo size="lg" />
       </span>
       <p class="auth-brand-tagline">{{ $t("site.description") }}</p>
     </div>
@@ -34,6 +33,7 @@
 
 <script setup>
 import modal from '../components/ui/modal.vue';
+import brandLogo from '../components/ui/brandLogo.vue';
 import content from '../components/privacy-policy/content.vue';
 
 const policyModalIsVisible = ref(false);

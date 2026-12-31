@@ -6211,3 +6211,165 @@ select.error:has(option:checked:disabled) {
 .landing-security{
     @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-4 mt-10;
 }
+
+/* Профиль: баннер «Подключите Telegram-бот» (components/cabinet/telegramConnect.vue).
+   Синий потемнее фирменного Telegram: белый текст читается (контраст не ниже 4.5:1) */
+.tg-banner{
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: 1rem;
+    color: #fff;
+    background: linear-gradient(110deg, #1479b8 0%, #106aa6 60%, #0d5f96 100%);
+}
+.tg-banner-bg{
+    position: absolute;
+    right: 12%;
+    top: 50%;
+    transform: translateY(-50%) rotate(-12deg);
+    font-size: 11rem !important;
+    opacity: .08;
+    pointer-events: none;
+}
+.tg-banner-icon{
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #1479b8;
+}
+.tg-banner-icon .pi{
+    font-size: 2.5rem;
+}
+.tg-banner-body{
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+.tg-banner-title{
+    margin: 0 0 .25rem;
+    color: #fff;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.tg-banner-text{
+    margin: 0;
+}
+.tg-banner-chips{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .875rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+.tg-banner-chips li{
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    padding: .375rem .75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    background: rgba(6, 40, 70, .22);
+    font-size: .875rem;
+    font-weight: 500;
+}
+.tg-banner-link{
+    display: inline-block;
+    margin-top: .5rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.tg-banner-button{
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .875rem 1.5rem;
+    border-radius: .875rem;
+    background: #fff;
+    color: #1479b8;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .15);
+    transition: transform .15s ease;
+}
+.tg-banner-button:hover{
+    transform: translateY(-1px);
+}
+.tg-banner-button:focus-visible{
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+.tg-banner-button:disabled{
+    opacity: .75;
+    transform: none;
+}
+@media (max-width: 767px){
+    .tg-banner{
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+    .tg-banner-icon{
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+    .tg-banner-icon .pi{
+        font-size: 1.9rem;
+    }
+    .tg-banner-title{
+        font-size: 1.2rem;
+    }
+    .tg-banner-button{
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Логотип (components/ui/brandLogo.vue): высота задаёт размер, ширина — по пропорциям */
+.brand-logo{
+    display: inline-flex;
+    align-items: center;
+}
+.brand-logo img{
+    display: block;
+    width: auto;
+    height: 2.25rem;
+}
+.brand-logo-sm img{
+    height: 1.75rem;
+}
+.brand-logo-lg img{
+    height: 2.75rem;
+}
+.brand-logo .brand-logo-dark{
+    display: none;
+}
+.dark .brand-logo .brand-logo-light{
+    display: none;
+}
+.dark .brand-logo .brand-logo-dark{
+    display: block;
+}
+@media (max-width: 639px){
+    .brand-logo.brand-logo-compact .brand-logo-full{
+        display: none !important;
+    }
+}
+@media (min-width: 640px){
+    .brand-logo .brand-logo-mark{
+        display: none !important;
+    }
+}

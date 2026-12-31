@@ -16,8 +16,17 @@ export default defineNuxtConfig({
         // данными сторон. Главная (pages/index.vue) разрешает индексацию сама
         { name: 'robots', content: 'noindex, nofollow' },
         { name: 'theme-color', content: '#56a4ff' },
+        // Установленное приложение на iPhone: название под иконкой
+        { name: 'apple-mobile-web-app-title', content: 'E-Mediator' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
       ],
-      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+      // Фавиконка — знак из public/img/logo; ico — для старых браузеров. Манифест — установка как приложения (PWA)
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+      ],
     },
   },
   modules: ['nuxt-pdfmake', "@nuxtjs/i18n", 'nuxt-auth-sanctum'],

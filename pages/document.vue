@@ -10,8 +10,7 @@
   <main v-else-if="state !== 'view'" class="auth-page relative">
     <div class="auth-brand">
       <span class="auth-brand-name">
-        <span class="db__brand-mark" aria-hidden="true">E</span>
-        E-Mediator
+        <brandLogo size="lg" />
       </span>
       <p class="auth-brand-tagline">{{ $t("site.description") }}</p>
     </div>
@@ -165,8 +164,7 @@
           {{ $t("pages.documents.view.to_dashboard") }}
         </nuxt-link>
         <span v-else class="auth-brand-name">
-          <span class="db__brand-mark" aria-hidden="true">E</span>
-          E-Mediator
+          <brandLogo />
         </span>
 
         <h1 class="doc-title">{{ documentTitle }}</h1>
@@ -295,6 +293,7 @@
 
 <script setup>
 import { useRoute } from "vue-router";
+import brandLogo from "../components/ui/brandLogo.vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 // Просмотр PDF — отдельным файлом, только когда документ открыли (pdf.js ~2,7 МБ)
 import { PdfViewer, loadPdfViewer } from "../utils/pdfViewer";

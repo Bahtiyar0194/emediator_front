@@ -3,8 +3,7 @@
     <div class="landing-container landing-footer-inner">
       <div>
         <p class="landing-footer-brand">
-          <span class="db__brand-mark" aria-hidden="true">E</span>
-          E-Mediator
+          <brandLogo size="sm" />
         </p>
         <p>{{ $t("site.description") }}</p>
       </div>
@@ -41,6 +40,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import modal from "../ui/modal.vue";
+import brandLogo from "../ui/brandLogo.vue";
 import policyContent from "../privacy-policy/content.vue";
 
 const { locale } = useI18n();

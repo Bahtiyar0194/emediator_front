@@ -2,8 +2,7 @@
   <div>
     <header class="db__header">
       <nuxt-link :to="localePath('/dashboard')" class="db__brand">
-        <span class="db__brand-mark" aria-hidden="true">E</span>
-        <span class="db__brand-name">E-Mediator</span>
+        <brandLogo compact />
       </nuxt-link>
 
       <div class="db__header-actions">
@@ -101,6 +100,7 @@
 
 <script setup>
 import selectLocale from "../components/ui/selectLocale.vue";
+import brandLogo from "../components/ui/brandLogo.vue";
 import authUserMenu from "../components/authUserMenu.vue";
 import notificationBell from "../components/notifications/notificationBell.vue";
 import { useRoute } from "nuxt/app";
