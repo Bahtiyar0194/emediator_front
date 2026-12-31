@@ -58,8 +58,10 @@ import dropdownMenu from "../ui/dropdownMenu.vue";
 import scrollFadeContainer from "../ui/scrollFadeContainer.vue";
 import { formatDateOnly } from "../../utils/formatDate";
 
-// Сайт спрашивает сервер раз в 30 секунд, пока вкладка на виду
+// Сайт спрашивает сервер раз в 30 секунд, пока вкладка на виду.
+// С Reverb новое приходит сигналом сразу, а опрос — раз в 5 минут, на всякий случай
 const POLL_MS = 30000;
+const LIVE_POLL_MS = 5 * 60000;
 // Больше стольких новых сразу — одно общее сообщение вместо нескольких
 const TOAST_LIMIT = 3;
 
@@ -68,7 +70,8 @@ const authUser = useSanctumUser();
 const { refreshIdentity } = useSanctumAuth();
 const toast = useToast();
 const localePath = useLocalePath();
-const { items, unread, failed, refresh, markRead, markAllRead, reset } = useNotifications();
+const { items, unread, failed, realtime, refresh, markRead, markAllRead, reset } = useNotifications();
+const { $axiosPlugin } = useNuxtApp();
 const { openModal: openSignatures, load: loadBilling } = useBilling();
 
 const icons = {
@@ -151,7 +154,10 @@ const openItem = (item) => {
   navigateTo({ path: localePath("/dashboard"), query: { open: item.uuid } });
 };
 
+let lastPoll = 0;
+
 const poll = async () => {
+  lastPoll = Date.now();
   now.value = Date.now();
   const fresh = await refresh();
   now.value = Date.now();
@@ -171,6 +177,67 @@ const poll = async () => {
   });
 };
 
+// Мгновенные сигналы (Reverb): сервер шлёт в личный канал «есть новое» без данных,
+// список колокольчик забирает сам. Библиотеки грузятся, только если сервер их включил
+let echo = null;
+let echoTarget = "";
+const live = ref(false);
+
+const disconnectRealtime = () => {
+  echo?.disconnect();
+  echo = null;
+  live.value = false;
+};
+
+const connectRealtime = async (config, userId) => {
+  const target = config && userId ? `${config.key}@${config.host}:${config.port}/${userId}` : "";
+  if (target === echoTarget) return;
+
+  disconnectRealtime();
+  echoTarget = target;
+  if (!target) return;
+
+  try {
+    const [{ default: Echo }, { default: Pusher }] = await Promise.all([import("laravel-echo"), import("pusher-js")]);
+    // Пока грузилось, вышел или вошёл другой
+    if (echoTarget !== target) return;
+
+    echo = new Echo({
+      broadcaster: "reverb",
+      Pusher,
+      key: config.key,
+      wsHost: config.host,
+      wsPort: config.port,
+      wssPort: config.port,
+      forceTLS: config.tls,
+      enabledTransports: ["ws", "wss"],
+      authorizer: (channel) => ({
+        authorize: (socketId, callback) => {
+          $axiosPlugin
+            .post("/notifications/socket_auth", { socket_id: socketId, channel_name: channel.name })
+            .then((response) => callback(null, response.data))
+            .catch((error) => callback(error, null));
+        },
+      }),
+    });
+
+    let connectedBefore = false;
+    echo.connector.pusher.connection.bind("state_change", ({ current }) => {
+      live.value = current === "connected";
+      // Связь вернулась — забрать то, что пришло, пока её не было
+      if (live.value && connectedBefore) poll();
+      if (live.value) connectedBefore = true;
+    });
+
+    echo.private(`user.${userId}`).listen(".notifications", () => poll());
+  } catch {
+    // Не подключились — остаётся обычный опрос
+    disconnectRealtime();
+  }
+};
+
+watch([realtime, () => authUser.value?.user_id], ([config, userId]) => connectRealtime(config, userId));
+
 let timer = null;
 
 const onVisible = () => {
@@ -181,7 +248,9 @@ onMounted(() => {
   if (authUser.value) poll();
 
   timer = setInterval(() => {
-    if (document.visibilityState === "visible" && authUser.value) poll();
+    if (document.visibilityState !== "visible" || !authUser.value) return;
+    if (live.value && Date.now() - lastPoll < LIVE_POLL_MS) return;
+    poll();
   }, POLL_MS);
   document.addEventListener("visibilitychange", onVisible);
 });
@@ -189,6 +258,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearInterval(timer);
   document.removeEventListener("visibilitychange", onVisible);
+  echoTarget = "";
+  disconnectRealtime();
 });
 
 // Вход, выход, другой пользователь, смена языка — список заново

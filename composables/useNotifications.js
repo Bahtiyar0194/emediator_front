@@ -1,5 +1,5 @@
 // Уведомления в кабинете («колокольчик»). Общее состояние: колокольчик опрашивает сервер
-// (components/notifications/notificationBell.vue), страница документов обновляет его,
+// (components/notifications/notificationBell.vue; с Reverb — по сигналу о новом), страница документов обновляет его,
 // когда открывает документ: сервер отмечает уведомления по нему прочитанными.
 export const useNotifications = () => {
   const items = useState("notifications", () => []);
@@ -15,6 +15,8 @@ export const useNotifications = () => {
   // Значки «Заказы подписей» и «Заявки медиаторов» (usePendingOrders, usePendingApplications)
   const pendingOrders = useState("pendingOrders", () => 0);
   const pendingApplications = useState("pendingApplications", () => 0);
+  // Куда подключиться за мгновенными сигналами (Reverb); null — только опрос
+  const realtime = useState("notificationsRealtime", () => null);
   const { $axiosPlugin } = useNuxtApp();
   const { locale } = useI18n();
 
@@ -38,6 +40,7 @@ export const useNotifications = () => {
         // null — этих пунктов в меню нет: значки не трогаем
         if (menu.value.orders != null) pendingOrders.value = menu.value.orders;
         if (menu.value.applications != null) pendingApplications.value = menu.value.applications;
+        realtime.value = response.data.realtime || null;
         failed.value = false;
         lastSeenId.value = Math.max(lastSeenId.value, ...list.map((item) => item.id), 0);
         loaded.value = true;
@@ -82,7 +85,8 @@ export const useNotifications = () => {
     loaded.value = false;
     lastSeenId.value = 0;
     menu.value = { sign: 0, profile: false };
+    realtime.value = null;
   };
 
-  return { items, unread, failed, loaded, version, menu, refresh, markRead, markAllRead, reset };
+  return { items, unread, failed, loaded, version, menu, realtime, refresh, markRead, markAllRead, reset };
 };
