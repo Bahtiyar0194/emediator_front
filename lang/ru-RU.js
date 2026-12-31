@@ -471,7 +471,10 @@ export default {
             faq: 'Вопросы',
             contacts: 'Контакты',
             login: 'Войти',
-            cabinet: 'В кабинет'
+            cabinet: 'В кабинет',
+            menu_open: 'Открыть меню',
+            menu_close: 'Закрыть меню',
+            language: 'Язык'
         },
         catalog: {
             teaser_title: 'Найдите медиатора',

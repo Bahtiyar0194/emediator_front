@@ -2,13 +2,14 @@
   <div>
     <header class="db__header">
       <nuxt-link :to="localePath('/dashboard')" class="db__brand">
-        <brandLogo compact />
+        <brandLogo />
       </nuxt-link>
 
       <div class="db__header-actions">
         <!-- Остаток подписей — только у медиатора, который платит подписями -->
         <signaturesHeaderChip />
-        <selectLocale />
+        <!-- На телефоне язык — в меню пользователя, чтобы поместился полный логотип -->
+        <selectLocale class="db__header-locale" />
         <span class="db__header-divider" aria-hidden="true"></span>
         <!-- Уведомления — рядом с аватаром -->
         <notificationBell />

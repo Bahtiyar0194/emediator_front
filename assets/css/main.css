@@ -3817,6 +3817,35 @@ select.error:has(option:checked:disabled) {
     @apply flex items-center gap-2 sm:gap-3;
 }
 
+/* Язык в шапке кабинета — с 640 px; на телефоне он в меню пользователя (.user-menu-locale) */
+.db__header-actions .db__header-locale{
+    @apply hidden sm:inline-flex;
+}
+
+.user-menu-locale{
+    @apply sm:hidden;
+}
+
+/* Полный логотип в шапках не сжимается; на телефоне чуть ниже, чтобы поместились кнопки */
+.db__brand,
+.landing-brand{
+    @apply shrink-0;
+}
+
+/* Очень узкий телефон: остаток подписей — в меню пользователя («Пакет подписей» с числом) */
+@media (max-width: 379px){
+    .db__header-actions .sig-chip{
+        display: none;
+    }
+}
+
+@media (max-width: 639px){
+    .db__brand .brand-logo img,
+    .landing-brand .brand-logo img{
+        height: 1.875rem;
+    }
+}
+
 .db__header-divider{
     @apply hidden sm:block w-px h-7;
     background-color: var(--border-strong);
@@ -5660,6 +5689,129 @@ select.error:has(option:checked:disabled) {
     @apply flex items-center gap-2 sm:gap-3;
 }
 
+/* Язык на телефоне — в панели меню (.landing-menu-footer), на планшете и шире — в шапке */
+.landing-header-locale{
+    @apply hidden sm:inline-flex;
+}
+
+/* Бургер и выезжающая панель разделов (экраны уже 1280 px) */
+.landing-burger{
+    @apply xl:hidden inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-xl border text-xl outline-none;
+    color: var(--text-color);
+    border-color: var(--border-color);
+    background-color: var(--card-bg, #fff);
+    transition: background-color 0.2s ease;
+}
+
+.landing-burger:hover{
+    background-color: var(--accent-soft);
+}
+
+.landing-burger:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Шапка с backdrop-filter — опорный блок для fixed-потомков, поэтому высоту задаём явно */
+.landing-menu-backdrop{
+    @apply fixed inset-x-0 top-16 xl:hidden;
+    height: calc(100dvh - 4rem);
+    background-color: rgb(15 23 42 / 35%);
+}
+
+.landing-menu{
+    @apply fixed inset-x-0 top-16 xl:hidden overflow-y-auto border-b px-4 pt-3 pb-5 sm:px-6;
+    max-height: calc(100dvh - 4rem);
+    overscroll-behavior: contain;
+    border-color: var(--border-color);
+    background-color: var(--page-bg);
+    box-shadow: 0 24px 40px -24px rgb(15 23 42 / 35%);
+}
+
+.landing-menu-list{
+    @apply mx-auto max-w-xl flex flex-col gap-1 m-0 p-0 list-none;
+}
+
+.landing-menu-link{
+    @apply flex items-center gap-3 min-h-[3rem] px-3 py-2 rounded-xl text-base font-medium outline-none;
+    color: var(--text-color);
+    transition: background-color 0.2s ease;
+}
+
+.landing-menu-link:hover,
+.landing-menu-link:focus-visible{
+    background-color: var(--accent-soft);
+}
+
+.landing-menu-link:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.landing-menu-link.active{
+    color: var(--accent-color);
+}
+
+.landing-menu-icon{
+    @apply flex items-center justify-center w-9 h-9 shrink-0 rounded-xl text-xl;
+    color: var(--accent-color);
+    background-color: var(--accent-soft);
+}
+
+.landing-menu-text{
+    @apply flex-1 min-w-0;
+}
+
+.landing-menu-caret{
+    @apply text-sm;
+    color: var(--text-muted);
+}
+
+.landing-menu-footer{
+    @apply mx-auto max-w-xl flex sm:hidden items-center justify-between gap-3 mt-3 pt-4 px-3 border-t;
+    border-color: var(--border-color);
+}
+
+.landing-menu-footer-label{
+    @apply text-sm;
+    color: var(--text-muted);
+}
+
+html.landing-menu-open{
+    overflow: hidden;
+}
+
+.landing-menu-fade-enter-active,
+.landing-menu-fade-leave-active{
+    transition: opacity 0.2s ease;
+}
+
+.landing-menu-fade-enter-from,
+.landing-menu-fade-leave-to{
+    opacity: 0;
+}
+
+.landing-menu-slide-enter-active,
+.landing-menu-slide-leave-active{
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.landing-menu-slide-enter-from,
+.landing-menu-slide-leave-to{
+    opacity: 0;
+    transform: translateY(-0.5rem);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .landing-menu-slide-enter-active,
+    .landing-menu-slide-leave-active{
+        transition: opacity 0.2s ease;
+    }
+
+    .landing-menu-slide-enter-from,
+    .landing-menu-slide-leave-to{
+        transform: none;
+    }
+}
+
 .landing-header-login{
     @apply whitespace-nowrap py-1.5 px-3;
 }
@@ -6390,17 +6542,6 @@ select.error:has(option:checked:disabled) {
 .dark .brand-logo .brand-logo-dark{
     display: block;
 }
-@media (max-width: 639px){
-    .brand-logo.brand-logo-compact .brand-logo-full{
-        display: none !important;
-    }
-}
-@media (min-width: 640px){
-    .brand-logo .brand-logo-mark{
-        display: none !important;
-    }
-}
-
 /* Точка у пункта меню: в профиле нужно действие (layouts/dashboard.vue) */
 .db__sidebar__menu .db__menu-dot{
     position: absolute;

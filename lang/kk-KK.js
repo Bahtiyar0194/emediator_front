@@ -473,7 +473,10 @@ export default {
             faq: 'Сұрақтар',
             contacts: 'Байланыс',
             login: 'Кіру',
-            cabinet: 'Кабинетке'
+            cabinet: 'Кабинетке',
+            menu_open: 'Мәзірді ашу',
+            menu_close: 'Мәзірді жабу',
+            language: 'Тіл'
         },
         catalog: {
             teaser_title: 'Медиаторды табыңыз',

@@ -62,6 +62,12 @@
         </button>
       </li>
 
+      <!-- Язык: на телефоне его нет в шапке -->
+      <li class="user-menu-section user-menu-locale">
+        <p class="user-menu-label">{{ $t("landing.nav.language") }}</p>
+        <div class="px-2.5 pb-1"><selectLocale /></div>
+      </li>
+
       <li class="user-menu-section">
         <nuxt-link :to="localePath('/logout')" class="user-menu-item danger">
           <i class="ph ph-sign-out" aria-hidden="true"></i>
@@ -76,6 +82,7 @@ import { computed } from "vue";
 import { useRouter } from "nuxt/app";
 import dropdownMenu from "./ui/dropdownMenu.vue";
 import userAvatar from "./ui/userAvatar.vue";
+import selectLocale from "./ui/selectLocale.vue";
 
 const authUser = useSanctumUser();
 const { $axiosPlugin } = useNuxtApp();
