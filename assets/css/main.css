@@ -6393,6 +6393,26 @@ html.landing-menu-open{
 
 /* Профиль: баннер «Подключите Telegram-бот» (components/cabinet/telegramConnect.vue).
    Синий потемнее фирменного Telegram: белый текст читается (контраст не ниже 4.5:1) */
+/* Подключённый аккаунт Telegram в карточке профиля */
+.tg-account{
+    @apply flex items-start gap-1.5 text-sm break-words;
+}
+
+.tg-account > i{
+    @apply mt-0.5 shrink-0;
+    color: #229ed9;
+}
+
+.tg-account > span{
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tg-account-hint{
+    @apply text-xs;
+    color: var(--text-muted);
+}
+
 .tg-banner{
     position: relative;
     overflow: hidden;

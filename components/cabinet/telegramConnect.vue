@@ -38,6 +38,17 @@
         <i class="ph ph-check-circle mr-1" aria-hidden="true"></i>
         <b>{{ $t("pages.profile.telegram.connected") }}</b>
       </p>
+      <!-- Какой именно Telegram: если ссылку переслали другому человеку, это сразу видно -->
+      <template v-if="telegram.account">
+        <p class="tg-account mb-0 mt-2">
+          <i class="ph ph-telegram-logo" aria-hidden="true"></i>
+          <span>
+            {{ $t("pages.profile.telegram.account") }}
+            <b>{{ accountLabel }}</b>
+          </span>
+        </p>
+        <p class="tg-account-hint mb-0 mt-1">{{ $t("pages.profile.telegram.account_hint") }}</p>
+      </template>
     </div>
 
     <p class="mb-2"><b>{{ $t("pages.profile.telegram.groups_title") }}</b></p>
@@ -60,10 +71,10 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 
 const props = defineProps({
-  // { linked, muted: [...], groups: [...] } из /cabinet/profile
+  // { linked, account: { name, username } | null, muted: [...], groups: [...] } из /cabinet/profile
   telegram: { type: Object, required: true },
 });
 
@@ -78,6 +89,14 @@ const { $axiosPlugin } = useNuxtApp();
 const { t, localeProperties } = useI18n();
 const toast = useToast();
 const busy = ref(false);
+
+// «Айдар Тестов (@aidar_t)», только имя или только @username — что есть в Telegram
+const accountLabel = computed(() => {
+  const { name, username } = props.telegram.account || {};
+  const handle = username ? `@${username}` : "";
+
+  return name && handle ? `${name} (${handle})` : name || handle;
+});
 const url = ref(null);
 let timer = null;
 let waitUntil = 0;
