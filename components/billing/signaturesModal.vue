@@ -42,14 +42,14 @@
         </ol>
 
         <p class="text-inactive text-sm">
-          <i class="pi pi-phone" aria-hidden="true"></i>
+          <i class="ph ph-phone" aria-hidden="true"></i>
           <a :href="`tel:${$contacts.phone}`">{{ $contacts.phone_format }}</a>
         </p>
 
         <div class="btn-wrap justify-between mt-4">
           <div class="btn-wrap">
             <button type="button" class="btn btn-light" @click="order = null">
-              <i class="pi pi-arrow-left"></i>
+              <i class="ph ph-arrow-left"></i>
               {{ $t("back") }}
             </button>
             <button type="button" class="btn btn-light text-danger" :disabled="pending" @click="cancelOrder">
@@ -57,7 +57,7 @@
             </button>
           </div>
           <a class="btn btn-success" :href="whatsappLink(order)" target="_blank" rel="noopener">
-            <i class="pi pi-whatsapp"></i>
+            <i class="ph ph-whatsapp-logo"></i>
             {{ $t("billing.order.whatsapp") }}
           </a>
         </div>
@@ -121,7 +121,7 @@
             </button>
           </div>
           <button type="button" class="btn btn-primary w-full mt-3" :disabled="!selected || pending" @click="createOrder">
-            <i class="pi" :class="pending ? 'pi-spin pi-spinner' : 'pi-qrcode'"></i>
+            <i class="ph" :class="pending ? 'ph-spin ph-spinner-gap' : 'ph-qr-code'"></i>
             {{ $t("billing.order.create") }}
           </button>
         </div>
@@ -129,19 +129,19 @@
         <!-- Как это работает -->
         <ul class="signatures-rules">
           <li>
-            <i class="pi pi-file-check" aria-hidden="true"></i>
+            <i class="ph ph-seal-check" aria-hidden="true"></i>
             <span>{{ $t("billing.one_signature") }}</span>
           </li>
           <li>
-            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <i class="ph ph-check-circle" aria-hidden="true"></i>
             <span>{{ $t("billing.info.charge_rule") }}</span>
           </li>
           <li>
-            <i class="pi pi-plus-circle" aria-hidden="true"></i>
+            <i class="ph ph-plus-circle" aria-hidden="true"></i>
             <span>{{ $t("billing.info.create_rule") }}</span>
           </li>
           <li v-if="billing?.starter_only">
-            <i class="pi pi-gift" aria-hidden="true"></i>
+            <i class="ph ph-gift" aria-hidden="true"></i>
             <span>{{ $t("billing.info.starter_rule", { count: billing.welcome || 5 }) }}</span>
           </li>
         </ul>
@@ -149,11 +149,11 @@
         <p class="text-inactive text-sm mb-1">{{ $t("billing.info.questions") }}</p>
         <ul class="no-signatures-contacts text-sm">
           <li>
-            <i class="pi pi-phone" aria-hidden="true"></i>
+            <i class="ph ph-phone" aria-hidden="true"></i>
             <a :href="`tel:${$contacts.phone}`">{{ $contacts.phone_format }}</a>
           </li>
           <li>
-            <i class="pi pi-envelope" aria-hidden="true"></i>
+            <i class="ph ph-envelope-simple" aria-hidden="true"></i>
             <a :href="`mailto:${$contacts.email}`">{{ $contacts.email }}</a>
           </li>
         </ul>

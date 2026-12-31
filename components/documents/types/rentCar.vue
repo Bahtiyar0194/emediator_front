@@ -5,7 +5,7 @@
 
   <div class="col-span-12 lg:col-span-4">
     <div class="form-group-border active">
-      <i class="pi pi-car"></i>
+      <i class="ph ph-car"></i>
       <input
         v-model="docData.agreement_data.car_brand"
         type="text"
@@ -22,7 +22,7 @@
 
   <div class="col-span-12 lg:col-span-4">
     <div class="form-group-border active">
-      <i class="pi pi-car"></i>
+      <i class="ph ph-car"></i>
       <input
         v-model="docData.agreement_data.car_model"
         type="text"
@@ -39,7 +39,7 @@
 
   <div class="col-span-12 lg:col-span-4">
     <div class="form-group-border active">
-      <i class="pi pi-hashtag"></i>
+      <i class="ph ph-hash"></i>
       <input
         v-model="docData.agreement_data.state_registration_number"
         type="text"
@@ -56,7 +56,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-barcode"></i>
+      <i class="ph ph-barcode"></i>
       <input
         v-model="docData.agreement_data.vin_code"
         type="text"
@@ -74,7 +74,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-calendar"></i>
+      <i class="ph ph-calendar-blank"></i>
       <input
         v-model="docData.agreement_data.year_of_release"
         type="text"
@@ -92,7 +92,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border select active label-active">
-      <i class="pi pi-file"></i>
+      <i class="ph ph-file-text"></i>
       <select v-model="docData.agreement_data.body_color_id">
         <option disabled :value="null">
           {{ $t("pages.documents.attributes.car_data.body_color.select") }}
@@ -117,7 +117,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-credit-card"></i>
+      <i class="ph ph-credit-card"></i>
       <input
         v-model="carAmount"
         type="text"
@@ -140,7 +140,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border select active label-active">
-      <i class="pi pi-credit-card"></i>
+      <i class="ph ph-credit-card"></i>
       <select v-model="docData.agreement_data.payment_format">
         <option disabled :value="null">
           {{ $t("pages.documents.attributes.rent.payment_format.select") }}
@@ -171,7 +171,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-credit-card"></i>
+      <i class="ph ph-credit-card"></i>
       <input
         v-model="rentAmount"
         type="text"
@@ -192,7 +192,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-calendar"></i>
+      <i class="ph ph-calendar-blank"></i>
       <input
         v-model="docData.agreement_data.rent_start_date"
         type="date"
@@ -213,7 +213,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-calendar-clock"></i>
+      <i class="ph ph-calendar-dots"></i>
       <input
         v-model="docData.agreement_data.rent_period"
         type="number"

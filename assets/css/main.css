@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Phosphor icons: regular (.ph) and duotone (.ph-duotone) */
+.ph, .ph-duotone{ display:inline-block; }
+.ph-spin{ animation:ph-spin 1s linear infinite; }
+@keyframes ph-spin{ to{ transform:rotate(360deg); } }
+.ph-duotone.icon-filled:before{ opacity:1; }
+@media (prefers-reduced-motion: reduce){ .ph-spin{ animation-duration:2.5s; } }
+
+
 @keyframes spinner-border {
     0% {
         transform: rotate(0deg);
@@ -1011,7 +1019,7 @@ select.error:has(option:checked:disabled) {
     @apply absolute top-3 text-inactive z-20;
 }
 
-.form-group > i.bi{
+.form-group > i.ph{
     @apply top-1.5 text-lg;
 }
 
@@ -1019,7 +1027,7 @@ select.error:has(option:checked:disabled) {
     @apply absolute top-3 left-3 text-inactive z-20;
 }
 
-.form-group-border > i.bi{
+.form-group-border > i.ph{
     @apply top-1.5 text-lg;
 }
 
@@ -2194,7 +2202,7 @@ select.error:has(option:checked:disabled) {
     color: var(--text-color);
 }
 
-.mediator-selected > .pi{
+.mediator-selected > .ph{
     @apply text-corp;
 }
 
@@ -2564,7 +2572,7 @@ select.error:has(option:checked:disabled) {
     box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.sign-app > .pi:first-child{
+.sign-app > .ph:first-child{
     @apply text-xl;
 }
 
@@ -2611,7 +2619,7 @@ select.error:has(option:checked:disabled) {
     color: var(--text-muted);
 }
 
-.sign-qr-expired > .pi{
+.sign-qr-expired > .ph{
     @apply text-3xl;
 }
 
@@ -2654,7 +2662,7 @@ select.error:has(option:checked:disabled) {
     @apply flex items-start gap-2;
 }
 
-.auth-help .pi:first-child{
+.auth-help .ph:first-child{
     @apply mt-0.5 shrink-0;
 }
 
@@ -2725,7 +2733,7 @@ select.error:has(option:checked:disabled) {
     color: var(--text-muted);
 }
 
-.doc-notice > .pi{
+.doc-notice > .ph{
     @apply text-3xl;
 }
 
@@ -2736,7 +2744,7 @@ select.error:has(option:checked:disabled) {
     background-color: rgb(34 197 94 / 10%);
 }
 
-.doc-verified > .pi{
+.doc-verified > .ph{
     @apply text-2xl shrink-0 text-green-600 dark:text-green-400;
 }
 
@@ -2938,7 +2946,7 @@ select.error:has(option:checked:disabled) {
     color: var(--text-color);
 }
 
-.report-kpi-delta > .pi{
+.report-kpi-delta > .ph{
     @apply text-xs;
 }
 
@@ -3118,7 +3126,7 @@ select.error:has(option:checked:disabled) {
     border-color: var(--border-color);
 }
 
-.doc-status > .pi{
+.doc-status > .ph{
     @apply text-xl mt-0.5 shrink-0;
     color: var(--text-muted);
 }
@@ -3128,11 +3136,11 @@ select.error:has(option:checked:disabled) {
     @apply bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30;
 }
 
-.doc-status.action > .pi{
+.doc-status.action > .ph{
     @apply text-amber-600 dark:text-amber-300;
 }
 
-.doc-status.done > .pi{
+.doc-status.done > .ph{
     @apply text-green-600 dark:text-green-400;
 }
 
@@ -3222,7 +3230,7 @@ select.error:has(option:checked:disabled) {
     color: var(--text-muted);
 }
 
-.type-form-state.error > .pi{
+.type-form-state.error > .ph{
     @apply text-danger;
 }
 
@@ -4010,7 +4018,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .db__sidebar__menu i{
-    @apply text-xl shrink-0;
+    @apply text-[1.375rem] shrink-0;
 }
 
 /* Число на пункте меню (неоплаченные заказы) — на углу иконки, видно и в свёрнутом меню */
@@ -4020,6 +4028,25 @@ select.error:has(option:checked:disabled) {
 
 .db__sidebar__menu span{
     @apply whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out inline-block max-w-0 opacity-0 text-sm;
+}
+
+/* Счётчик у пункта меню — тоже span, но общее правило выше его прятало: показываем всегда */
+.db__sidebar__menu .db__menu-badge{
+    top: 0.25rem;
+    left: 1.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0.9375rem;
+    max-width: none;
+    height: 0.9375rem;
+    margin: 0;
+    padding: 0 0.25rem;
+    font-size: 0.5625rem;
+    line-height: 1;
+    opacity: 1;
+    box-shadow: 0 0 0 2px #fff;
 }
 
 .db__sidebar__menu span.show{
@@ -5449,7 +5476,7 @@ select.error:has(option:checked:disabled) {
     transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.cabinet-chip > .pi{
+.cabinet-chip > .ph{
     @apply text-xs;
 }
 
@@ -5695,7 +5722,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .landing-mock-icon{
-    @apply flex items-center justify-center w-11 h-11 shrink-0 rounded-2xl text-xl;
+    @apply flex items-center justify-center w-11 h-11 shrink-0 rounded-2xl text-2xl;
     color: var(--accent-color);
     background-color: var(--accent-soft);
 }
@@ -5790,7 +5817,7 @@ select.error:has(option:checked:disabled) {
 }
 
 .landing-icon{
-    @apply flex items-center justify-center w-11 h-11 shrink-0 mb-4 rounded-2xl text-xl;
+    @apply flex items-center justify-center w-11 h-11 shrink-0 mb-4 rounded-2xl text-2xl;
     color: var(--accent-color);
     background-color: var(--accent-soft);
 }
@@ -6245,7 +6272,7 @@ select.error:has(option:checked:disabled) {
     background: #fff;
     color: #1479b8;
 }
-.tg-banner-icon .pi{
+.tg-banner-icon i{
     font-size: 2.5rem;
 }
 .tg-banner-body{
@@ -6326,7 +6353,7 @@ select.error:has(option:checked:disabled) {
         width: 3.5rem;
         height: 3.5rem;
     }
-    .tg-banner-icon .pi{
+    .tg-banner-icon i{
         font-size: 1.9rem;
     }
     .tg-banner-title{
@@ -6372,4 +6399,19 @@ select.error:has(option:checked:disabled) {
     .brand-logo .brand-logo-mark{
         display: none !important;
     }
+}
+
+/* Точка у пункта меню: в профиле нужно действие (layouts/dashboard.vue) */
+.db__sidebar__menu .db__menu-dot{
+    position: absolute;
+    top: .375rem;
+    left: 2rem;
+    width: .625rem;
+    height: .625rem;
+    max-width: none;
+    margin: 0;
+    border-radius: 999px;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px #fff;
+    opacity: 1;
 }

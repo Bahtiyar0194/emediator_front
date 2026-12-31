@@ -29,7 +29,7 @@
               @click="removeChild(index)"
               class="btn btn-sm btn-outline-danger"
             >
-              <i class="pi pi-trash"></i>
+              <i class="ph ph-trash"></i>
               {{ $t("delete") }}
             </button>
           </div>
@@ -37,7 +37,7 @@
 
         <div class="col-span-12 lg:col-span-3">
           <div class="form-group-border active">
-            <i class="pi pi-user"></i>
+            <i class="ph ph-user"></i>
             <input type="text" v-model="child.last_name" placeholder=" " />
             <label
               :class="{
@@ -55,7 +55,7 @@
         </div>
         <div class="col-span-12 lg:col-span-3">
           <div class="form-group-border active">
-            <i class="pi pi-user"></i>
+            <i class="ph ph-user"></i>
             <input type="text" v-model="child.first_name" placeholder=" " />
             <label
               :class="{
@@ -74,7 +74,7 @@
 
         <div class="col-span-12 lg:col-span-3">
           <div class="form-group-border active">
-            <i class="pi pi-user"></i>
+            <i class="ph ph-user"></i>
             <input type="text" v-model="child.given_name" placeholder=" " />
             <label
               :class="{
@@ -93,7 +93,7 @@
 
         <div class="col-span-12 lg:col-span-3">
           <div class="form-group-border active w-full">
-            <i class="pi pi-calendar"></i>
+            <i class="ph ph-calendar-blank"></i>
             <input type="date" v-model="child.birth_date" placeholder=" " />
             <label
               :class="{
@@ -114,7 +114,7 @@
 
     <div class="col-span-12">
       <button type="button" @click="addChild" class="btn btn-sm btn-success">
-        <i class="pi pi-user-plus"></i>
+        <i class="ph ph-user-plus"></i>
         {{ $t("pages.documents.attributes.alimony_data.children.add") }}
       </button>
     </div>
@@ -124,7 +124,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-money-bill"></i>
+      <i class="ph ph-money"></i>
       <input
         v-model="monthlyAmount"
         type="text"
@@ -146,7 +146,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-calendar"></i>
+      <i class="ph ph-calendar-blank"></i>
       <input
         v-model="docData.agreement_data.start_payment_date"
         type="date"

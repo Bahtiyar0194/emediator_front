@@ -7,7 +7,7 @@
     buttonClass="notif-btn"
   >
     <template v-slot:btn_content>
-      <i class="pi pi-bell" aria-hidden="true"></i>
+      <i class="ph ph-bell" aria-hidden="true"></i>
       <span v-if="unread > 0" class="notif-badge" aria-hidden="true">{{ unread > 99 ? "99+" : unread }}</span>
       <span class="sr-only">{{ unread > 0 ? $t("notifications.button_unread", { count: unread }) : $t("notifications.button") }}</span>
     </template>
@@ -21,7 +21,7 @@
       </li>
 
       <li v-if="!items.length" class="notif-empty">
-        <i class="pi" :class="failed ? 'pi-exclamation-circle' : 'pi-bell-slash'" aria-hidden="true"></i>
+        <i class="ph-duotone" :class="failed ? 'ph-warning-circle' : 'ph-bell-slash'" aria-hidden="true"></i>
         {{ failed ? $t("notifications.failed") : $t("notifications.empty") }}
       </li>
 
@@ -37,7 +37,7 @@
             @click="openItem(item)"
           >
             <span class="notif-icon" :class="'notif-icon-' + item.type" aria-hidden="true">
-              <i class="pi" :class="icons[item.type] || 'pi-bell'"></i>
+              <i class="ph-duotone" :class="icons[item.type] || 'ph-bell'"></i>
             </span>
             <span class="notif-body">
               <span class="notif-title">{{ texts(item).title }}</span>
@@ -72,23 +72,23 @@ const { items, unread, failed, refresh, markRead, markAllRead, reset } = useNoti
 const { openModal: openSignatures, load: loadBilling } = useBilling();
 
 const icons = {
-  created: "pi-file-plus",
-  updated: "pi-file-edit",
-  signed: "pi-pen-to-square",
-  completed: "pi-check-circle",
-  your_turn: "pi-exclamation-circle",
-  contract_notice: "pi-file-edit",
-  contract_reminder: "pi-clock",
-  contract_overdue: "pi-ban",
-  catalog_invite: "pi-users",
-  mediator_left: "pi-user-minus",
-  application_approved: "pi-check-circle",
-  application_returned: "pi-replay",
-  application_rejected: "pi-ban",
-  application_new: "pi-id-card",
-  order_new: "pi-shopping-cart",
-  order_paid: "pi-wallet",
-  order_cancelled: "pi-times-circle",
+  created: "ph-file-plus",
+  updated: "ph-pencil-line",
+  signed: "ph-note-pencil",
+  completed: "ph-check-circle",
+  your_turn: "ph-warning-circle",
+  contract_notice: "ph-pencil-line",
+  contract_reminder: "ph-clock",
+  contract_overdue: "ph-prohibit",
+  catalog_invite: "ph-users",
+  mediator_left: "ph-user-minus",
+  application_approved: "ph-check-circle",
+  application_returned: "ph-arrow-counter-clockwise",
+  application_rejected: "ph-prohibit",
+  application_new: "ph-identification-card",
+  order_new: "ph-shopping-cart",
+  order_paid: "ph-wallet",
+  order_cancelled: "ph-x-circle",
 };
 
 const capitalize = (value) =>

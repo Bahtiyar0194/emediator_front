@@ -19,7 +19,7 @@
     <form class="custom-grid mt-4" @submit.prevent="addSignatures">
       <div class="col-span-12 sm:col-span-7">
         <div class="form-group-border select active label-active">
-          <i class="pi pi-tag"></i>
+          <i class="ph ph-tag"></i>
           <select v-model="form.type">
             <option v-for="type in ADMIN_TYPES" :key="type" :value="type">
               {{ $t(`billing.type.${type}`) }}
@@ -30,7 +30,7 @@
       </div>
       <div class="col-span-12 sm:col-span-5">
         <div class="form-group-border active">
-          <i class="pi pi-hashtag"></i>
+          <i class="ph ph-hash"></i>
           <input v-model.number="form.amount" type="number" step="1" placeholder=" " />
           <label :class="{ 'label-error': errors.amount }">
             {{ errors.amount ? errors.amount[0] : $t("billing.panel.amount") }}
@@ -39,7 +39,7 @@
       </div>
       <div class="col-span-12">
         <div class="form-group-border active">
-          <i class="pi pi-comment"></i>
+          <i class="ph ph-chat-circle-text"></i>
           <input v-model.trim="form.comment" type="text" maxlength="255" placeholder=" " />
           <label :class="{ 'label-error': errors.comment }">
             {{ errors.comment ? $t("billing.panel.comment_required") : $t("billing.panel.comment") }}
@@ -49,7 +49,7 @@
       <div class="col-span-12">
         <p class="field-hint mb-2">{{ $t(`billing.type_hint.${form.type}`) }}</p>
         <button type="submit" class="btn btn-primary" :disabled="pending">
-          <i class="pi" :class="pending ? 'pi-spin pi-spinner' : 'pi-plus'"></i>
+          <i class="ph" :class="pending ? 'ph-spin ph-spinner-gap' : 'ph-plus'"></i>
           {{ $t("billing.panel.add") }}
         </button>
       </div>

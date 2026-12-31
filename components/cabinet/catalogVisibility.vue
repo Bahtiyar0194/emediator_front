@@ -11,7 +11,7 @@
 
     <div v-if="catalog.listed" class="cabinet-status mt-4" role="status">
       <p class="mb-0">
-        <i class="pi pi-check-circle mr-1" aria-hidden="true"></i>
+        <i class="ph ph-check-circle mr-1" aria-hidden="true"></i>
         <b>{{ $t("pages.profile.catalog.listed") }}</b>
         <nuxt-link to="/mediators" class="cabinet-link ml-2">{{ $t("pages.profile.catalog.view") }}</nuxt-link>
       </p>

@@ -22,7 +22,7 @@
           <span class="stepper-dot">
             <i
               v-if="props.currentStep > index + 1"
-              class="pi pi-check"
+              class="ph ph-check"
               aria-hidden="true"
             ></i>
             <template v-else>{{ index + 1 }}</template>

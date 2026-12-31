@@ -3,7 +3,7 @@
   <div v-if="previewDocument" class="col-span-12">
     <details class="header-preview" :open="open">
       <summary>
-        <i class="pi pi-eye text-corp" aria-hidden="true"></i>
+        <i class="ph ph-eye text-corp" aria-hidden="true"></i>
         {{ $t(`pages.documents.${doctype}.header_preview`) }}
       </summary>
       <div class="header-preview-body" v-html="safeHtml"></div>

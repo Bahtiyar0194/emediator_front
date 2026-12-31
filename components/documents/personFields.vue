@@ -6,7 +6,7 @@
       :target="props.person"
       field="iin"
       :id="`${uid}-iin`"
-      icon="pi pi-id-card"
+      icon="ph ph-identification-card"
       base="form.iin"
       :errors="props.errors"
       :errorKey="key('iin')"
@@ -24,7 +24,7 @@
       :target="props.person.data"
       field="phone"
       :id="`${uid}-phone`"
-      icon="pi pi-phone"
+      icon="ph ph-phone"
       base="form.phone"
       :errors="props.errors"
       :errorKey="key('data.phone')"
@@ -47,7 +47,7 @@
       :target="props.person"
       :field="field.name"
       :id="`${uid}-${field.name}`"
-      icon="pi pi-user"
+      icon="ph ph-user"
       :base="field.base"
       :errors="props.errors"
       :errorKey="key(field.name)"
@@ -55,7 +55,7 @@
   </div>
 
   <p class="col-span-12 party-subtitle">
-    <i class="pi pi-map-marker" aria-hidden="true"></i>
+    <i class="ph ph-map-pin" aria-hidden="true"></i>
     {{ $t("form.residential_address.title") }}
   </p>
 

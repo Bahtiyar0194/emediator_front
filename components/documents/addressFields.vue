@@ -7,7 +7,7 @@
     :class="selectColumnClass"
   >
     <div class="form-group-border select active label-active">
-      <i class="pi pi-map-marker" aria-hidden="true"></i>
+      <i class="ph ph-map-pin" aria-hidden="true"></i>
       <select
         :id="`${uid}-level-${levelIndex}`"
         v-model="level.selectedId"
@@ -35,7 +35,7 @@
   <!-- Посёлок — только для района -->
   <div v-if="props.location.is_district === true" class="col-span-12 sm:col-span-6 lg:col-span-3">
     <div class="form-group-border active">
-      <i class="pi pi-map-marker" aria-hidden="true"></i>
+      <i class="ph ph-map-pin" aria-hidden="true"></i>
       <input
         :id="`${uid}-village`"
         v-model="props.location.village"
@@ -54,7 +54,7 @@
     :class="props.location.is_district === true ? 'sm:col-span-6 lg:col-span-3' : 'lg:col-span-6'"
   >
     <div class="form-group-border active">
-      <i class="pi pi-directions" aria-hidden="true"></i>
+      <i class="ph ph-signpost" aria-hidden="true"></i>
       <input
         :id="`${uid}-street`"
         v-model="props.location.street"
@@ -71,7 +71,7 @@
   <!-- Дом / здание -->
   <div class="col-span-6 lg:col-span-3">
     <div class="form-group-border active">
-      <i class="pi" :class="isOffice ? 'pi-building' : 'pi-home'" aria-hidden="true"></i>
+      <i class="ph" :class="isOffice ? 'ph-buildings' : 'ph-house'" aria-hidden="true"></i>
       <input
         :id="`${uid}-${buildingField}`"
         v-model="props.location[buildingField]"
@@ -94,7 +94,7 @@
   <!-- Квартира / кабинет: текст, чтобы можно было «12А», «3/1» -->
   <div class="col-span-6 lg:col-span-3">
     <div class="form-group-border active">
-      <i class="pi pi-key" aria-hidden="true"></i>
+      <i class="ph ph-key" aria-hidden="true"></i>
       <input
         :id="`${uid}-${roomField}`"
         v-model="props.location[roomField]"

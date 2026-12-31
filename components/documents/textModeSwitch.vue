@@ -23,7 +23,7 @@
     </div>
 
     <div v-if="confirming" class="undo-bar mt-3" role="alert">
-      <i class="pi pi-exclamation-triangle text-corp" aria-hidden="true"></i>
+      <i class="ph ph-warning text-corp" aria-hidden="true"></i>
       <span class="undo-bar-text">{{ $t("pages.documents.text_mode.confirm") }}</span>
       <button type="button" class="btn btn-sm btn-outline-primary" @click="apply(!isFree)">
         {{ $t("pages.documents.text_mode.confirm_ok") }}
@@ -35,7 +35,7 @@
 
     <!-- Прежний текст ещё можно вернуть -->
     <p v-else-if="otherText" class="field-hint mt-2">
-      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <i class="ph ph-info" aria-hidden="true"></i>
       <span>{{ $t("pages.documents.text_mode.kept", { mode: otherLabel }) }}</span>
     </p>
   </div>
@@ -75,8 +75,8 @@ const uid = uniqueId("text-mode");
 const isFree = computed(() => isFreeText(props.points));
 
 const options = computed(() => [
-  { free: false, icon: "bi bi-list-ol", label: t("pages.documents.text_mode.points") },
-  { free: true, icon: "bi bi-file-text", label: t("pages.documents.text_mode.free") },
+  { free: false, icon: "ph ph-list-numbers", label: t("pages.documents.text_mode.points") },
+  { free: true, icon: "ph ph-file-text", label: t("pages.documents.text_mode.free") },
 ]);
 const otherLabel = computed(() => options.value.find((option) => option.free !== isFree.value).label);
 

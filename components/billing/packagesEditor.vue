@@ -7,7 +7,7 @@
     <!-- Ни одного показываемого пакета — медиаторы не могут купить подписи -->
     <alert v-if="loaded && !hasVisiblePackage" :className="'danger'">
       <p class="mb-0 text-left" role="alert">
-        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <i class="ph ph-warning" aria-hidden="true"></i>
         {{ $t("pages.orders.packages.none_visible") }}
       </p>
     </alert>
@@ -20,7 +20,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="mb-0" role="alert"><b>{{ $t("pages.orders.packages.load_error") }}</b></p>
         <button type="button" class="btn btn-sm btn-light" @click="load">
-          <i class="pi pi-refresh"></i>
+          <i class="ph ph-arrows-clockwise"></i>
           {{ $t("pages.auth.sign.retry") }}
         </button>
       </div>
@@ -36,7 +36,7 @@
     >
       <div class="packages-field">
         <div class="form-group-border active">
-          <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+          <i class="ph ph-note-pencil" aria-hidden="true"></i>
           <input
             :id="`pkg-sig-${row.key}`"
             v-model.number="row.signatures"
@@ -58,7 +58,7 @@
 
       <div class="packages-field">
         <div class="form-group-border active">
-          <i class="pi pi-wallet" aria-hidden="true"></i>
+          <i class="ph ph-wallet" aria-hidden="true"></i>
           <input
             :id="`pkg-price-${row.key}`"
             v-model.number="row.price"
@@ -97,7 +97,7 @@
           :title="$t(row.is_active ? 'pages.orders.packages.visible_hint' : 'pages.orders.packages.hidden_hint')"
           @click="toggleFlag(row, 'is_active', !row.is_active)"
         >
-          <i class="pi" :class="row.is_active ? 'pi-eye' : 'pi-eye-slash'" aria-hidden="true"></i>
+          <i class="ph" :class="row.is_active ? 'ph-eye' : 'ph-eye-slash'" aria-hidden="true"></i>
           {{ $t(row.is_active ? "pages.orders.packages.visible" : "pages.orders.packages.hidden") }}
         </button>
 
@@ -110,7 +110,7 @@
           :title="$t('pages.orders.packages.recommended_hint')"
           @click="toggleFlag(row, 'is_recommended', true)"
         >
-          <i class="pi" :class="row.is_recommended ? 'pi-star-fill' : 'pi-star'" aria-hidden="true"></i>
+          <i :class="row.is_recommended ? 'ph-duotone ph-star icon-filled' : 'ph ph-star'" aria-hidden="true"></i>
           {{ $t(row.is_recommended ? "pages.orders.packages.recommended" : "pages.orders.packages.make_recommended") }}
         </button>
       </div>
@@ -118,7 +118,7 @@
       <div class="packages-actions">
         <span v-if="row.id && isDirty(row)" class="packages-unsaved">{{ $t("pages.orders.packages.unsaved") }}</span>
         <button type="submit" class="btn btn-sm btn-primary" :disabled="row.busy || !isDirty(row)">
-          <i class="pi" :class="row.busy ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+          <i class="ph" :class="row.busy ? 'ph-spin ph-spinner-gap' : 'ph-check'"></i>
           {{ $t("save") }}
         </button>
         <button
@@ -129,14 +129,14 @@
           :aria-label="$t('delete')"
           @click="remove(row)"
         >
-          <i class="pi pi-trash"></i>
+          <i class="ph ph-trash"></i>
         </button>
       </div>
     </form>
 
     <div>
       <button type="button" class="btn btn-light" @click="addRow">
-        <i class="pi pi-plus"></i>
+        <i class="ph ph-plus"></i>
         {{ $t("pages.orders.packages.add") }}
       </button>
     </div>

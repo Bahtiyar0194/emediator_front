@@ -3,7 +3,7 @@
     <!-- Зачем этот шаг: медиатор — сторона договора медиации и ведёт процедуру -->
     <div class="col-span-12">
       <p class="field-hint">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.documents.mediator.select.hint") }}
       </p>
     </div>
@@ -14,10 +14,10 @@
         <div v-if="selectedMediator" class="mediator-card selected locked">
           <userAvatar :padding="0" :className="'w-12 h-12 text-base'" :user="selectedMediator" />
           <mediatorInfo :mediator="selectedMediator" />
-          <i class="pi pi-lock mediator-card-mark" aria-hidden="true"></i>
+          <i class="ph ph-lock-simple mediator-card-mark" aria-hidden="true"></i>
         </div>
         <p class="text-sm text-inactive mb-0 mt-2">
-          <i class="pi pi-lock mr-1" aria-hidden="true"></i>
+          <i class="ph ph-lock-simple mr-1" aria-hidden="true"></i>
           {{ $t("pages.documents.contract.locked.mediator") }}
         </p>
       </div>
@@ -40,7 +40,7 @@
       <!-- Поиск — когда медиаторов больше, чем помещается на экран без прокрутки -->
       <div v-if="mediators.length > SEARCH_THRESHOLD" class="col-span-12">
         <div class="form-group-border active">
-          <i class="pi pi-search" aria-hidden="true"></i>
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <input
             :id="`${uid}-search`"
             v-model="search"
@@ -57,7 +57,7 @@
       <div v-if="errorMessage" class="col-span-12">
         <alert :className="'danger'">
           <p :id="`${uid}-error`" class="mb-0" role="alert">
-            <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+            <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
             {{ errorMessage }}
           </p>
         </alert>
@@ -67,7 +67,7 @@
       <div v-else-if="selectedUnavailable" class="col-span-12">
         <alert :className="'light'">
           <p class="mb-0">
-            <i class="pi pi-exclamation-triangle mr-1 text-warning" aria-hidden="true"></i>
+            <i class="ph ph-warning mr-1 text-warning" aria-hidden="true"></i>
             {{ $t("pages.documents.mediator.select.unavailable") }}
           </p>
         </alert>
@@ -76,7 +76,7 @@
       <!-- Кто выбран — всегда над списком: выбранный может быть далеко внизу или скрыт поиском -->
       <div v-if="selectedMediator" class="col-span-12">
         <p class="mediator-selected" role="status">
-          <i class="pi pi-check-circle" aria-hidden="true"></i>
+          <i class="ph ph-check-circle" aria-hidden="true"></i>
           {{ $t("pages.documents.mediator.select.selected", { name: fullName(selectedMediator) }) }}
         </p>
       </div>
@@ -107,8 +107,8 @@
             <mediatorInfo :mediator="mediator" />
             <!-- Пустой кружок у всех — видно, что карточку можно выбрать -->
             <i
-              class="pi mediator-card-mark"
-              :class="mediator.user_id === docData.mediator_id ? 'pi-check-circle' : 'pi-circle'"
+              class="ph mediator-card-mark"
+              :class="mediator.user_id === docData.mediator_id ? 'ph-check-circle' : 'ph-circle'"
               aria-hidden="true"
             ></i>
           </label>
@@ -117,7 +117,7 @@
         <!-- Без поиска — порциями: медиаторов могут быть сотни. При поиске видны все совпадения -->
         <div v-if="hiddenCount > 0" class="flex flex-wrap items-center gap-3 mt-3">
           <button type="button" class="btn btn-light btn-sm" @click="showMore">
-            <i class="pi pi-angle-down"></i>
+            <i class="ph ph-caret-down"></i>
             {{ $t("pages.documents.mediator.select.show_more", { count: Math.min(hiddenCount, PAGE_SIZE) }) }}
           </button>
           <span class="text-sm text-inactive">
@@ -130,7 +130,7 @@
         <div v-else-if="mediators.length" class="flex flex-wrap items-center gap-3">
           <p class="text-inactive mb-0">{{ $t("nothing_was_found_for_your_query") }}</p>
           <button type="button" class="btn btn-sm btn-light" @click="search = ''">
-            <i class="pi pi-times"></i>
+            <i class="ph ph-x"></i>
             {{ $t("pages.documents.mediator.select.reset_search") }}
           </button>
         </div>

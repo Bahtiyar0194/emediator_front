@@ -8,7 +8,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border active">
-      <i class="pi pi-money-bill"></i>
+      <i class="ph ph-money"></i>
       <input v-model="amountOfDebt" v-digits-only placeholder=" " />
       <label :class="{ 'label-error': getError('amount_of_debt') }">
         {{
@@ -21,7 +21,7 @@
 
   <div class="col-span-12 lg:col-span-6">
     <div class="form-group-border select active label-active">
-      <i class="pi pi-file"></i>
+      <i class="ph ph-file-text"></i>
       <select v-model="docData.agreement_data.basis_for_issuing_loan">
         <option disabled :value="null">
           {{ $t("pages.documents.attributes.basis_for_issuing_loan.select") }}
@@ -52,7 +52,7 @@
     class="col-span-12"
   >
     <div class="form-group-border active">
-      <i class="pi pi-calendar"></i>
+      <i class="ph ph-calendar-blank"></i>
       <input
         v-model="docData.agreement_data.receipt_date"
         type="date"
@@ -76,7 +76,7 @@
     <div class="custom-grid">
       <div class="col-span-12 lg:col-span-6">
         <div class="form-group-border active">
-          <i class="pi pi-hashtag"></i>
+          <i class="ph ph-hash"></i>
           <input
             v-model="docData.agreement_data.contract_num"
             type="number"
@@ -95,7 +95,7 @@
 
       <div class="col-span-12 lg:col-span-6">
         <div class="form-group-border active">
-          <i class="pi pi-calendar"></i>
+          <i class="ph ph-calendar-blank"></i>
           <input
             v-model="docData.agreement_data.contract_date"
             type="date"
@@ -123,7 +123,7 @@
 
       <div class="col-span-12 lg:col-span-6">
         <div class="form-group-border active">
-          <i class="pi pi-calendar"></i>
+          <i class="ph ph-calendar-blank"></i>
           <input
             v-model="docData.agreement_data.repayment_start_date"
             type="date"
@@ -140,7 +140,7 @@
 
       <div class="col-span-12 lg:col-span-6">
         <div class="form-group-border active">
-          <i class="pi pi-calendar-clock"></i>
+          <i class="ph ph-calendar-dots"></i>
           <input
             v-model="docData.agreement_data.repayment_period"
             type="number"
@@ -162,7 +162,7 @@
 
       <div class="col-span-12 lg:col-span-4">
         <div class="form-group-border select active label-active">
-          <i class="pi pi-building-columns"></i>
+          <i class="ph ph-bank"></i>
           <select v-model="docData.agreement_data.bank_id">
             <option disabled :value="null">
               {{
@@ -188,7 +188,7 @@
 
       <div class="col-span-12 lg:col-span-4">
         <div class="form-group-border active">
-          <i class="pi pi-credit-card"></i>
+          <i class="ph ph-credit-card"></i>
           <input
             v-model="docData.agreement_data.iik"
             type="text"
@@ -206,7 +206,7 @@
 
       <div class="col-span-12 lg:col-span-4">
         <div class="form-group-border active">
-          <i class="pi pi-credit-card"></i>
+          <i class="ph ph-credit-card"></i>
           <input
             v-model="docData.agreement_data.bik"
             type="text"

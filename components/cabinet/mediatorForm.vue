@@ -4,16 +4,16 @@
 
     <div class="col-span-12 md:col-span-6">
       <formField v-bind="common" :id="`${uid}-phone`" field="phone" errorKey="phone" base="form.phone"
-        icon="pi pi-mobile" mask="+7 (###) ###-####" type="tel" inputmode="tel" autocomplete="tel" />
+        icon="ph ph-device-mobile" mask="+7 (###) ###-####" type="tel" inputmode="tel" autocomplete="tel" />
     </div>
     <div class="col-span-12 md:col-span-6">
       <formField v-bind="common" :id="`${uid}-email`" field="email" errorKey="email" base="pages.profile.form.email"
-        icon="pi pi-at" type="email" inputmode="email" autocomplete="email" />
+        icon="ph ph-at" type="email" inputmode="email" autocomplete="email" />
     </div>
 
     <div v-for="(level, index) in selections" :key="index" class="col-span-12 md:col-span-6">
       <div class="form-group-border select active label-active">
-        <i class="pi pi-map-marker" aria-hidden="true"></i>
+        <i class="ph ph-map-pin" aria-hidden="true"></i>
         <select :id="`${uid}-location-${index}`" v-model="level.selectedId" @change="onSelect(index)">
           <option disabled value="">{{ $t("form.select_a_point") }}</option>
           <option v-for="option in level.options" :key="option.location_id" :value="option.location_id">
@@ -33,17 +33,17 @@
 
     <div class="col-span-12">
       <formField v-bind="common" :id="`${uid}-short`" field="association_name_short" errorKey="association_name_short"
-        base="pages.documents.mediator.association_name_short" icon="pi pi-building-columns" />
+        base="pages.documents.mediator.association_name_short" icon="ph ph-bank" />
     </div>
     <div class="col-span-12">
       <formField v-bind="common" :id="`${uid}-full`" field="association_name_full" errorKey="association_name_full"
-        base="pages.documents.mediator.association_name_full" icon="pi pi-building-columns" />
+        base="pages.documents.mediator.association_name_full" icon="ph ph-bank" />
     </div>
     <div class="col-span-12">
       <formField v-bind="common" :id="`${uid}-registry`" field="registry_url" errorKey="registry_url"
-        base="pages.profile.form.registry_url" icon="pi pi-link" type="url" inputmode="url" />
+        base="pages.profile.form.registry_url" icon="ph ph-link" type="url" inputmode="url" />
       <p class="field-hint mt-1.5">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.profile.form.registry_hint") }}
       </p>
     </div>
@@ -52,17 +52,17 @@
 
     <div class="col-span-12 md:col-span-6">
       <formField v-bind="common" :id="`${uid}-cert-num`" field="cert_num" errorKey="cert_num"
-        base="pages.documents.mediator.cert_num" icon="pi pi-hashtag" />
+        base="pages.documents.mediator.cert_num" icon="ph ph-hash" />
     </div>
     <div class="col-span-12 md:col-span-6">
       <formField v-bind="common" :id="`${uid}-cert-date`" field="cert_date" errorKey="cert_date"
-        base="pages.documents.mediator.cert_date" icon="pi pi-calendar" type="date" />
+        base="pages.documents.mediator.cert_date" icon="ph ph-calendar-blank" type="date" />
     </div>
 
     <!-- Скан сертификата -->
     <div class="col-span-12">
       <div class="cabinet-file" :class="{ invalid: errors.certificate }">
-        <i class="pi pi-file text-xl" aria-hidden="true"></i>
+        <i class="ph ph-file-text text-xl" aria-hidden="true"></i>
         <div class="min-w-0 flex-1">
           <p class="mb-0 break-words">
             {{ file?.name || $t(hasCertificate ? "pages.profile.form.file_attached" : "pages.profile.form.file_none") }}
@@ -75,7 +75,7 @@
           {{ $t("pages.profile.form.file_view") }}
         </button>
         <button type="button" class="btn btn-sm btn-light" @click="fileInput?.click()">
-          <i class="pi pi-upload" aria-hidden="true"></i>
+          <i class="ph ph-upload-simple" aria-hidden="true"></i>
           {{ $t(file || hasCertificate ? "pages.profile.form.file_replace" : "pages.profile.form.file_choose") }}
         </button>
         <input ref="fileInput" type="file" accept="application/pdf,image/jpeg,image/png" class="hidden" tabindex="-1"
@@ -94,7 +94,7 @@
       <div class="flex flex-wrap gap-2">
         <label v-for="option in group.options" :key="option" class="cabinet-chip" :class="{ active: form[group.field].includes(option) }">
           <input v-model="form[group.field]" type="checkbox" class="sr-only" :value="option" />
-          <i class="pi" :class="form[group.field].includes(option) ? 'pi-check' : 'pi-plus'" aria-hidden="true"></i>
+          <i class="ph" :class="form[group.field].includes(option) ? 'ph-check' : 'ph-plus'" aria-hidden="true"></i>
           {{ $t(`pages.profile.${group.field}.${option}`) }}
         </label>
       </div>
@@ -102,12 +102,12 @@
 
     <div class="col-span-12 mt-2">
       <div class="form-group-border active">
-        <i class="pi pi-user" aria-hidden="true"></i>
+        <i class="ph ph-user" aria-hidden="true"></i>
         <textarea :id="`${uid}-about`" v-model="form.about" rows="4" maxlength="1000" placeholder=" "></textarea>
         <label :for="`${uid}-about`" :class="{ 'label-error': errors.about }">{{ $t("pages.profile.form.about") }}</label>
       </div>
       <p class="field-hint mt-1.5">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.profile.form.about_hint", { count: form.about.length }) }}
       </p>
     </div>
@@ -125,7 +125,7 @@
     <div class="col-span-12">
       <div class="btn-wrap">
         <button type="submit" class="btn btn-primary" :disabled="busy">
-          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-send'" aria-hidden="true"></i>
+          <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-paper-plane-tilt'" aria-hidden="true"></i>
           {{ $t("pages.profile.form.submit") }}
         </button>
         <button v-if="cancellable" type="button" class="btn btn-light" :disabled="busy" @click="$emit('cancel')">

@@ -16,10 +16,10 @@
             <span class="type-card-name">{{ selectedLeaf.name }}</span>
             <span class="type-card-hint">{{ typeHint(selectedLeaf) }}</span>
           </span>
-          <i class="pi pi-check-circle type-card-mark" aria-hidden="true"></i>
+          <i class="ph ph-check-circle type-card-mark" aria-hidden="true"></i>
         </div>
         <button type="button" class="btn btn-light btn-sm" @click="openTypeList">
-          <i class="pi pi-pencil"></i>
+          <i class="ph ph-pencil-simple"></i>
           {{ $t("pages.documents.agreement.type_change") }}
         </button>
       </div>
@@ -29,7 +29,7 @@
       <!-- Поиск — когда типов больше, чем удобно просматривать -->
       <div v-if="leaves.length > SEARCH_THRESHOLD" class="col-span-12">
         <div class="form-group-border active">
-          <i class="pi pi-search" aria-hidden="true"></i>
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <input
             :id="`${uid}-search`"
             ref="searchInput"
@@ -46,7 +46,7 @@
       <div v-if="typeError" class="col-span-12">
         <alert :className="'danger'">
           <p :id="`${uid}-error`" class="mb-0" role="alert">
-            <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+            <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
             {{ typeError }}
           </p>
         </alert>
@@ -55,7 +55,7 @@
       <!-- Смена типа при заполненной форме — сначала подтверждение -->
       <div v-if="pendingLeaf" class="col-span-12">
         <div class="undo-bar" role="alert">
-          <i class="pi pi-exclamation-triangle text-warning" aria-hidden="true"></i>
+          <i class="ph ph-warning text-warning" aria-hidden="true"></i>
           <span class="undo-bar-text">
             {{
               $t("pages.documents.agreement.type_change_confirm", {
@@ -103,14 +103,14 @@
               <span class="type-card-name">{{ leaf.name }}</span>
               <span class="type-card-hint">{{ typeHint(leaf) }}</span>
             </span>
-            <i class="pi pi-check-circle type-card-mark" aria-hidden="true"></i>
+            <i class="ph ph-check-circle type-card-mark" aria-hidden="true"></i>
           </label>
         </div>
 
         <div v-else class="flex flex-wrap items-center gap-3">
           <p class="text-inactive mb-0">{{ $t("nothing_was_found_for_your_query") }}</p>
           <button type="button" class="btn btn-sm btn-light" @click="search = ''">
-            <i class="pi pi-times"></i>
+            <i class="ph ph-x"></i>
             {{ $t("pages.documents.mediator.select.reset_search") }}
           </button>
         </div>
@@ -122,7 +122,7 @@
           class="btn btn-light btn-sm mt-3"
           @click="closeTypeList"
         >
-          <i class="pi pi-angle-up"></i>
+          <i class="ph ph-caret-up"></i>
           {{ $t("pages.documents.agreement.type_keep", { name: selectedLeaf.name }) }}
         </button>
       </div>
@@ -131,7 +131,7 @@
     <!-- Язык соглашения: на нём будут шапка, текст и подписи PDF -->
     <div class="col-span-12 lg:col-span-4">
       <div class="form-group-border select active label-active">
-        <i class="pi pi-language"></i>
+        <i class="ph ph-translate"></i>
         <select
           :id="`${uid}-lang`"
           :value="docData.agreement_lang"
@@ -148,7 +148,7 @@
 
     <div class="col-span-12 lg:col-span-8 lg:self-center">
       <p :id="`${uid}-lang-hint`" class="field-hint">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.documents.agreement.language_hint") }}
       </p>
     </div>
@@ -156,10 +156,10 @@
     <!-- Язык сменился и заменил текст соглашения — прежний можно вернуть -->
     <div v-if="undoState" class="col-span-12">
       <div class="undo-bar" role="status">
-        <i class="pi pi-replay text-corp" aria-hidden="true"></i>
+        <i class="ph ph-arrow-counter-clockwise text-corp" aria-hidden="true"></i>
         <span class="undo-bar-text">{{ undoState.message }}</span>
         <button type="button" class="btn btn-sm btn-outline-primary" @click="undoReplace">
-          <i class="pi pi-undo"></i>
+          <i class="ph ph-arrow-counter-clockwise"></i>
           {{ $t("pages.documents.contract.undo") }}
         </button>
         <button
@@ -169,7 +169,7 @@
           :title="$t('pages.documents.contract.dismiss')"
           @click="undoState = null"
         >
-          <i class="pi pi-times"></i>
+          <i class="ph ph-x"></i>
         </button>
       </div>
     </div>
@@ -371,15 +371,15 @@ const filteredLeaves = computed(() => {
 });
 
 const TYPE_ICONS = {
-  arbitary: "pi pi-pencil",
-  custom: "pi pi-bookmark",
-  debtRepayment: "pi pi-wallet",
-  alimonyPayments: "pi pi-users",
-  rentCar: "pi pi-car",
-  determiningPlace: "pi pi-home",
+  arbitary: "ph ph-pencil-simple",
+  custom: "ph ph-bookmark-simple",
+  debtRepayment: "ph ph-wallet",
+  alimonyPayments: "ph ph-users",
+  rentCar: "ph ph-car",
+  determiningPlace: "ph ph-house",
 };
 
-const typeIcon = (leaf) => TYPE_ICONS[leaf.component] || "pi pi-file";
+const typeIcon = (leaf) => TYPE_ICONS[leaf.component] || "ph ph-file-text";
 
 // Подпись карточки: раздел права для готовых форм, пояснение — для своего текста
 const typeHint = (leaf) => {

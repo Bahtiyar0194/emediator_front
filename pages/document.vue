@@ -31,13 +31,13 @@
           <div v-if="state === 'error'" class="flex flex-col gap-4">
             <alert :className="'danger'">
               <p class="mb-0" role="alert">
-                <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+                <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
                 {{ $t("pages.documents.view.load_error") }}
               </p>
             </alert>
             <div>
               <button type="button" class="btn btn-primary" @click="loadDocument()">
-                <i class="pi pi-refresh"></i>
+                <i class="ph ph-arrows-clockwise"></i>
                 {{ $t("pages.auth.sign.retry") }}
               </button>
             </div>
@@ -47,22 +47,22 @@
           <div v-else-if="state === 'denied'" class="flex flex-col gap-4">
             <alert :className="'danger'">
               <p class="mb-0" role="alert">
-                <i class="pi pi-lock mr-1" aria-hidden="true"></i>
+                <i class="ph ph-lock-simple mr-1" aria-hidden="true"></i>
                 {{ $t("pages.documents.view.access_denied") }}
               </p>
             </alert>
             <!-- Кто вошёл — частая причина отказа: вошли не тем ключом -->
             <p v-if="authUserName" class="mb-0 text-sm text-inactive">
-              <i class="pi pi-user mr-1" aria-hidden="true"></i>
+              <i class="ph ph-user mr-1" aria-hidden="true"></i>
               {{ $t("pages.documents.view.logged_in_as", { name: authUserName }) }}
             </p>
             <div class="flex flex-wrap gap-2">
               <nuxt-link to="/dashboard" class="btn btn-primary">
-                <i class="pi pi-home"></i>
+                <i class="ph ph-house"></i>
                 {{ $t("pages.documents.view.to_dashboard") }}
               </nuxt-link>
               <button type="button" class="btn btn-light" @click="loginAsOther">
-                <i class="pi pi-sign-in"></i>
+                <i class="ph ph-sign-in"></i>
                 {{ $t("pages.documents.view.other_account") }}
               </button>
             </div>
@@ -72,7 +72,7 @@
             <div class="flex flex-col gap-3 items-center text-center">
               <p class="mb-0">{{ $t("pages.documents.view.description") }}</p>
               <nuxt-link class="btn btn-primary" :to="authLink">
-                <i class="pi pi-sign-in"></i>
+                <i class="ph ph-sign-in"></i>
                 {{ $t("pages.auth.title") }}
               </nuxt-link>
             </div>
@@ -84,7 +84,7 @@
             <!-- Проверка по телефону заблокирована после 10 неверных попыток -->
             <alert v-if="phoneLocked" :className="'danger'">
               <p class="mb-0" role="alert">
-                <i class="pi pi-lock mr-1" aria-hidden="true"></i>
+                <i class="ph ph-lock-simple mr-1" aria-hidden="true"></i>
                 {{ $t("pages.documents.view.locked") }}
               </p>
             </alert>
@@ -110,7 +110,7 @@
               />
 
               <p v-if="phoneError" :id="`${uid}-error`" class="sign-consent-error justify-center text-center mt-0" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <i class="ph ph-warning-circle" aria-hidden="true"></i>
                 {{ phoneError }}
               </p>
 
@@ -139,13 +139,13 @@
                   class="sign-consent-error"
                   role="alert"
                 >
-                  <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                  <i class="ph ph-warning-circle" aria-hidden="true"></i>
                   {{ $t("pages.auth.sign.consent_required") }}
                 </p>
               </div>
 
               <button type="submit" class="btn btn-primary w-full justify-center" :disabled="checking">
-                <i class="pi" :class="checking ? 'pi-spin pi-spinner' : 'pi-file'"></i>
+                <i class="ph" :class="checking ? 'ph-spin ph-spinner-gap' : 'ph-file-text'"></i>
                 {{ $t("pages.documents.view.open") }}
               </button>
             </form>
@@ -160,7 +160,7 @@
     <header class="doc-header">
       <div class="doc-header-main">
         <nuxt-link v-if="authUser" to="/dashboard" class="doc-back">
-          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+          <i class="ph ph-arrow-left" aria-hidden="true"></i>
           {{ $t("pages.documents.view.to_dashboard") }}
         </nuxt-link>
         <span v-else class="auth-brand-name">
@@ -175,7 +175,7 @@
           <span v-if="createdDate">{{ $t("pages.documents.view.created_at", { date: createdDate }) }}</span>
           <span aria-hidden="true">·</span>
           <span class="doc-meta-progress" :class="{ done: signedCount === doc.parties.length }">
-            <i class="pi" :class="signedCount === doc.parties.length ? 'pi-check-circle' : 'pi-clock'" aria-hidden="true"></i>
+            <i class="ph" :class="signedCount === doc.parties.length ? 'ph-check-circle' : 'ph-clock'" aria-hidden="true"></i>
             {{ $t("pages.documents.signed_progress", { signed: signedCount, total: doc.parties.length }) }}
           </span>
         </p>
@@ -188,12 +188,12 @@
           class="btn btn-primary"
           @click="downloadPdf"
         >
-          <i class="pi pi-download"></i>
+          <i class="ph ph-download-simple"></i>
           {{ $t("download_pdf") }}
         </button>
         <!-- Участнику, открывшему документ по телефону, — вход в кабинет -->
         <nuxt-link v-if="!authUser" :to="authLink" class="btn btn-light">
-          <i class="pi pi-sign-in"></i>
+          <i class="ph ph-sign-in"></i>
           {{ $t("pages.documents.view.login") }}
         </nuxt-link>
         <selectLocale />
@@ -202,7 +202,7 @@
 
     <!-- Подписан всеми — прямо говорим, что документ подлинный и подписи зарегистрированы -->
     <div v-if="allSigned" class="doc-verified" role="status">
-      <i class="pi pi-verified" aria-hidden="true"></i>
+      <i class="ph ph-seal-check" aria-hidden="true"></i>
       <div class="min-w-0">
         <p class="doc-verified-title">{{ $t("pages.documents.view.verified_title") }}</p>
         <p class="doc-verified-text">
@@ -216,7 +216,7 @@
         <div class="card relative">
           <!-- Подписанного PDF ещё нет -->
           <div v-if="!doc.signed_file" class="doc-notice">
-            <i class="pi pi-clock" aria-hidden="true"></i>
+            <i class="ph ph-clock" aria-hidden="true"></i>
             <p class="mb-0">{{ $t("pages.documents.view.not_signed") }}</p>
             <!-- Кого ждём — на телефоне карточки подписантов ниже экрана -->
             <p v-if="waitingNames" class="mb-0 text-sm">
@@ -225,10 +225,10 @@
           </div>
 
           <div v-else-if="pdfError" class="doc-notice">
-            <i class="pi pi-exclamation-circle text-danger" aria-hidden="true"></i>
+            <i class="ph ph-warning-circle text-danger" aria-hidden="true"></i>
             <p class="mb-0">{{ pdfError }}</p>
             <button type="button" class="btn btn-light btn-sm" @click="loadPdf">
-              <i class="pi pi-refresh"></i>
+              <i class="ph ph-arrows-clockwise"></i>
               {{ $t("pages.auth.sign.retry") }}
             </button>
           </div>

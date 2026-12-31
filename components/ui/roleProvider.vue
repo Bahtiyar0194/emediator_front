@@ -2,7 +2,7 @@
     <slot v-if="hasRole" />
     <div v-else-if="!hasRole && props.redirect" class="col-span-12">
         <div class="content-center">
-            <i class="pi pi-lock text-6xl mb-2 text-corp"></i>
+            <i class="ph-duotone ph-lock-simple text-6xl mb-2 text-corp"></i>
             <div class="text-center">
                 <h4 class="mb-2">{{ $t("errors.page_is_not_available") }}</h4>
                 <NuxtLink class="text-corp" to="/dashboard">{{ $t("pages.dashboard.go_to_dashboard") }}</NuxtLink>

@@ -12,7 +12,7 @@
       <div v-if="!teaser && mediators.length" class="catalog-filters">
         <label class="catalog-filter">
           <span class="sr-only">{{ $t("landing.catalog.filter_language") }}</span>
-          <i class="bi bi-translate" aria-hidden="true"></i>
+          <i class="ph ph-translate" aria-hidden="true"></i>
           <select v-model="filters.language">
             <option value="">{{ $t("landing.catalog.all_languages") }}</option>
             <option v-for="code in languages" :key="code" :value="code">{{ $t(`pages.profile.languages.${code}`) }}</option>
@@ -20,7 +20,7 @@
         </label>
         <label class="catalog-filter">
           <span class="sr-only">{{ $t("landing.catalog.filter_category") }}</span>
-          <i class="bi bi-briefcase" aria-hidden="true"></i>
+          <i class="ph ph-briefcase" aria-hidden="true"></i>
           <select v-model="filters.category">
             <option value="">{{ $t("landing.catalog.all_categories") }}</option>
             <option v-for="code in categories" :key="code" :value="code">{{ $t(`pages.profile.specializations.${code}`) }}</option>
@@ -38,19 +38,19 @@
             <!-- Надписи идут друг за другом, как текст, и переносятся, когда не помещаются -->
             <p class="catalog-meta-row">
               <span>
-                <i class="bi bi-people" aria-hidden="true"></i>
+                <i class="ph ph-users" aria-hidden="true"></i>
                 {{ m.association_name_short }}
               </span>
               <span v-if="m.city">
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <i class="ph ph-map-pin" aria-hidden="true"></i>
                 {{ m.city }}
               </span>
               <span>
-                <i class="bi bi-translate" aria-hidden="true"></i>
+                <i class="ph ph-translate" aria-hidden="true"></i>
                 {{ languageNames(m) }}
               </span>
               <span>
-                <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+                <i class="ph ph-seal-check" aria-hidden="true"></i>
                 {{ $t("landing.catalog.mediations", { count: m.mediations }) }}
               </span>
             </p>
@@ -81,7 +81,7 @@
       <div v-if="teaser" class="flex justify-center mt-8">
         <nuxt-link to="/mediators" class="btn btn-primary" @click="reachGoal('catalog_all')">
           {{ $t("landing.catalog.all", { count: mediators.length }) }}
-          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <i class="ph ph-arrow-right" aria-hidden="true"></i>
         </nuxt-link>
       </div>
       <div v-else-if="filtered.length > limit" class="flex justify-center mt-8">
@@ -91,7 +91,7 @@
       </div>
 
       <p v-if="!teaser" class="landing-areas-note">
-        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("landing.catalog.note") }}
       </p>
     </div>
@@ -108,11 +108,11 @@
             <div class="min-w-0">
               <p class="catalog-meta">{{ current.association_name_full }}</p>
               <p v-if="current.city" class="catalog-meta">
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <i class="ph ph-map-pin" aria-hidden="true"></i>
                 {{ current.city }}
               </p>
               <p class="catalog-meta">
-                <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+                <i class="ph ph-seal-check" aria-hidden="true"></i>
                 {{ $t("landing.catalog.mediations", { count: current.mediations }) }}
               </p>
             </div>
@@ -125,7 +125,7 @@
                 {{ $t("landing.catalog.cert_value", { num: current.cert_num, date: formatDateOnly(current.cert_date) }) }}
                 <a v-if="registryLink" :href="registryLink" target="_blank" rel="noopener noreferrer nofollow" class="catalog-link">
                   {{ $t("landing.catalog.registry") }}
-                  <i class="pi pi-external-link text-xs" aria-hidden="true"></i>
+                  <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
                 </a>
               </dd>
             </div>
@@ -147,14 +147,14 @@
           <div class="btn-wrap mt-5">
             <template v-if="phone">
               <a :href="`tel:+${phone.digits}`" class="btn btn-primary" @click="reachGoal('catalog_call')">
-                <i class="bi bi-telephone" aria-hidden="true"></i> {{ phone.phone }}
+                <i class="ph ph-phone" aria-hidden="true"></i> {{ phone.phone }}
               </a>
               <a :href="`https://wa.me/${phone.digits}`" target="_blank" rel="noopener" class="btn btn-success" @click="reachGoal('catalog_whatsapp')">
-                <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp
+                <i class="ph ph-whatsapp-logo" aria-hidden="true"></i> WhatsApp
               </a>
             </template>
             <button v-else type="button" class="btn btn-primary" :disabled="phoneLoading" @click="showPhone">
-              <i class="bi" :class="phoneLoading ? 'bi-arrow-repeat catalog-spin' : 'bi-telephone'" aria-hidden="true"></i>
+              <i class="ph" :class="phoneLoading ? 'ph-arrows-clockwise catalog-spin' : 'ph-phone'" aria-hidden="true"></i>
               {{ $t("landing.catalog.show_phone") }}
             </button>
           </div>

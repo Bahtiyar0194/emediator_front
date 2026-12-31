@@ -20,7 +20,7 @@
             :aria-controls="`orders-panel-${item}`"
             @click="switchSection(item)"
           >
-            <i class="pi" :class="item === 'orders' ? 'pi-receipt' : 'pi-box'" aria-hidden="true"></i>
+            <i class="ph" :class="item === 'orders' ? 'ph-receipt' : 'ph-package'" aria-hidden="true"></i>
             {{ $t(`pages.orders.sections.${item}`) }}
             <span v-if="item === 'orders' && pendingOrders > 0" class="badge badge-sm badge-primary">{{ pendingOrders }}</span>
           </button>
@@ -62,13 +62,13 @@
 
             <!-- Поиск: ФИО медиатора или номер заказа -->
             <div class="form-group-border active flex-1 min-w-[14rem]">
-              <i class="pi pi-search" aria-hidden="true"></i>
+              <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
               <input id="orders-search" v-model.trim="search" type="search" autocomplete="off" placeholder=" " />
               <label for="orders-search">{{ $t("pages.orders.search") }}</label>
             </div>
 
             <span v-if="loading && orders" class="report-updating" role="status">
-              <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+              <i class="ph ph-spin ph-spinner-gap" aria-hidden="true"></i>
               {{ $t("pages.reports.updating") }}
             </span>
           </div>
@@ -85,7 +85,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <p class="mb-0" role="alert"><b>{{ $t("pages.orders.load_error") }}</b></p>
               <button type="button" class="btn btn-sm btn-light" @click="load">
-                <i class="pi pi-refresh"></i>
+                <i class="ph ph-arrows-clockwise"></i>
                 {{ $t("pages.auth.sign.retry") }}
               </button>
             </div>
@@ -113,7 +113,7 @@
                   <span class="orders-status" :class="order.status">{{ $t(`pages.orders.status.${order.status}`) }}</span>
                   <!-- Сколько заказ ждёт: старые не теряются среди новых -->
                   <span v-if="order.status === 'pending'" class="orders-age" :class="{ stale: ageHours(order) >= 24 }">
-                    <i class="pi pi-clock" aria-hidden="true"></i>
+                    <i class="ph ph-clock" aria-hidden="true"></i>
                     {{ ageText(order) }}
                   </span>
                 </div>
@@ -140,13 +140,13 @@
                 <!-- Связаться с медиатором -->
                 <p v-if="order.phone || order.email" class="orders-contacts">
                   <a v-if="order.phone" :href="`tel:+${phoneDigits(order.phone)}`">
-                    <i class="pi pi-phone" aria-hidden="true"></i>{{ formatPhone(order.phone) }}
+                    <i class="ph ph-phone" aria-hidden="true"></i>{{ formatPhone(order.phone) }}
                   </a>
                   <a v-if="order.phone" :href="`https://wa.me/${phoneDigits(order.phone)}`" target="_blank" rel="noopener">
-                    <i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp
+                    <i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp
                   </a>
                   <a v-if="order.email" :href="`mailto:${order.email}`">
-                    <i class="pi pi-envelope" aria-hidden="true"></i>{{ order.email }}
+                    <i class="ph ph-envelope-simple" aria-hidden="true"></i>{{ order.email }}
                   </a>
                 </p>
               </div>
@@ -156,7 +156,7 @@
                   {{ $t("pages.orders.cancel") }}
                 </button>
                 <button type="button" class="btn btn-sm btn-success" @click="approveTarget = order">
-                  <i class="pi pi-check"></i>
+                  <i class="ph ph-check"></i>
                   {{ $t("pages.orders.approve") }}
                 </button>
               </div>
@@ -197,7 +197,7 @@
           {{ $t("pages.orders.not_yet") }}
         </button>
         <button type="button" class="btn btn-success" :disabled="busy" @click="approve">
-          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+          <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-check'"></i>
           {{ $t("pages.orders.approve_do", { count: approveTarget.signatures }) }}
         </button>
       </div>
@@ -219,7 +219,7 @@
       <form @submit.prevent="cancel">
         <p class="text-sm text-inactive">{{ $t("pages.orders.cancel_text") }}</p>
         <div class="form-group-border active mb-4">
-          <i class="pi pi-comment" aria-hidden="true"></i>
+          <i class="ph ph-chat-circle-text" aria-hidden="true"></i>
           <input id="orders-cancel-reason" v-model.trim="cancelReason" type="text" maxlength="255" placeholder=" " />
           <label for="orders-cancel-reason">{{ $t("pages.orders.cancel_reason") }}</label>
         </div>
@@ -228,7 +228,7 @@
             {{ $t("pages.orders.keep") }}
           </button>
           <button type="submit" class="btn btn-danger" :disabled="busy">
-            <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-times'"></i>
+            <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-x'"></i>
             {{ $t("pages.orders.cancel_do") }}
           </button>
         </div>

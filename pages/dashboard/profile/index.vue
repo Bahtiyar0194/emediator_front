@@ -18,7 +18,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="mb-0" role="alert"><b>{{ $t("pages.profile.load_error") }}</b></p>
             <button type="button" class="btn btn-sm btn-light" @click="load">
-              <i class="pi pi-refresh"></i>
+              <i class="ph ph-arrows-clockwise"></i>
               {{ $t("pages.auth.sign.retry") }}
             </button>
           </div>
@@ -44,7 +44,7 @@
           <!-- ===== Состояние заявки ===== -->
           <div v-if="status === 'pending'" class="cabinet-status" role="status">
             <p class="mb-1">
-              <i class="pi pi-clock mr-1" aria-hidden="true"></i>
+              <i class="ph ph-clock mr-1" aria-hidden="true"></i>
               <b>{{ $t(mediator ? "pages.profile.status.pending_change" : "pages.profile.status.pending") }}</b>
             </p>
             <p class="mb-0 text-sm">
@@ -54,7 +54,7 @@
           </div>
           <div v-else-if="status === 'signing'" class="cabinet-status" role="status">
             <p class="mb-1">
-              <i class="pi pi-check mr-1" aria-hidden="true"></i>
+              <i class="ph ph-check mr-1" aria-hidden="true"></i>
               <b>{{ $t("pages.profile.status.signing") }}</b>
             </p>
             <p class="mb-0 text-sm">{{ $t("pages.profile.status.signing_text") }}</p>
@@ -116,15 +116,15 @@
 
             <div class="btn-wrap mt-4">
               <button v-if="status === 'pending' || status === 'signing'" type="button" class="btn btn-light" @click="withdrawVisible = true">
-                <i class="pi pi-undo" aria-hidden="true"></i>
+                <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>
                 {{ $t("pages.profile.withdraw.button") }}
               </button>
               <button v-else type="button" class="btn btn-primary" @click="editing = true">
-                <i class="pi pi-pencil" aria-hidden="true"></i>
+                <i class="ph ph-pencil-simple" aria-hidden="true"></i>
                 {{ $t(mediator ? "pages.profile.mediator.change" : status === "rejected" ? "pages.profile.become.again" : "pages.profile.become.button") }}
               </button>
               <button v-if="profile.has_certificate" type="button" class="btn btn-light" @click="viewCertificate">
-                <i class="pi pi-file" aria-hidden="true"></i>
+                <i class="ph ph-file-text" aria-hidden="true"></i>
                 {{ $t("pages.profile.form.file_view") }}
               </button>
             </div>
@@ -183,7 +183,7 @@
           {{ $t("pages.profile.quit.keep") }}
         </button>
         <button type="button" class="btn btn-danger" :disabled="busy || !quitConfirmed" @click="quit">
-          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-sign-out'"></i>
+          <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-sign-out'"></i>
           {{ $t("pages.profile.quit.submit") }}
         </button>
       </div>
@@ -208,7 +208,7 @@
           {{ $t("pages.profile.withdraw.keep") }}
         </button>
         <button type="button" class="btn btn-danger" :disabled="busy" @click="withdraw">
-          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-undo'"></i>
+          <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-arrow-counter-clockwise'"></i>
           {{ $t("pages.profile.withdraw.button") }}
         </button>
       </div>

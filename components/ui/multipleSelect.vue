@@ -27,7 +27,7 @@
       class="clear mr-5 -mt-1"
       :aria-label="$t('clear')"
     >
-      <i class="pi pi-times text-xs text-danger"></i>
+      <i class="ph ph-x text-xs text-danger"></i>
     </button>
 
     <div
@@ -39,7 +39,7 @@
       :aria-labelledby="labelId"
     >
       <div class="form-group-border mt-4 active label-active w-full">
-        <i class="pi pi-search"></i>
+        <i class="ph ph-magnifying-glass"></i>
         <input
           ref="searchInput"
           v-model="searchTerm"
@@ -58,7 +58,7 @@
           class="clear -mt-1"
           :aria-label="$t('clear')"
         >
-          <i class="pi pi-times text-xs text-danger"></i>
+          <i class="ph ph-x text-xs text-danger"></i>
         </button>
       </div>
 

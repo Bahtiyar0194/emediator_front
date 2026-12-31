@@ -4,7 +4,7 @@
       <div class="col-span-12">
         <div class="btn-wrap">
           <button @click="showHideUserSearchFilter" class="btn btn-light">
-            <i class="pi pi-search"></i>
+            <i class="ph ph-magnifying-glass"></i>
             {{
               searchFilter === true
                 ? $t("hide_search_filter")
@@ -25,7 +25,7 @@
               <div class="custom-grid">
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-user"></i>
+                    <i class="ph ph-user"></i>
                     <input
                       type="text"
                       name="user"
@@ -41,7 +41,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-hashtag"></i>
+                    <i class="ph ph-hash"></i>
                     <input
                       type="number"
                       name="iin"
@@ -54,7 +54,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-at"></i>
+                    <i class="ph ph-at"></i>
                     <input
                       type="text"
                       name="email"
@@ -67,7 +67,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-mobile"></i>
+                    <i class="ph ph-device-mobile"></i>
                     <input
                       v-mask="'+7 (###) ###-####'"
                       name="phone"
@@ -81,7 +81,7 @@
                 <div class="col-span-12">
                   <multipleSelect
                     :className="'form-group-border select active label-active'"
-                    :icon="'pi pi-hourglass'"
+                    :icon="'ph ph-hourglass'"
                     :label="$t('pages.users.user_status')"
                     :items="attributes.user_statuses"
                     :optionName="'statuses[]'"
@@ -94,7 +94,7 @@
                 <div class="col-span-12">
                   <multipleSelect
                     :className="'form-group-border select active label-active'"
-                    :icon="'pi pi-id-card'"
+                    :icon="'ph ph-identification-card'"
                     :label="$t('pages.users.user_role')"
                     :items="attributes.user_roles"
                     :optionName="'roles[]'"
@@ -107,7 +107,7 @@
                 <!-- Кто из медиаторов не подписал договор присоединения -->
                 <div v-if="attributes.joining_contract" class="col-span-12">
                   <div class="form-group-border select active label-active">
-                    <i class="pi pi-file-edit"></i>
+                    <i class="ph ph-pencil-line"></i>
                     <select id="filter-joining-contract" name="joining_contract" @change="debounceUsers">
                       <option value="">{{ $t("pages.users.contract.any") }}</option>
                       <option value="unsigned">{{ $t("pages.users.contract.unsigned") }}</option>
@@ -119,7 +119,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-calendar"></i>
+                    <i class="ph ph-calendar-blank"></i>
                     <input
                       type="date"
                       name="created_at_from"
@@ -132,7 +132,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-calendar"></i>
+                    <i class="ph ph-calendar-blank"></i>
                     <input
                       type="date"
                       name="created_at_to"
@@ -149,7 +149,7 @@
                       type="submit"
                       class="btn btn-sm btn-outline-primary"
                     >
-                      <i class="pi pi-undo"></i>
+                      <i class="ph ph-arrow-counter-clockwise"></i>
                       {{ $t("reset_search_filter") }}
                     </button>
                   </div>
@@ -265,7 +265,7 @@
                 :key="role.role_type_id"
                 class="badge badge-light"
               >
-                <i class="pi pi-user mr-0.5 -mt-1"></i>
+                <i class="ph ph-user mr-0.5 -mt-1"></i>
                 {{ role.user_role_type_name }}
               </div>
             </div>
@@ -285,7 +285,7 @@
             <!-- Обычный администратор карточки только смотрит (сервер проверяет то же самое) -->
             <roleProvider :roles="[1, 5]">
               <button @click="getEditUser" class="btn btn-outline-primary">
-                <i class="pi pi-user-edit"></i>
+                <i class="ph ph-user-gear"></i>
                 {{ $t("edit") }}
               </button>
             </roleProvider>
@@ -313,7 +313,7 @@
             :class="mediatorIsSelected ? 'lg:col-span-6' : ''"
           >
             <div class="form-group-border active">
-              <i class="pi pi-user"></i>
+              <i class="ph ph-user"></i>
               <input
                 autoComplete="edit-first-name"
                 v-model="user.first_name"
@@ -334,7 +334,7 @@
             :class="mediatorIsSelected ? 'lg:col-span-6' : ''"
           >
             <div class="form-group-border active">
-              <i class="pi pi-user"></i>
+              <i class="ph ph-user"></i>
               <input
                 autoComplete="edit-last-name"
                 v-model="user.last_name"
@@ -358,7 +358,7 @@
             :class="getSelectionColumnClass(locationSelections.length)"
           >
             <div class="form-group-border select active label-active">
-              <i class="pi pi-map-marker"></i>
+              <i class="ph ph-map-pin"></i>
 
               <select
                 v-model="level.selectedId"
@@ -398,7 +398,7 @@
             class="col-span-12"
           >
             <div class="form-group-border active">
-              <i class="pi pi-map-marker"></i>
+              <i class="ph ph-map-pin"></i>
               <input v-model="user.data.location.village" placeholder=" " />
               <label
                 :class="{
@@ -419,7 +419,7 @@
             :class="mediatorIsSelected ? 'lg:col-span-6' : ''"
           >
             <div class="form-group-border active">
-              <i class="pi pi-at"></i>
+              <i class="ph ph-at"></i>
               <input
                 autoComplete="new-email"
                 v-model="user.data.email"
@@ -441,7 +441,7 @@
             :class="mediatorIsSelected ? 'lg:col-span-6' : ''"
           >
             <div class="form-group-border active">
-              <i class="pi pi-mobile"></i>
+              <i class="ph ph-device-mobile"></i>
               <input
                 autoComplete="new-phone"
                 v-model="user.data.phone"
@@ -464,7 +464,7 @@
             </div>
             <div class="col-span-12">
               <div class="form-group-border active">
-                <i class="pi pi-building-columns"></i>
+                <i class="ph ph-bank"></i>
                 <input
                   autoComplete="new-association-name-short"
                   v-model="user.mediator.association_name_short"
@@ -491,7 +491,7 @@
 
             <div class="col-span-12">
               <div class="form-group-border active">
-                <i class="pi pi-building-columns"></i>
+                <i class="ph ph-bank"></i>
                 <input
                   autoComplete="new-association-name-full"
                   v-model="user.mediator.association_name_full"
@@ -518,7 +518,7 @@
 
             <div class="col-span-12 lg:col-span-6">
               <div class="form-group-border active">
-                <i class="pi pi-hashtag"></i>
+                <i class="ph ph-hash"></i>
                 <input
                   autoComplete="new-cert_num"
                   v-model="user.mediator.cert_num"
@@ -537,7 +537,7 @@
 
             <div class="col-span-12 lg:col-span-6">
               <div class="form-group-border active">
-                <i class="pi pi-calendar-clock"></i>
+                <i class="ph ph-calendar-dots"></i>
                 <input
                   autoComplete="new-cert_date"
                   v-model="user.mediator.cert_date"
@@ -590,7 +590,7 @@
         </div>
 
         <button class="btn btn-primary mt-4" type="submit">
-          <i class="pi pi-check"></i>
+          <i class="ph ph-check"></i>
           {{ $t("continue") }}
         </button>
       </form>

@@ -10,12 +10,12 @@
     @click="openModal()"
   >
     <span class="sig-chip-icon" aria-hidden="true">
-      <i class="pi" :class="state === 'empty' ? 'pi-exclamation-circle' : 'pi-pen-to-square'"></i>
+      <i class="ph" :class="state === 'empty' ? 'ph-warning-circle' : 'ph-note-pencil'"></i>
     </span>
     <span class="sig-chip-count">{{ balance }}</span>
     <span class="sig-chip-label">{{ label }}</span>
     <span v-if="billing.starter_only && balance > 0" class="sig-chip-gift" aria-hidden="true">
-      <i class="pi pi-gift"></i>
+      <i class="ph ph-gift"></i>
     </span>
   </button>
 </template>

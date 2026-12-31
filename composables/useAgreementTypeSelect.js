@@ -49,7 +49,7 @@ export function useAgreementTypeSelect({
         name: "TypeFormLoading",
         render: () =>
             h("div", { class: "col-span-12 type-form-state", role: "status", "aria-busy": "true" }, [
-                h("i", { class: "pi pi-spin pi-spinner", "aria-hidden": "true" }),
+                h("i", { class: "ph ph-spin ph-spinner-gap", "aria-hidden": "true" }),
                 h("span", t("pages.documents.agreement.type_form.loading")),
             ]),
     };
@@ -61,12 +61,12 @@ export function useAgreementTypeSelect({
             name: "TypeFormError",
             render: () =>
                 h("div", { class: "col-span-12 type-form-state error", role: "alert" }, [
-                    h("i", { class: "pi pi-exclamation-circle", "aria-hidden": "true" }),
+                    h("i", { class: "ph ph-warning-circle", "aria-hidden": "true" }),
                     h("span", t("pages.documents.agreement.type_form.error")),
                     h(
                         "button",
                         { type: "button", class: "btn btn-sm btn-light", onClick: () => openComponent(componentName) },
-                        [h("i", { class: "pi pi-refresh" }), " ", t("pages.auth.sign.retry")],
+                        [h("i", { class: "ph ph-arrows-clockwise" }), " ", t("pages.auth.sign.retry")],
                     ),
                 ]),
         };

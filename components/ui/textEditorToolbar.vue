@@ -83,7 +83,7 @@
       <dropdownMenu :dropdownArrow="false" position="left">
         <template #btn_content>
           <button type="button" class="btn btn-light btn-sm whitespace-nowrap">
-            <i class="pi pi-table"></i>
+            <i class="ph ph-table"></i>
             {{ inTable ? $t("table.work") : $t("table.title") }}
           </button>
         </template>
@@ -92,45 +92,45 @@
           <template v-if="inTable">
             <li>
               <button type="button" @click="run((c) => c.addColumnAfter())">
-                <i class="pi pi-bars rotate-90"></i>
+                <i class="ph ph-list rotate-90"></i>
                 {{ $t("table.columns.add") }}
               </button>
             </li>
             <li>
               <button type="button" @click="run((c) => c.addRowAfter())">
-                <i class="pi pi-bars"></i>
+                <i class="ph ph-list"></i>
                 {{ $t("table.rows.add") }}
               </button>
             </li>
             <li>
               <button type="button" @click="run((c) => c.mergeCells())">
-                <i class="pi pi-window-maximize"></i>
+                <i class="ph ph-arrows-out"></i>
                 {{ $t("table.merge") }}
               </button>
             </li>
             <!-- Удалить лишнее, не удаляя всю таблицу -->
             <li>
               <button type="button" class="!text-red-500" @click="run((c) => c.deleteColumn())">
-                <i class="pi pi-minus"></i>
+                <i class="ph ph-minus"></i>
                 {{ $t("table.columns.delete") }}
               </button>
             </li>
             <li>
               <button type="button" class="!text-red-500" @click="run((c) => c.deleteRow())">
-                <i class="pi pi-minus"></i>
+                <i class="ph ph-minus"></i>
                 {{ $t("table.rows.delete") }}
               </button>
             </li>
             <li>
               <button type="button" class="!text-red-500" @click="openDeleteTableModal()">
-                <i class="pi pi-trash"></i>
+                <i class="ph ph-trash"></i>
                 {{ $t("table.delete.title") }}
               </button>
             </li>
           </template>
           <li v-else>
             <button type="button" @click="openTableModal()">
-              <i class="pi pi-plus"></i>
+              <i class="ph ph-plus"></i>
               {{ $t("table.add") }}
             </button>
           </li>
@@ -224,30 +224,30 @@ const run = (command) => {
 const inTable = computed(() => isActive("table"));
 
 const historyButtons = computed(() => [
-  { key: "undo", icon: "bi bi-arrow-counterclockwise", label: t("text.undo"), enabled: can("undo"), run: () => run((c) => c.undo()) },
-  { key: "redo", icon: "bi bi-arrow-clockwise", label: t("text.redo"), enabled: can("redo"), run: () => run((c) => c.redo()) },
+  { key: "undo", icon: "ph ph-arrow-counter-clockwise", label: t("text.undo"), enabled: can("undo"), run: () => run((c) => c.undo()) },
+  { key: "redo", icon: "ph ph-arrow-clockwise", label: t("text.redo"), enabled: can("redo"), run: () => run((c) => c.redo()) },
 ]);
 
 const markButtons = computed(() => [
-  { key: "bold", icon: "bi bi-type-bold", label: t("text.bold"), active: isActive("bold"), run: () => run((c) => c.toggleBold()) },
-  { key: "italic", icon: "bi bi-type-italic", label: t("text.italic"), active: isActive("italic"), run: () => run((c) => c.toggleItalic()) },
-  { key: "underline", icon: "bi bi-type-underline", label: t("text.underline"), active: isActive("underline"), run: () => run((c) => c.toggleUnderline()) },
-  { key: "strike", icon: "bi bi-type-strikethrough", label: t("text.strikethrough"), active: isActive("strike"), run: () => run((c) => c.toggleStrike()) },
+  { key: "bold", icon: "ph ph-text-b", label: t("text.bold"), active: isActive("bold"), run: () => run((c) => c.toggleBold()) },
+  { key: "italic", icon: "ph ph-text-italic", label: t("text.italic"), active: isActive("italic"), run: () => run((c) => c.toggleItalic()) },
+  { key: "underline", icon: "ph ph-text-underline", label: t("text.underline"), active: isActive("underline"), run: () => run((c) => c.toggleUnderline()) },
+  { key: "strike", icon: "ph ph-text-strikethrough", label: t("text.strikethrough"), active: isActive("strike"), run: () => run((c) => c.toggleStrike()) },
 ]);
 
 const blockButtons = computed(() => [
-  { key: "h2", icon: "bi bi-type-h1", label: t("text.title"), active: isActive("heading", { level: 2 }), run: () => run((c) => c.toggleHeading({ level: 2 })) },
-  { key: "h3", icon: "bi bi-type-h2", label: t("text.subtitle"), active: isActive("heading", { level: 3 }), run: () => run((c) => c.toggleHeading({ level: 3 })) },
-  { key: "ol", icon: "bi bi-list-ol", label: t("text.ol"), active: isActive("orderedList"), run: () => run((c) => c.toggleOrderedList()) },
-  { key: "ul", icon: "bi bi-list-ul", label: t("text.li"), active: isActive("bulletList"), run: () => run((c) => c.toggleBulletList()) },
+  { key: "h2", icon: "ph ph-text-h-one", label: t("text.title"), active: isActive("heading", { level: 2 }), run: () => run((c) => c.toggleHeading({ level: 2 })) },
+  { key: "h3", icon: "ph ph-text-h-two", label: t("text.subtitle"), active: isActive("heading", { level: 3 }), run: () => run((c) => c.toggleHeading({ level: 3 })) },
+  { key: "ol", icon: "ph ph-list-numbers", label: t("text.ol"), active: isActive("orderedList"), run: () => run((c) => c.toggleOrderedList()) },
+  { key: "ul", icon: "ph ph-list-bullets", label: t("text.li"), active: isActive("bulletList"), run: () => run((c) => c.toggleBulletList()) },
 ]);
 
 // Выравнивание по ширине — самое частое в договорах
 const ALIGNS = [
-  { key: "left", icon: "bi bi-text-left", label: "text.text_left" },
-  { key: "center", icon: "bi bi-text-center", label: "text.text_center" },
-  { key: "right", icon: "bi bi-text-right", label: "text.text_right" },
-  { key: "justify", icon: "bi bi-justify", label: "text.text_justify" },
+  { key: "left", icon: "ph ph-text-align-left", label: "text.text_left" },
+  { key: "center", icon: "ph ph-text-align-center", label: "text.text_center" },
+  { key: "right", icon: "ph ph-text-align-right", label: "text.text_right" },
+  { key: "justify", icon: "ph ph-text-align-justify", label: "text.text_justify" },
 ];
 
 const alignButtons = computed(() => {

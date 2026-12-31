@@ -4,7 +4,7 @@
     <div v-if="errors['agreement_parties']" class="col-span-12">
       <alert :className="'danger'">
         <p class="mb-0" role="alert">
-          <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+          <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
           {{ errors['agreement_parties'][0] }}
         </p>
       </alert>
@@ -14,7 +14,7 @@
     <div v-if="errors['contract.includes']" class="col-span-12">
       <alert :className="'danger'">
         <p class="mb-0" role="alert">
-          <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+          <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
           {{ errors['contract.includes'][0] }}
         </p>
       </alert>
@@ -28,7 +28,7 @@
         :aria-expanded="allCollapsed ? 'false' : 'true'"
         @click="setAllCollapsed(!allCollapsed)"
       >
-        <i :class="allCollapsed ? 'pi pi-angle-double-down' : 'pi pi-angle-double-up'"></i>
+        <i :class="allCollapsed ? 'ph ph-caret-double-down' : 'ph ph-caret-double-up'"></i>
         {{ $t(allCollapsed ? "pages.documents.party_card.expand_all" : "pages.documents.party_card.collapse_all") }}
       </button>
     </div>
@@ -58,7 +58,7 @@
         @click="addParty()"
       >
         <span class="party-add-title">
-          <i class="pi pi-user-plus" aria-hidden="true"></i>
+          <i class="ph ph-user-plus" aria-hidden="true"></i>
           {{ $t("pages.documents.add_party") }}
         </span>
         <span class="party-add-hint">
@@ -67,7 +67,7 @@
       </button>
 
       <p v-else class="field-hint">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.documents.party_card.limit_reached", { max: MAX_PARTIES }) }}
       </p>
     </div>
@@ -76,14 +76,14 @@
     <div class="col-span-12 hint-cards">
       <div class="hint-card">
         <span class="hint-card-icon" aria-hidden="true">
-          <i class="pi pi-sort-alt"></i>
+          <i class="ph ph-arrows-down-up"></i>
         </span>
         <p class="hint-card-text">{{ $t("pages.documents.party_card.order_hint") }}</p>
       </div>
       <!-- Что значит галочка «Участвует в договоре медиации» в шапке каждой стороны -->
       <div class="hint-card">
         <span class="hint-card-icon" aria-hidden="true">
-          <i class="pi pi-file-edit"></i>
+          <i class="ph ph-pencil-line"></i>
         </span>
         <p :id="contractHintId" class="hint-card-text">{{ $t("pages.documents.party_card.contract_hint") }}</p>
       </div>

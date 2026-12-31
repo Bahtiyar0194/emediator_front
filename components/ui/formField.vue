@@ -17,7 +17,7 @@
       :aria-label="loadingLabel"
       :title="loadingLabel"
     >
-      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <i class="ph ph-spin ph-spinner-gap" aria-hidden="true"></i>
     </span>
   </div>
 </template>
@@ -42,7 +42,7 @@ const props = defineProps({
   },
   icon: {
     type: String,
-    default: "pi pi-pencil",
+    default: "ph ph-pencil-simple",
   },
   // Ключ перевода поля: base.title — подпись, base.required / base.invalid — ошибки
   base: {

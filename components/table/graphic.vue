@@ -21,7 +21,7 @@
 
     <div class="col-span-12">
       <div class="form-group-border active">
-        <i class="pi pi-calendar"></i>
+        <i class="ph ph-calendar-blank"></i>
         <input v-model="startDate" type="date" placeholder=" " />
         <label
           :class="{
@@ -40,7 +40,7 @@
     <client-only>
       <div class="col-span-12">
         <div class="form-group-border active">
-          <i class="pi pi-money-bill"></i>
+          <i class="ph ph-money"></i>
           <input v-model="formattedValue" v-digits-only placeholder=" " />
           <label
             :class="{
@@ -59,7 +59,7 @@
 
     <div class="col-span-12">
       <div class="form-group-border active">
-        <i class="pi pi-list"></i>
+        <i class="ph ph-list-bullets"></i>
         <input v-model="paymentsCount" type="number" placeholder=" " />
         <label
           :class="{
@@ -81,7 +81,7 @@
         class="btn btn-primary"
         @click="insertAmortizationSchedule()"
       >
-        <i class="pi pi-arrow-right"></i>
+        <i class="ph ph-arrow-right"></i>
         {{ $t("continue") }}
       </button>
     </div>

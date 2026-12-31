@@ -22,7 +22,7 @@
           </div>
 
           <div class="form-group-border active flex-1 min-w-[14rem]">
-            <i class="pi pi-search" aria-hidden="true"></i>
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
             <input id="applications-search" v-model.trim="search" type="search" autocomplete="off" placeholder=" " />
             <label for="applications-search">{{ $t("pages.applications.search") }}</label>
           </div>
@@ -38,7 +38,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="mb-0" role="alert"><b>{{ $t("pages.applications.load_error") }}</b></p>
             <button type="button" class="btn btn-sm btn-light" @click="load()">
-              <i class="pi pi-refresh"></i>
+              <i class="ph ph-arrows-clockwise"></i>
               {{ $t("pages.auth.sign.retry") }}
             </button>
           </div>
@@ -82,13 +82,13 @@
 
               <p class="orders-contacts">
                 <a :href="`tel:+${phoneDigits(item.data.phone)}`">
-                  <i class="pi pi-phone" aria-hidden="true"></i>{{ formatPhone(item.data.phone) }}
+                  <i class="ph ph-phone" aria-hidden="true"></i>{{ formatPhone(item.data.phone) }}
                 </a>
                 <a :href="`https://wa.me/${phoneDigits(item.data.phone)}`" target="_blank" rel="noopener">
-                  <i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp
+                  <i class="ph ph-whatsapp-logo" aria-hidden="true"></i>WhatsApp
                 </a>
                 <a :href="`mailto:${item.data.email}`">
-                  <i class="pi pi-envelope" aria-hidden="true"></i>{{ item.data.email }}
+                  <i class="ph ph-envelope-simple" aria-hidden="true"></i>{{ item.data.email }}
                 </a>
               </p>
             </div>
@@ -108,11 +108,11 @@
             <div class="orders-row-actions !w-full flex-wrap">
               <div class="flex flex-wrap gap-2 mr-auto">
                 <button v-if="item.has_certificate" type="button" class="btn btn-sm btn-light" @click="openFile(`/mediator_applications/${item.id}/certificate`)">
-                  <i class="pi pi-file" aria-hidden="true"></i>
+                  <i class="ph ph-file-text" aria-hidden="true"></i>
                   {{ $t("pages.profile.form.file_view") }}
                 </button>
                 <button v-if="item.contract" type="button" class="btn btn-sm btn-light" @click="openFile(`/joining_contract/${item.contract.uuid}/file`)">
-                  <i class="pi pi-file-check" aria-hidden="true"></i>
+                  <i class="ph ph-seal-check" aria-hidden="true"></i>
                   {{ $t("pages.applications.contract", { date: formatDay(item.contract.signed_at, locale) }) }}
                 </button>
               </div>
@@ -120,7 +120,7 @@
                 {{ $t("pages.applications.decline") }}
               </button>
               <button v-if="item.status === 'pending'" type="button" class="btn btn-sm btn-success" @click="approveTarget = item">
-                <i class="pi pi-check"></i>
+                <i class="ph ph-check"></i>
                 {{ $t("pages.applications.approve") }}
               </button>
             </div>
@@ -154,7 +154,7 @@
           {{ $t("pages.applications.back") }}
         </button>
         <button type="button" class="btn btn-success" :disabled="busy" @click="approve">
-          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+          <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-check'"></i>
           {{ $t("pages.applications.approve") }}
         </button>
       </div>
@@ -181,7 +181,7 @@
           </label>
         </div>
         <div class="form-group-border active mb-4">
-          <i class="pi pi-comment" aria-hidden="true"></i>
+          <i class="ph ph-chat-circle-text" aria-hidden="true"></i>
           <textarea id="application-comment" v-model="comment" rows="4" maxlength="1000" placeholder=" "></textarea>
           <label for="application-comment" :class="{ 'label-error': commentError }">
             {{ $t(commentError ? "pages.applications.comment_required" : "pages.applications.comment") }}
@@ -192,7 +192,7 @@
             {{ $t("pages.applications.back") }}
           </button>
           <button type="submit" class="btn" :class="decision === 'rejected' ? 'btn-danger' : 'btn-primary'" :disabled="busy">
-            <i v-if="busy" class="pi pi-spin pi-spinner"></i>
+            <i v-if="busy" class="ph ph-spin ph-spinner-gap"></i>
             {{ $t(`pages.applications.decision_do.${decision}`) }}
           </button>
         </div>

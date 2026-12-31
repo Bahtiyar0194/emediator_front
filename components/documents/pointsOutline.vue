@@ -22,7 +22,7 @@
         :aria-expanded="allCollapsed ? 'false' : 'true'"
         @click="allCollapsed ? expandAll() : collapseAll()"
       >
-        <i class="pi" :class="allCollapsed ? 'pi-angle-double-down' : 'pi-angle-double-up'"></i>
+        <i class="ph" :class="allCollapsed ? 'ph-caret-double-down' : 'ph-caret-double-up'"></i>
         {{ $t(allCollapsed ? "pages.documents.point.expand_all" : "pages.documents.point.collapse_all") }}
       </button>
     </div>

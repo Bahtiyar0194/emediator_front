@@ -8,7 +8,7 @@
         <div class="landing-container landing-hero-inner">
           <div class="landing-hero-text">
             <span class="landing-badge">
-              <i class="bi bi-patch-check" aria-hidden="true"></i>
+              <i class="ph ph-seal-check" aria-hidden="true"></i>
               {{ $t("landing.hero.badge") }}
             </span>
             <h1 class="landing-hero-title">{{ $t("landing.hero.title") }}</h1>
@@ -17,12 +17,12 @@
             <div class="landing-hero-actions">
               <nuxt-link :to="cabinetLink" class="btn btn-primary btn-lg landing-cta" @click="reachGoal('start')">
                 {{ isLoggedIn ? $t("landing.nav.cabinet") : $t("landing.hero.start") }}
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                <i class="ph ph-arrow-right" aria-hidden="true"></i>
               </nuxt-link>
               <a href="#how" class="btn btn-light btn-lg landing-cta">{{ $t("landing.hero.how") }}</a>
             </div>
             <p class="landing-hero-note">
-              <i class="bi bi-key" aria-hidden="true"></i>
+              <i class="ph ph-key" aria-hidden="true"></i>
               {{ $t("landing.hero.note") }}
             </p>
           </div>
@@ -30,7 +30,7 @@
           <!-- Иллюстрация: карточка соглашения со статусами подписей -->
           <div class="landing-mock" aria-hidden="true">
             <div class="landing-mock-head">
-              <span class="landing-mock-icon"><i class="bi bi-file-earmark-text"></i></span>
+              <span class="landing-mock-icon"><i class="ph-duotone ph-file-text"></i></span>
               <div class="min-w-0">
                 <p class="landing-mock-title">{{ $t("landing.mock.title") }}</p>
                 <p class="landing-mock-sub">{{ $t("landing.mock.type") }}</p>
@@ -47,7 +47,7 @@
             </ul>
             <div class="landing-mock-progress"><span style="width: 66%"></span></div>
             <p class="landing-mock-foot">
-              <i class="bi bi-shield-check"></i>
+              <i class="ph ph-shield-check"></i>
               {{ $t("landing.mock.foot") }}
             </p>
           </div>
@@ -64,7 +64,7 @@
               <h3 class="landing-card-title">{{ $t(`landing.audience.${group.key}.title`) }}</h3>
               <ul class="landing-checklist">
                 <li v-for="n in group.points" :key="n">
-                  <i class="bi bi-check2" aria-hidden="true"></i>
+                  <i class="ph ph-check" aria-hidden="true"></i>
                   {{ $t(`landing.audience.${group.key}.p${n}`) }}
                 </li>
               </ul>
@@ -132,7 +132,7 @@
             </article>
           </div>
           <p v-reveal class="landing-areas-note">
-            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            <i class="ph ph-note-pencil" aria-hidden="true"></i>
             {{ $t("landing.areas.custom") }}
           </p>
         </div>
@@ -147,18 +147,18 @@
           <h2 v-reveal class="landing-section-title">{{ $t("landing.pricing.title") }}</h2>
           <div class="landing-pricing">
             <article v-reveal="1" class="landing-card landing-price-card">
-              <span class="landing-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+              <span class="landing-icon"><i class="ph-duotone ph-users" aria-hidden="true"></i></span>
               <h3 class="landing-card-title">{{ $t("landing.pricing.parties.title") }}</h3>
               <p class="landing-price-value">{{ $t("landing.pricing.parties.value") }}</p>
               <p class="landing-card-text">{{ $t("landing.pricing.parties.text") }}</p>
             </article>
             <article v-reveal="2" class="landing-card landing-price-card featured">
-              <span class="landing-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+              <span class="landing-icon"><i class="ph-duotone ph-briefcase" aria-hidden="true"></i></span>
               <h3 class="landing-card-title">{{ $t("landing.pricing.mediators.title") }}</h3>
               <p class="landing-price-value">{{ $t("landing.pricing.mediators.value") }}</p>
               <ul class="landing-checklist">
                 <li v-for="n in 4" :key="n">
-                  <i class="bi bi-check2" aria-hidden="true"></i>
+                  <i class="ph ph-check" aria-hidden="true"></i>
                   {{ $t(`landing.pricing.mediators.p${n}`) }}
                 </li>
               </ul>
@@ -178,13 +178,13 @@
             <details v-for="n in 6" :key="n" v-reveal="Math.min(n, 4)" class="landing-faq-item">
               <summary>
                 {{ $t(`landing.faq.q${n}`) }}
-                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                <i class="ph ph-caret-down" aria-hidden="true"></i>
               </summary>
               <p>
                 {{ $t(`landing.faq.a${n}`) }}
                 <a v-if="n === 2" :href="edsHelpUrl" target="_blank" rel="noopener noreferrer">
                   {{ $t("pages.auth.help.get_eds") }}
-                  <i class="pi pi-external-link text-xs" aria-hidden="true"></i>
+                  <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
                 </a>
               </p>
             </details>
@@ -202,13 +202,13 @@
             </div>
             <div class="landing-contact-actions">
               <a :href="`https://wa.me/${phoneDigits}`" target="_blank" rel="noopener" class="btn btn-success" @click="reachGoal('whatsapp')">
-                <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp
+                <i class="ph ph-whatsapp-logo" aria-hidden="true"></i> WhatsApp
               </a>
               <a :href="`tel:+${phoneDigits}`" class="btn btn-light" @click="reachGoal('phone')">
-                <i class="bi bi-telephone" aria-hidden="true"></i> {{ $contacts.phone_format }}
+                <i class="ph ph-phone" aria-hidden="true"></i> {{ $contacts.phone_format }}
               </a>
               <a :href="`mailto:${$contacts.email}`" class="btn btn-light" @click="reachGoal('email')">
-                <i class="bi bi-envelope" aria-hidden="true"></i> {{ $contacts.email }}
+                <i class="ph ph-envelope-simple" aria-hidden="true"></i> {{ $contacts.email }}
               </a>
             </div>
           </div>
@@ -247,23 +247,23 @@ const edsHelpUrl = computed(() => `https://egov.kz/cms/${lang.value}/services/pa
 const catalog = await useMediatorCatalog();
 
 const mockRows = [
-  { key: "party_1", state: "signed", icon: "bi bi-check-lg" },
-  { key: "party_2", state: "signed", icon: "bi bi-check-lg" },
-  { key: "mediator", state: "waiting", icon: "bi bi-pen" },
+  { key: "party_1", state: "signed", icon: "ph ph-check" },
+  { key: "party_2", state: "signed", icon: "ph ph-check" },
+  { key: "mediator", state: "waiting", icon: "ph ph-pen-nib" },
 ];
 
 const audience = [
-  { key: "mediators", icon: "bi bi-briefcase", points: 5 },
-  { key: "parties", icon: "bi bi-people", points: 5 },
+  { key: "mediators", icon: "ph-duotone ph-briefcase", points: 5 },
+  { key: "parties", icon: "ph-duotone ph-users", points: 5 },
 ];
 
 const features = [
-  { key: "templates", icon: "bi bi-journal-text" },
-  { key: "documents", icon: "bi bi-file-earmark-text" },
-  { key: "parties", icon: "bi bi-person-vcard" },
-  { key: "eds", icon: "bi bi-pen" },
-  { key: "verify", icon: "bi bi-qr-code" },
-  { key: "notify", icon: "bi bi-envelope-check" },
+  { key: "templates", icon: "ph-duotone ph-notebook" },
+  { key: "documents", icon: "ph-duotone ph-file-text" },
+  { key: "parties", icon: "ph-duotone ph-identification-card" },
+  { key: "eds", icon: "ph-duotone ph-pen-nib" },
+  { key: "verify", icon: "ph-duotone ph-qr-code" },
+  { key: "notify", icon: "ph-duotone ph-envelope-simple-open" },
 ];
 
 /*
@@ -316,17 +316,17 @@ onBeforeUnmount(() => {
 });
 
 const security = [
-  { key: "encryption", icon: "bi bi-lock" },
-  { key: "access", icon: "bi bi-person-lock" },
-  { key: "pdf", icon: "bi bi-file-earmark-lock" },
-  { key: "login", icon: "bi bi-shield-lock" },
+  { key: "encryption", icon: "ph-duotone ph-lock-simple" },
+  { key: "access", icon: "ph-duotone ph-user-check" },
+  { key: "pdf", icon: "ph-duotone ph-file-lock" },
+  { key: "login", icon: "ph-duotone ph-lock-key" },
 ];
 
 const areas = [
-  { key: "civil", icon: "bi bi-bank" },
-  { key: "criminal", icon: "bi bi-shield-exclamation" },
-  { key: "administrative", icon: "bi bi-building" },
-  { key: "family", icon: "bi bi-house-heart" },
+  { key: "civil", icon: "ph-duotone ph-bank" },
+  { key: "criminal", icon: "ph-duotone ph-shield-warning" },
+  { key: "administrative", icon: "ph-duotone ph-buildings" },
+  { key: "family", icon: "ph-duotone ph-house-line" },
 ];
 
 /* ---------- SEO ----------

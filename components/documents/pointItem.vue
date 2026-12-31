@@ -23,7 +23,7 @@
             @click="pointCollapse.toggle(node.point_id)"
           >
             <i
-              class="pi pi-chevron-down point-toggle-chevron"
+              class="ph ph-caret-down point-toggle-chevron"
               :class="{ collapsed: isCollapsed }"
               aria-hidden="true"
             ></i>
@@ -41,7 +41,7 @@
               :title="$t('pages.documents.point.add_after', { num: label })"
               @click="addPoint"
             >
-              <i class="pi pi-plus"></i>
+              <i class="ph ph-plus"></i>
             </button>
 
             <dropdownMenu :dropdownArrow="false" position="right">
@@ -52,46 +52,46 @@
                   :aria-label="$t('pages.documents.point.actions', { num: label })"
                   :title="$t('pages.documents.point.actions', { num: label })"
                 >
-                  <i class="pi pi-ellipsis-v"></i>
+                  <i class="ph ph-dots-three-vertical"></i>
                 </button>
               </template>
 
               <template #menu_content>
                 <li v-if="canAddSub">
                   <button type="button" @click="addSubPoint">
-                    <i class="pi pi-plus-circle"></i>
+                    <i class="ph ph-plus-circle"></i>
                     {{ $t("pages.documents.point.sub.add") }}
                   </button>
                 </li>
 
                 <li v-if="index > 0">
                   <button type="button" @click="move(-1)">
-                    <i class="pi pi-arrow-up"></i> {{ $t("move_up") }}
+                    <i class="ph ph-arrow-up"></i> {{ $t("move_up") }}
                   </button>
                 </li>
 
                 <li v-if="index + 1 < parentList.length">
                   <button type="button" @click="move(1)">
-                    <i class="pi pi-arrow-down"></i> {{ $t("move_down") }}
+                    <i class="ph ph-arrow-down"></i> {{ $t("move_down") }}
                   </button>
                 </li>
 
                 <!-- Уровень: сделать подпунктом предыдущего / поднять на уровень выше -->
                 <li v-if="canIndent">
                   <button type="button" @click="indent">
-                    <i class="pi pi-angle-right"></i> {{ $t("pages.documents.point.indent") }}
+                    <i class="ph ph-caret-right"></i> {{ $t("pages.documents.point.indent") }}
                   </button>
                 </li>
 
                 <li v-if="canOutdent">
                   <button type="button" @click="outdent">
-                    <i class="pi pi-angle-left"></i> {{ $t("pages.documents.point.outdent") }}
+                    <i class="ph ph-caret-left"></i> {{ $t("pages.documents.point.outdent") }}
                   </button>
                 </li>
 
                 <li v-if="parentList.length > 1 || depth > 1">
                   <button type="button" class="!text-red-500" @click="removePoint">
-                    <i class="pi pi-trash"></i> {{ $t("delete") }}
+                    <i class="ph ph-trash"></i> {{ $t("delete") }}
                   </button>
                 </li>
               </template>
@@ -109,7 +109,7 @@
         <div class="custom-grid">
           <!-- Сервер отклонил пустой пункт — показываем, какой именно -->
           <p v-if="showEmpty" class="col-span-12 text-danger text-sm mb-0" role="alert">
-            <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+            <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
             {{ $t("pages.documents.point.empty_error") }}
           </p>
 

@@ -7,7 +7,7 @@
       <div class="col-span-12">
         <alert :className="'light'">
           <div class="flex flex-col items-center gap-2 py-2">
-            <i class="pi pi-lock text-3xl text-corp"></i>
+            <i class="ph-duotone ph-lock-simple text-3xl text-corp"></i>
             <p class="font-semibold mb-0">
               {{ $t("pages.documents.contract.locked.title") }}
             </p>
@@ -22,7 +22,7 @@
       <div v-if="contractPoints.length" class="col-span-12">
         <details class="signed-text" open>
           <summary>
-            <i class="pi pi-file" aria-hidden="true"></i>
+            <i class="ph ph-file-text" aria-hidden="true"></i>
             {{ $t("pages.documents.contract.signed_text") }}
           </summary>
           <div v-if="isFreeText(filledPoints)" class="free-text free-text-view" v-html="signedHtml"></div>
@@ -37,7 +37,7 @@
 
     <div class="col-span-12 lg:col-span-4">
       <div class="form-group-border select active label-active">
-        <i class="pi pi-language"></i>
+        <i class="ph ph-translate"></i>
         <select
           :id="`${uid}-lang`"
           :value="docData.contract_lang"
@@ -55,7 +55,7 @@
     <!-- Основа договора — только если есть свои шаблоны: иначе в списке один «Типовой» -->
     <div v-if="hasTemplates" class="col-span-12 lg:col-span-8">
       <div class="form-group-border select active label-active">
-        <i class="pi pi-file"></i>
+        <i class="ph ph-file-text"></i>
         <select
           :id="`${uid}-template`"
           :value="docData.contract_template.id ?? ''"
@@ -82,7 +82,7 @@
     <!-- Как язык и основа договора связаны; без шаблонов — где их создать -->
     <div class="col-span-12 lg:-mt-2" :class="{ 'lg:col-span-8 lg:mt-0 lg:self-center': !hasTemplates }">
       <p :id="`${uid}-lang-hint`" class="field-hint">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{
           hasTemplates
             ? $t("pages.documents.contract.language_hint")
@@ -105,10 +105,10 @@
     <!-- Текст только что заменён (язык или основа договора) — прежний можно вернуть -->
     <div v-if="undoState" class="col-span-12">
       <div class="undo-bar" role="status">
-        <i class="pi pi-replay text-corp" aria-hidden="true"></i>
+        <i class="ph ph-arrow-counter-clockwise text-corp" aria-hidden="true"></i>
         <span class="undo-bar-text">{{ undoState.message }}</span>
         <button type="button" class="btn btn-sm btn-outline-primary" @click="undoReplace">
-          <i class="pi pi-undo"></i>
+          <i class="ph ph-arrow-counter-clockwise"></i>
           {{ $t("pages.documents.contract.undo") }}
         </button>
         <button
@@ -118,7 +118,7 @@
           :title="$t('pages.documents.contract.dismiss')"
           @click="undoState = null"
         >
-          <i class="pi pi-times"></i>
+          <i class="ph ph-x"></i>
         </button>
       </div>
     </div>
@@ -137,7 +137,7 @@
     <!-- Сумм отдельными полями нет: их пишут прямо в тексте (в типовом — пропуски «_______») -->
     <div v-if="contractPoints.length" class="col-span-12">
       <p class="field-hint">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.documents.contract.amounts_hint") }}
       </p>
     </div>
@@ -145,7 +145,7 @@
     <!-- Нет пунктов — свой текст; иначе текст сервера (например, «Пункт 2.1 договора пустой») -->
     <div v-if="errors['contract_points']" class="col-span-12">
       <p class="text-danger mb-0" role="alert">
-        <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+        <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
         {{
           contractPoints.length
             ? errors["contract_points"][0]
@@ -163,7 +163,7 @@
           :typicalHtml="() => freshText(true)[0].content"
         />
         <p class="field-hint mt-3">
-          <i class="pi pi-check-square" aria-hidden="true"></i>
+          <i class="ph ph-check-square" aria-hidden="true"></i>
           <span>{{ $t("pages.documents.text_mode.checklist") }}</span>
         </p>
       </template>
@@ -191,11 +191,11 @@
       <!-- Пунктов нет (например, все удалены): начать с нуля или вернуть типовой текст -->
       <div v-else class="btn-wrap">
         <button type="button" class="btn btn-light" @click="addFirstPoint">
-          <i class="pi pi-plus"></i>
+          <i class="ph ph-plus"></i>
           {{ $t("pages.documents.point.add") }}
         </button>
         <button v-if="typicalContractPoints" type="button" class="btn btn-outline-primary" @click="insertTypical">
-          <i class="pi pi-file-import"></i>
+          <i class="ph ph-file-arrow-down"></i>
           {{ $t("pages.documents.contract.insert_typical") }}
         </button>
       </div>
@@ -223,7 +223,7 @@
 
     <div v-if="docData.contract_template.save === true" class="col-span-12">
       <div class="form-group-border active">
-        <i class="pi pi-file" aria-hidden="true"></i>
+        <i class="ph ph-file-text" aria-hidden="true"></i>
         <input
           :id="`${uid}-template-name`"
           ref="templateNameInput"

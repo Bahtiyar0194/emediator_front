@@ -8,16 +8,16 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn btn-sm btn-light" :disabled="busy" @click="input?.click()">
-          <i class="pi" :class="busy ? 'pi-spin pi-spinner' : 'pi-camera'" aria-hidden="true"></i>
+          <i class="ph" :class="busy ? 'ph-spin ph-spinner-gap' : 'ph-camera'" aria-hidden="true"></i>
           {{ $t(authUser?.avatar ? "pages.profile.photo.change" : "pages.profile.photo.add") }}
         </button>
         <button v-if="authUser?.avatar" type="button" class="btn btn-sm btn-light" :disabled="busy" @click="remove">
-          <i class="pi pi-trash" aria-hidden="true"></i>
+          <i class="ph ph-trash" aria-hidden="true"></i>
           {{ $t("pages.profile.photo.remove") }}
         </button>
       </div>
       <p class="field-hint mt-2">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="ph ph-info" aria-hidden="true"></i>
         {{ $t("pages.profile.photo.hint") }}
       </p>
 

@@ -9,7 +9,7 @@
           :class="'toast-' + toast.type"
           :role="toast.type === 'error' ? 'alert' : 'status'"
         >
-          <i class="pi toast-icon" :class="icons[toast.type]"></i>
+          <i class="ph toast-icon" :class="icons[toast.type]"></i>
 
           <div class="min-w-0 flex-1">
             <p v-if="toast.title" class="font-semibold mb-0">
@@ -26,7 +26,7 @@
             :aria-label="$t('close')"
             @click="remove(toast.id)"
           >
-            <i class="pi pi-times"></i>
+            <i class="ph ph-x"></i>
           </button>
         </div>
       </TransitionGroup>
@@ -38,9 +38,9 @@
 const { toasts, remove } = useToast();
 
 const icons = {
-  error: "pi-times-circle text-danger",
-  success: "pi-check-circle text-success",
-  info: "pi-info-circle text-corp",
-  warning: "pi-exclamation-triangle text-amber-500",
+  error: "ph-x-circle text-danger",
+  success: "ph-check-circle text-success",
+  info: "ph-info text-corp",
+  warning: "ph-warning text-amber-500",
 };
 </script>

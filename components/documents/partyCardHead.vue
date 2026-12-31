@@ -12,7 +12,7 @@
       @click="emit('toggle')"
     >
       <i
-        class="pi pi-chevron-down party-card-chevron"
+        class="ph ph-caret-down party-card-chevron"
         :class="{ collapsed: collapsed }"
         aria-hidden="true"
       ></i>
@@ -21,7 +21,7 @@
       </span>
       <span class="party-card-summary">{{ summary }}</span>
       <span v-if="hasErrors" class="party-card-error">
-        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <i class="ph ph-warning-circle" aria-hidden="true"></i>
         {{ $t("pages.documents.party_card.has_errors") }}
       </span>
     </button>
@@ -41,9 +41,9 @@
           :aria-describedby="contractHintId"
           v-model="party.data.contract.includes"
         />
-        <i class="pi" :class="included ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
+        <i class="ph" :class="included ? 'ph-check-circle' : 'ph-circle'" aria-hidden="true"></i>
         <span>{{ $t("pages.documents.contract.includes") }}</span>
-        <i v-if="contractLocked" class="pi pi-lock party-contract-lock" aria-hidden="true"></i>
+        <i v-if="contractLocked" class="ph ph-lock-simple party-contract-lock" aria-hidden="true"></i>
       </label>
 
       <!-- Порядок сторон: от него зависят роли в тексте соглашения (Сторона-1, Сторона-2…) -->
@@ -57,7 +57,7 @@
           :title="$t('pages.documents.party_card.move_up', { num: partyIndex + 1 })"
           @click="move(-1)"
         >
-          <i class="pi pi-arrow-up"></i>
+          <i class="ph ph-arrow-up"></i>
         </button>
         <button
           ref="moveDownButton"
@@ -68,7 +68,7 @@
           :title="$t('pages.documents.party_card.move_down', { num: partyIndex + 1 })"
           @click="move(1)"
         >
-          <i class="pi pi-arrow-down"></i>
+          <i class="ph ph-arrow-down"></i>
         </button>
       </div>
 
@@ -79,7 +79,7 @@
         :disabled="removing"
         @click="emit('delete')"
       >
-        <i class="pi pi-trash"></i>
+        <i class="ph ph-trash"></i>
         {{ $t("delete") }}
       </button>
     </div>

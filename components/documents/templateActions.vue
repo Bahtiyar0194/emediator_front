@@ -4,7 +4,7 @@
     <!-- Переименование -->
     <template v-if="action === 'rename'">
       <div class="form-group-border active flex-1 min-w-[14rem]">
-        <i class="pi pi-pencil" aria-hidden="true"></i>
+        <i class="ph ph-pencil-simple" aria-hidden="true"></i>
         <input
           :id="`${uid}-rename`"
           ref="renameInput"
@@ -20,7 +20,7 @@
         </label>
       </div>
       <button type="button" class="btn btn-primary btn-sm" :disabled="pending" @click="renameTemplate">
-        <i class="pi pi-check"></i>
+        <i class="ph ph-check"></i>
         {{ $t("save") }}
       </button>
       <button type="button" class="btn btn-light btn-sm" @click="action = null">
@@ -31,11 +31,11 @@
     <!-- Подтверждение удаления -->
     <template v-else-if="action === 'delete'">
       <p class="template-actions-text text-danger" role="alert">
-        <i class="pi pi-exclamation-triangle mr-1" aria-hidden="true"></i>
+        <i class="ph ph-warning mr-1" aria-hidden="true"></i>
         {{ $t(`${i18nPrefix}.delete_confirm`, { name: template.template_name }) }}
       </p>
       <button type="button" class="btn btn-danger btn-sm" :disabled="pending" @click="deleteTemplate">
-        <i class="pi pi-trash"></i>
+        <i class="ph ph-trash"></i>
         {{ $t("delete") }}
       </button>
       <button type="button" class="btn btn-light btn-sm" @click="action = null">
@@ -45,15 +45,15 @@
 
     <template v-else>
       <p class="template-actions-text">
-        <i class="pi pi-file text-corp mr-1" aria-hidden="true"></i>
+        <i class="ph ph-file-text text-corp mr-1" aria-hidden="true"></i>
         <b>{{ template.template_name }}</b>
       </p>
       <button type="button" class="btn btn-light btn-sm" @click="startRename">
-        <i class="pi pi-pencil"></i>
+        <i class="ph ph-pencil-simple"></i>
         {{ $t(`${i18nPrefix}.rename`) }}
       </button>
       <button type="button" class="btn btn-outline-danger btn-sm" @click="action = 'delete'">
-        <i class="pi pi-trash"></i>
+        <i class="ph ph-trash"></i>
         {{ $t(`${i18nPrefix}.delete`) }}
       </button>
     </template>

@@ -3,7 +3,7 @@
         <template v-if="props.isChecked && props.isChecked === true">
             <div class="user-avatar-inner bg-success text-white"
                 :class="props.className ? props.className : ''">
-                <i class="pi pi-check"></i>
+                <i class="ph ph-check"></i>
             </div>
         </template>
         <template v-else>

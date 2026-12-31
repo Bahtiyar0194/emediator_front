@@ -2,7 +2,7 @@
   <div class="custom-grid mt-6">
     <div class="col-span-12">
       <div class="form-group-border active">
-        <i class="pi pi-bars rotate-90"></i>
+        <i class="ph ph-list rotate-90"></i>
         <input v-model="columnsCount" type="number" placeholder=" " />
         <label
           :class="{
@@ -19,7 +19,7 @@
     </div>
     <div class="col-span-12">
       <div class="form-group-border active">
-        <i class="pi pi-bars"></i>
+        <i class="ph ph-list"></i>
         <input v-model="rowsCount" type="number" placeholder=" " />
         <label
           :class="{
@@ -39,7 +39,7 @@
 
     <div class="col-span-12">
       <button type="button" class="btn btn-primary" @click="addCustomTable()">
-        <i class="pi pi-arrow-right"></i>
+        <i class="ph ph-arrow-right"></i>
         {{ $t("continue") }}
       </button>
     </div>

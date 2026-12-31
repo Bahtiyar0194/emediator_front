@@ -22,7 +22,7 @@
         :aria-label="$t('pagination.first_page_title')"
         @click="setItems(props.items.first_page_url)"
       >
-        <i class="pi pi-angle-double-left" aria-hidden="true"></i>
+        <i class="ph ph-caret-double-left" aria-hidden="true"></i>
       </button>
 
       <button
@@ -33,7 +33,7 @@
         :aria-label="$t('pagination.previous_page_title')"
         @click="setItems(prevUrl)"
       >
-        <i class="pi pi-angle-left" aria-hidden="true"></i>
+        <i class="ph ph-caret-left" aria-hidden="true"></i>
       </button>
 
       <template v-for="(link, index) in pageLinks" :key="index">
@@ -66,7 +66,7 @@
         :aria-label="$t('pagination.next_page_title')"
         @click="setItems(nextUrl)"
       >
-        <i class="pi pi-angle-right" aria-hidden="true"></i>
+        <i class="ph ph-caret-right" aria-hidden="true"></i>
       </button>
 
       <button
@@ -77,7 +77,7 @@
         :aria-label="$t('pagination.last_page_title')"
         @click="setItems(props.items.last_page_url)"
       >
-        <i class="pi pi-angle-double-right" aria-hidden="true"></i>
+        <i class="ph ph-caret-double-right" aria-hidden="true"></i>
       </button>
     </nav>
 
@@ -97,7 +97,7 @@
             }}
           </option>
         </select>
-        <i class="pi pi-chevron-down" aria-hidden="true"></i>
+        <i class="ph ph-caret-down" aria-hidden="true"></i>
       </span>
     </label>
   </div>

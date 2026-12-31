@@ -25,7 +25,7 @@
 
       <li class="user-menu-section">
         <nuxt-link :to="localePath('/dashboard/profile')" class="user-menu-item">
-          <i class="pi pi-id-card" aria-hidden="true"></i>
+          <i class="ph ph-identification-card" aria-hidden="true"></i>
           {{ $t("pages.profile.title") }}
         </nuxt-link>
       </li>
@@ -43,11 +43,11 @@
           :aria-checked="isCurrentRole(role) ? 'true' : 'false'"
           @click="!isCurrentRole(role) && changeUserMode(role.role_type_id)"
         >
-          <i class="pi pi-user" aria-hidden="true"></i>
+          <i class="ph ph-user" aria-hidden="true"></i>
           <span class="flex-1 text-left">{{ role.user_role_type_name }}</span>
           <i
             v-if="isCurrentRole(role)"
-            class="pi pi-check user-menu-check"
+            class="ph ph-check user-menu-check"
             aria-hidden="true"
           ></i>
         </button>
@@ -56,7 +56,7 @@
       <!-- Пакет подписей — второй вход к окну пакета (первый — значок в шапке) -->
       <li v-if="billing?.payer" class="user-menu-section">
         <button type="button" class="user-menu-item" @click="openBillingModal()">
-          <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+          <i class="ph ph-note-pencil" aria-hidden="true"></i>
           <span class="flex-1 text-left">{{ $t("billing.header.menu") }}</span>
           <span class="user-menu-count" :class="{ empty: billing.balance < 1 }">{{ billing.balance }}</span>
         </button>
@@ -64,7 +64,7 @@
 
       <li class="user-menu-section">
         <nuxt-link :to="localePath('/logout')" class="user-menu-item danger">
-          <i class="pi pi-sign-out" aria-hidden="true"></i>
+          <i class="ph ph-sign-out" aria-hidden="true"></i>
           {{ $t("pages.logout.title") }}
         </nuxt-link>
       </li>

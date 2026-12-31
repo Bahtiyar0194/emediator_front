@@ -17,7 +17,7 @@
             <b>{{ party.data.bin || "—" }}</b>
           </p>
           <span class="sign-card-sublabel mt-1">
-            <i class="pi pi-user" aria-hidden="true"></i>
+            <i class="ph ph-user" aria-hidden="true"></i>
             {{ $t("pages.documents.sign_card.head") }}
           </span>
         </template>
@@ -35,7 +35,7 @@
         <!-- Представитель — он и подписывает за сторону -->
         <div v-if="attorneyPerson" class="sign-card-attorney" :class="{ signer: isSigned }">
           <span class="sign-card-sublabel">
-            <i class="pi pi-user-edit" aria-hidden="true"></i>
+            <i class="ph ph-user-gear" aria-hidden="true"></i>
             {{ $t("form.attorney.representative", { index: partyNumber }) }}
             <span v-if="!isSigned" class="sign-card-signs">{{ $t("pages.documents.sign_card.signs") }}</span>
           </span>
@@ -50,7 +50,7 @@
         </div>
 
         <p v-if="party.signed_at" class="sign-card-date">
-          <i class="pi pi-calendar" aria-hidden="true"></i>
+          <i class="ph ph-calendar-blank" aria-hidden="true"></i>
           <span>{{ signedAt }}</span>
         </p>
       </div>

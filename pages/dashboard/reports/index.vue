@@ -11,11 +11,11 @@
         <div class="flex items-center gap-3 w-full sm:w-auto">
           <!-- Новый месяц грузится — видно, что цифры ниже ещё прежние -->
           <span v-if="pending && report" class="report-updating" role="status">
-            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+            <i class="ph ph-spin ph-spinner-gap" aria-hidden="true"></i>
             {{ $t("pages.reports.updating") }}
           </span>
           <div class="form-group-border select active label-active report-month">
-            <i class="pi pi-calendar" aria-hidden="true"></i>
+            <i class="ph ph-calendar-blank" aria-hidden="true"></i>
             <select :id="`${uid}-month`" v-model="month" :disabled="pending && !report">
               <option v-for="option in monthOptions" :key="option" :value="option">
                 {{ formatMonth(option, locale) }}
@@ -37,7 +37,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="mb-0" role="alert"><b>{{ $t("pages.reports.load_error") }}</b></p>
             <button type="button" class="btn btn-sm btn-light" @click="load">
-              <i class="pi pi-refresh"></i>
+              <i class="ph ph-arrows-clockwise"></i>
               {{ $t("pages.auth.sign.retry") }}
             </button>
           </div>
@@ -50,7 +50,7 @@
             <!-- Месяц ещё идёт: цифры неполные, сравнение — с тем же периодом прошлого месяца -->
             <div v-if="report.in_progress" class="col-span-12">
               <p class="field-hint mb-0">
-                <i class="pi pi-clock" aria-hidden="true"></i>
+                <i class="ph ph-clock" aria-hidden="true"></i>
                 {{ $t("pages.reports.in_progress", { date: formatDay(report.as_of, locale) }) }}
               </p>
             </div>
@@ -63,8 +63,8 @@
                 <p class="report-kpi-sub">
                   <span class="report-kpi-delta">
                     <i
-                      class="pi"
-                      :class="signedDelta > 0 ? 'pi-arrow-up' : signedDelta < 0 ? 'pi-arrow-down' : 'pi-equals'"
+                      class="ph"
+                      :class="signedDelta > 0 ? 'ph-arrow-up' : signedDelta < 0 ? 'ph-arrow-down' : 'ph-equals'"
                       aria-hidden="true"
                     ></i>
                     {{ deltaText }}
@@ -171,7 +171,7 @@
                     :disabled="!sortedMediators.length"
                     @click="downloadCsv"
                   >
-                    <i class="pi pi-download"></i>
+                    <i class="ph ph-download-simple"></i>
                     {{ $t("pages.reports.mediators.download") }}
                   </button>
                 </div>
@@ -230,7 +230,7 @@
                             :title="$t('pages.reports.mediators.agreements')"
                             :aria-label="`${$t('pages.reports.mediators.agreements')}: ${fullName(row)}`"
                           >
-                            <i class="pi pi-arrow-right"></i>
+                            <i class="ph ph-arrow-right"></i>
                           </nuxt-link>
                         </td>
                       </tr>
@@ -260,7 +260,7 @@
                         class="btn btn-light btn-sm btn-square shrink-0"
                         :aria-label="`${$t('pages.reports.mediators.agreements')}: ${fullName(row)}`"
                       >
-                        <i class="pi pi-arrow-right"></i>
+                        <i class="ph ph-arrow-right"></i>
                       </nuxt-link>
                     </div>
                     <p class="report-card-stats">

@@ -13,7 +13,7 @@
   <!-- Ошибка текста: нет пунктов или пустой пункт («Пункт 1.1 соглашения пустой…») -->
   <div v-if="errors['points']" class="col-span-12">
     <p class="text-danger mb-0" role="alert">
-      <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+      <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
       {{ errors["points"][0] }}
     </p>
   </div>
@@ -59,7 +59,7 @@
 
           <div v-if="docData.custom_template.save === true" class="col-span-12">
             <div class="form-group-border active">
-              <i class="pi pi-file"></i>
+              <i class="ph ph-file-text"></i>
               <input
                 v-model="docData.custom_template.name"
                 type="text"

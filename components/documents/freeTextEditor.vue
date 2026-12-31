@@ -2,7 +2,7 @@
   <!-- Весь текст документа в одном окне: пишут сами или вставляют из Word -->
   <div class="free-text-editor">
     <p class="field-hint mb-3">
-      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <i class="ph ph-info" aria-hidden="true"></i>
       <span>{{ $t(`pages.documents.text_mode.hint.${doctype}`) }}</span>
     </p>
 
@@ -20,11 +20,11 @@
     <!-- Очистить окно перед вставкой своего текста; вернуть — кнопкой «Отменить» на панели -->
     <div class="btn-wrap mt-3">
       <button v-if="!isEmpty" type="button" class="btn btn-light btn-sm" @click="replaceText('')">
-        <i class="pi pi-eraser"></i>
+        <i class="ph ph-eraser"></i>
         {{ $t("pages.documents.text_mode.clear") }}
       </button>
       <button v-else-if="typicalHtml" type="button" class="btn btn-outline-primary btn-sm" @click="replaceText(typicalHtml())">
-        <i class="pi pi-file-import"></i>
+        <i class="ph ph-file-arrow-down"></i>
         {{ $t("pages.documents.contract.insert_typical") }}
       </button>
     </div>

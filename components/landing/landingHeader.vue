@@ -17,7 +17,7 @@
       <div class="landing-header-actions">
         <selectLocale />
         <nuxt-link :to="cabinetLink" class="btn btn-primary btn-sm landing-header-login" @click="reachGoal('login')">
-          <i :class="isLoggedIn ? 'bi bi-grid' : 'bi bi-box-arrow-in-right'" aria-hidden="true"></i>
+          <i :class="isLoggedIn ? 'ph ph-squares-four' : 'ph ph-sign-in'" aria-hidden="true"></i>
           {{ isLoggedIn ? $t("landing.nav.cabinet") : $t("landing.nav.login") }}
         </nuxt-link>
       </div>

@@ -3,7 +3,7 @@
   <div v-if="signError" class="sign-error">
     <alert :className="'danger'">
       <p class="mb-0 font-medium" role="alert">
-        <i class="pi pi-exclamation-circle mr-1" aria-hidden="true"></i>
+        <i class="ph ph-warning-circle mr-1" aria-hidden="true"></i>
         {{ signError.message }}
       </p>
     </alert>
@@ -46,7 +46,7 @@
 
     <div>
       <button type="button" class="btn btn-primary" @click="props.retry">
-        <i class="pi pi-refresh"></i>
+        <i class="ph ph-arrows-clockwise"></i>
         {{ $t("pages.auth.sign.retry") }}
       </button>
     </div>
@@ -56,7 +56,7 @@
   <div v-else-if="signQR" class="sign-qr">
     <div>
       <button type="button" class="btn btn-light btn-sm" @click="props.clearQR">
-        <i class="pi pi-arrow-left"></i>
+        <i class="ph ph-arrow-left"></i>
         {{ $t("back") }}
       </button>
     </div>
@@ -66,20 +66,20 @@
 
       <div class="sign-apps">
         <a class="sign-app" :href="signQR.eGovMobileLaunchLink">
-          <i class="pi pi-mobile" aria-hidden="true"></i>
+          <i class="ph ph-device-mobile" aria-hidden="true"></i>
           <span class="sign-app-info">
             <span class="sign-app-title">{{ $t("pages.auth.select_links.item_1") }}</span>
             <span class="sign-app-hint">{{ $t("pages.auth.select_links.item_1_hint") }}</span>
           </span>
-          <i class="pi pi-external-link sign-app-arrow" aria-hidden="true"></i>
+          <i class="ph ph-arrow-square-out sign-app-arrow" aria-hidden="true"></i>
         </a>
         <a class="sign-app" :href="signQR.eGovBusinessLaunchLink">
-          <i class="pi pi-briefcase" aria-hidden="true"></i>
+          <i class="ph ph-briefcase" aria-hidden="true"></i>
           <span class="sign-app-info">
             <span class="sign-app-title">{{ $t("pages.auth.select_links.item_2") }}</span>
             <span class="sign-app-hint">{{ $t("pages.auth.select_links.item_2_hint") }}</span>
           </span>
-          <i class="pi pi-external-link sign-app-arrow" aria-hidden="true"></i>
+          <i class="ph ph-arrow-square-out sign-app-arrow" aria-hidden="true"></i>
         </a>
       </div>
 
@@ -92,10 +92,10 @@
 
     <!-- Код устарел: сам QR не показываем, предлагаем новый -->
     <div v-if="qrState === 'expired'" class="sign-qr-expired" role="status">
-      <i class="pi pi-clock" aria-hidden="true"></i>
+      <i class="ph ph-clock" aria-hidden="true"></i>
       <p class="mb-0">{{ $t("pages.auth.sign.qr_expired") }}</p>
       <button v-if="props.refreshQR" type="button" class="btn btn-primary btn-sm" @click="props.refreshQR">
-        <i class="pi pi-refresh"></i>
+        <i class="ph ph-arrows-clockwise"></i>
         {{ $t("pages.auth.sign.qr_refresh") }}
       </button>
     </div>
@@ -110,7 +110,7 @@
 
       <!-- Отсканировали — ждём подтверждения в приложении -->
       <p class="sign-waiting" :class="{ confirm: qrState === 'confirm' }" role="status">
-        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <i class="ph ph-spin ph-spinner-gap" aria-hidden="true"></i>
         {{ qrState === "confirm" ? $t("pages.auth.sign.qr_confirm") : $t("pages.auth.sign.qr_waiting") }}
       </p>
     </template>
@@ -118,7 +118,7 @@
     <p class="text-center text-sm mb-0">
       <a :href="egovAppsUrl" target="_blank" rel="noopener noreferrer">
         {{ $t("pages.auth.sign.get_app") }}
-        <i class="pi pi-external-link text-xs" aria-hidden="true"></i>
+        <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
       </a>
     </p>
   </div>
@@ -150,7 +150,7 @@
         class="sign-consent-error"
         role="alert"
       >
-        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <i class="ph ph-warning-circle" aria-hidden="true"></i>
         {{ $t("pages.auth.sign.consent_required") }}
       </p>
     </div>

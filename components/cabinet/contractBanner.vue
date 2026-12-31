@@ -3,8 +3,8 @@
        Не скрывается: исчезает после подписания -->
   <div v-if="notice" class="signatures-banner" :class="notice.overdue ? 'empty' : 'low'" role="status">
     <i
-      class="pi signatures-banner-icon"
-      :class="notice.overdue ? 'pi-ban' : 'pi-file-edit'"
+      class="ph signatures-banner-icon"
+      :class="notice.overdue ? 'ph-prohibit' : 'ph-pencil-line'"
       aria-hidden="true"
     ></i>
 

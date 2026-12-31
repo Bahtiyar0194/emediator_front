@@ -2,7 +2,7 @@
   <!-- Плашка о пакете подписей на главной медиатора:
        подписи кончились (красная) → осталось мало (жёлтая) → приветствие со стартовыми (синяя) -->
   <div v-if="kind" class="signatures-banner" :class="kind" role="status">
-    <i class="pi signatures-banner-icon" :class="icon" aria-hidden="true"></i>
+    <i class="ph signatures-banner-icon" :class="icon" aria-hidden="true"></i>
 
     <div class="min-w-0 flex-1">
       <p class="signatures-banner-title">{{ title }}</p>
@@ -21,7 +21,7 @@
         :title="$t('billing.banner.hide')"
         @click="hide"
       >
-        <i class="pi pi-times"></i>
+        <i class="ph ph-x"></i>
       </button>
     </div>
   </div>
@@ -90,7 +90,7 @@ const kind = computed(() => {
 const lowKey = computed(() => `${balance.value}/${open.value}`);
 
 const icon = computed(
-  () => ({ empty: "pi-ban", low: "pi-exclamation-triangle", welcome: "pi-gift" })[kind.value],
+  () => ({ empty: "ph-prohibit", low: "ph-warning", welcome: "ph-gift" })[kind.value],
 );
 
 const title = computed(() => {

@@ -12,27 +12,27 @@
         </p>
       </div>
       <button type="button" class="btn btn-primary" :disabled="preparing" @click="open">
-        <i class="pi" :class="preparing ? 'pi-spin pi-spinner' : 'pi-file-edit'" aria-hidden="true"></i>
+        <i class="ph" :class="preparing ? 'ph-spin ph-spinner-gap' : 'ph-pencil-line'" aria-hidden="true"></i>
         {{ $t("pages.profile.contract.open") }}
       </button>
     </template>
 
     <div v-if="contract.signed" :class="{ 'mt-4': contract.required }">
       <p>
-        <i class="pi pi-check-circle text-green-600 mr-1" aria-hidden="true"></i>
+        <i class="ph ph-check-circle text-green-600 mr-1" aria-hidden="true"></i>
         {{ $t("pages.profile.contract.signed_at", { date: formatDateTime(contract.signed.signed_at, locale), version: contract.signed.version }) }}
       </p>
       <p v-if="contract.signed.terminated_at" class="text-sm">
-        <i class="pi pi-ban mr-1" aria-hidden="true"></i>
+        <i class="ph ph-prohibit mr-1" aria-hidden="true"></i>
         {{ $t("pages.profile.contract.terminated_at", { date: formatDateTime(contract.signed.terminated_at, locale) }) }}
       </p>
       <div class="btn-wrap">
         <button type="button" class="btn btn-light" @click="view">
-          <i class="pi pi-file" aria-hidden="true"></i>
+          <i class="ph ph-file-text" aria-hidden="true"></i>
           {{ $t("pages.profile.contract.view") }}
         </button>
         <button type="button" class="btn btn-light" :title="$t('pages.profile.contract.cms_hint')" @click="downloadCms">
-          <i class="pi pi-download" aria-hidden="true"></i>
+          <i class="ph ph-download-simple" aria-hidden="true"></i>
           {{ $t("pages.profile.contract.cms") }}
         </button>
       </div>
@@ -61,12 +61,12 @@
           <p class="mb-0 text-sm text-inactive">{{ $t("pages.profile.contract.read_hint") }}</p>
           <div class="btn-wrap">
             <button type="button" class="btn btn-light" @click="downloadDraft">
-              <i class="pi pi-download" aria-hidden="true"></i>
+              <i class="ph ph-download-simple" aria-hidden="true"></i>
               {{ $t("pages.profile.contract.download") }}
             </button>
             <button type="button" class="btn btn-primary" @click="step = 'sign'">
               {{ $t("pages.profile.contract.to_sign") }}
-              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+              <i class="ph ph-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -74,7 +74,7 @@
 
       <template v-else>
         <button v-if="!signQR" type="button" class="cabinet-link mb-4" @click="backToText">
-          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+          <i class="ph ph-arrow-left" aria-hidden="true"></i>
           {{ $t("pages.profile.contract.to_text") }}
         </button>
         <signButtons

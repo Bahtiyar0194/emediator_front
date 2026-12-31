@@ -31,7 +31,7 @@
               class="custom-radio-button success"
             >
               <input type="radio" v-model="party.data.is_legal" :value="type.legal" />
-              <span><i class="pi pi-check"></i> {{ $t(type.title) }}</span>
+              <span><i class="ph ph-check"></i> {{ $t(type.title) }}</span>
             </label>
           </div>
         </div>
@@ -42,7 +42,7 @@
 
           <div class="col-span-12 sm:col-span-6 lg:col-span-4">
             <div class="form-group-border active">
-              <i class="pi pi-id-card" aria-hidden="true"></i>
+              <i class="ph ph-identification-card" aria-hidden="true"></i>
               <input
                 :id="`${uid}-bin`"
                 v-model="party.data.bin"
@@ -60,7 +60,7 @@
 
           <div v-if="legalForms.length > 0" class="col-span-12 sm:col-span-6 lg:col-span-4">
             <div class="form-group-border select active label-active">
-              <i class="pi pi-briefcase" aria-hidden="true"></i>
+              <i class="ph ph-briefcase" aria-hidden="true"></i>
               <select
                 :id="`${uid}-legal-form`"
                 v-model.number="party.data.legal_form_id"
@@ -90,7 +90,7 @@
 
           <div class="col-span-12 lg:col-span-4">
             <div class="form-group-border active">
-              <i class="pi pi-building" aria-hidden="true"></i>
+              <i class="ph ph-buildings" aria-hidden="true"></i>
               <input
                 :id="`${uid}-company-name`"
                 v-model="party.data.company_name"
@@ -111,7 +111,7 @@
           </div>
 
           <p class="col-span-12 party-subtitle">
-            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            <i class="ph ph-map-pin" aria-hidden="true"></i>
             {{ $t("organization_address") }}
           </p>
 
@@ -141,7 +141,7 @@
           <template #extra>
             <div v-if="isLegal && posts.length > 0" class="col-span-12 lg:col-span-4">
               <div class="form-group-border select active label-active">
-                <i class="pi pi-briefcase" aria-hidden="true"></i>
+                <i class="ph ph-briefcase" aria-hidden="true"></i>
                 <select
                   :id="`${uid}-post`"
                   v-model.number="party.data.post_type_id"
@@ -170,12 +170,12 @@
         <!-- По ИИН найден человек, но введённые данные отличаются — спрашиваем, а не затираем -->
         <div v-if="lookup.party" class="col-span-12">
           <div class="undo-bar" role="status">
-            <i class="pi pi-database text-corp" aria-hidden="true"></i>
+            <i class="ph ph-database text-corp" aria-hidden="true"></i>
             <span class="undo-bar-text">
               {{ $t("pages.documents.iin_search.conflict", { name: lookup.party.name }) }}
             </span>
             <button type="button" class="btn btn-sm btn-outline-primary" @click="applyLookup('party')">
-              <i class="pi pi-download"></i>
+              <i class="ph ph-download-simple"></i>
               {{ $t("pages.documents.iin_search.apply") }}
             </button>
             <button type="button" class="btn btn-sm btn-light" @click="lookup.party = null">
@@ -206,12 +206,12 @@
           <!-- По ИИН найден человек, но введённые данные отличаются — спрашиваем, а не затираем -->
           <div v-if="lookup.attorney" class="col-span-12">
             <div class="undo-bar" role="status">
-              <i class="pi pi-database text-corp" aria-hidden="true"></i>
+              <i class="ph ph-database text-corp" aria-hidden="true"></i>
               <span class="undo-bar-text">
                 {{ $t("pages.documents.iin_search.conflict", { name: lookup.attorney.name }) }}
               </span>
               <button type="button" class="btn btn-sm btn-outline-primary" @click="applyLookup('attorney')">
-                <i class="pi pi-download"></i>
+                <i class="ph ph-download-simple"></i>
                 {{ $t("pages.documents.iin_search.apply") }}
               </button>
               <button type="button" class="btn btn-sm btn-light" @click="lookup.attorney = null">
@@ -222,7 +222,7 @@
 
           <div v-if="attorneyTypes.length > 0" class="col-span-12 lg:col-span-4">
             <div class="form-group-border select active label-active">
-              <i class="pi pi-file" aria-hidden="true"></i>
+              <i class="ph ph-file-text" aria-hidden="true"></i>
               <select
                 :id="`${uid}-attorney-type`"
                 v-model.number="party.data.attorney.type_id"
@@ -252,7 +252,7 @@
 
           <div class="col-span-12 sm:col-span-6 lg:col-span-4">
             <div class="form-group-border active">
-              <i class="pi pi-hashtag" aria-hidden="true"></i>
+              <i class="ph ph-hash" aria-hidden="true"></i>
               <input
                 :id="`${uid}-attorney-num`"
                 v-model="party.data.attorney.num"
@@ -274,7 +274,7 @@
 
           <div class="col-span-12 sm:col-span-6 lg:col-span-4">
             <div class="form-group-border active">
-              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <i class="ph ph-calendar-blank" aria-hidden="true"></i>
               <input
                 :id="`${uid}-attorney-date`"
                 v-model="party.data.attorney.date"

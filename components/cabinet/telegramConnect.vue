@@ -1,8 +1,8 @@
 <template>
   <!-- Не подключён: яркий баннер, зовёт подключить -->
   <section v-if="!telegram.linked" class="tg-banner" aria-labelledby="tg-banner-title">
-    <i class="pi pi-telegram tg-banner-bg" aria-hidden="true"></i>
-    <div class="tg-banner-icon" aria-hidden="true"><i class="pi pi-telegram"></i></div>
+    <i class="ph ph-telegram-logo tg-banner-bg" aria-hidden="true"></i>
+    <div class="tg-banner-icon" aria-hidden="true"><i class="ph-duotone ph-telegram-logo"></i></div>
 
     <div class="tg-banner-body">
       <h2 id="tg-banner-title" class="tg-banner-title">{{ $t("pages.profile.telegram.banner_title") }}</h2>
@@ -14,17 +14,17 @@
       <template v-else>
         <p class="tg-banner-text">{{ $t("pages.profile.telegram.banner_text") }}</p>
         <ul class="tg-banner-chips">
-          <li><i class="pi pi-pen-to-square" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_documents") }}</li>
-          <li><i class="pi pi-bell" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_turn") }}</li>
-          <li><i class="pi pi-shield" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_private") }}</li>
+          <li><i class="ph ph-note-pencil" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_documents") }}</li>
+          <li><i class="ph ph-bell" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_turn") }}</li>
+          <li><i class="ph ph-shield" aria-hidden="true"></i>{{ $t("pages.profile.telegram.chip_private") }}</li>
         </ul>
       </template>
     </div>
 
     <button type="button" class="tg-banner-button" :disabled="busy" @click="connect">
-      <i class="pi pi-telegram" aria-hidden="true"></i>
+      <i class="ph ph-telegram-logo" aria-hidden="true"></i>
       {{ $t("pages.profile.telegram.connect_short") }}
-      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      <i class="ph ph-arrow-right" aria-hidden="true"></i>
     </button>
   </section>
 
@@ -35,7 +35,7 @@
 
     <div class="cabinet-status mb-4" role="status">
       <p class="mb-0">
-        <i class="pi pi-check-circle mr-1" aria-hidden="true"></i>
+        <i class="ph ph-check-circle mr-1" aria-hidden="true"></i>
         <b>{{ $t("pages.profile.telegram.connected") }}</b>
       </p>
     </div>

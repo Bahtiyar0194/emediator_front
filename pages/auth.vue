@@ -27,16 +27,16 @@
     <!-- Для новичков: аккаунт не нужно создавать заранее, и где взять ЭЦП -->
     <div v-if="!authQR && !signError" class="auth-help">
       <p class="mb-0">
-        <i class="pi pi-user-plus" aria-hidden="true"></i>
+        <i class="ph ph-user-plus" aria-hidden="true"></i>
         {{ $t("pages.auth.help.first_login") }}
       </p>
       <p class="mb-0">
-        <i class="pi pi-key" aria-hidden="true"></i>
+        <i class="ph ph-key" aria-hidden="true"></i>
         <span>
           {{ $t("pages.auth.help.no_eds") }}
           <a :href="edsHelpUrl" target="_blank" rel="noopener noreferrer">
             {{ $t("pages.auth.help.get_eds") }}
-            <i class="pi pi-external-link text-xs" aria-hidden="true"></i>
+            <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
           </a>
         </span>
       </p>

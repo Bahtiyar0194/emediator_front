@@ -18,7 +18,7 @@
       <!-- Нет доступа к тексту — спокойное пояснение вместо PDF -->
       <div v-else-if="noAccess" class="doc-locked">
         <span class="doc-locked-icon" aria-hidden="true">
-          <i class="pi pi-lock"></i>
+          <i class="ph ph-lock-simple"></i>
         </span>
         <p class="doc-locked-title">{{ $t(`pages.documents.tab.no_access.${props.type}.title`) }}</p>
         <p class="doc-locked-text">{{ $t(`pages.documents.tab.no_access.${props.type}.text`) }}</p>
@@ -31,7 +31,7 @@
             <b>{{ $t("pages.documents.view.load_error") }}</b>
           </p>
           <button type="button" class="btn btn-sm btn-light" @click="loadPdf">
-            <i class="pi pi-refresh"></i>
+            <i class="ph ph-arrows-clockwise"></i>
             {{ $t("pages.auth.sign.retry") }}
           </button>
         </div>
@@ -52,7 +52,7 @@
     <div class="col-span-12 lg:col-span-4 order-1 lg:order-2">
       <scrollFadeContainer :maxHeight="'var(--doc-viewer-h)'" :fadeSize="40" class="doc-side doc-scroll">
         <div class="doc-status" :class="statusInfo.className" role="status">
-          <i class="pi" :class="statusInfo.icon" aria-hidden="true"></i>
+          <i class="ph" :class="statusInfo.icon" aria-hidden="true"></i>
           <div class="min-w-0">
             <p class="doc-status-title">{{ statusInfo.title }}</p>
             <p v-if="statusInfo.text" class="doc-status-text">{{ statusInfo.text }}</p>
@@ -61,7 +61,7 @@
 
         <!-- Свой договор медиации ещё не подписан — сначала его, затем соглашение -->
         <p v-if="showContractFirstHint" class="field-hint mt-3">
-          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          <i class="ph ph-info" aria-hidden="true"></i>
           {{ $t("pages.documents.tab.contract_first") }}
         </p>
 
@@ -69,7 +69,7 @@
              подписей нет: сначала пополнить пакет, затем подписать -->
         <div v-if="signBlockedByBilling" class="doc-no-signatures" role="alert">
           <p class="doc-no-signatures-title">
-            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            <i class="ph ph-warning" aria-hidden="true"></i>
             {{ $t("billing.sign_blocked.title") }}
           </p>
           <p class="doc-no-signatures-text">{{ $t("billing.sign_blocked.text") }}</p>
@@ -79,7 +79,7 @@
             class="btn btn-primary btn-sm"
             @click="props.openSignaturesModal()"
           >
-            <i class="pi pi-wallet"></i>
+            <i class="ph ph-wallet"></i>
             {{ $t("billing.banner.topup") }}
           </button>
         </div>
@@ -95,7 +95,7 @@
             :aria-busy="pending ? 'true' : null"
             @click="props.openSignModal(props.type)"
           >
-            <i class="pi" :class="pending ? 'pi-spin pi-spinner' : 'pi-pen-to-square'"></i>
+            <i class="ph" :class="pending ? 'ph-spin ph-spinner-gap' : 'ph-note-pencil'"></i>
             {{ $t("pages.documents.sign." + props.type) }}
           </button>
 
@@ -106,17 +106,17 @@
             class="btn btn-light"
             @click="props.openVerifySignModal(props.type)"
           >
-            <i class="pi pi-verified"></i>
+            <i class="ph ph-seal-check"></i>
             {{ $t("pages.documents.sign.verify.title") }}
           </button>
 
           <button v-if="canEdit" type="button" class="btn btn-light" @click="props.openModal('edit')">
-            <i class="pi pi-pencil"></i>
+            <i class="ph ph-pencil-simple"></i>
             {{ $t("edit") }}
           </button>
 
           <button v-if="pdfBytes" type="button" class="btn btn-light" @click="downloadPdf">
-            <i class="pi pi-download"></i>
+            <i class="ph ph-download-simple"></i>
             {{ $t("download_pdf") }}
           </button>
         </div>
@@ -307,7 +307,7 @@ const formatDay = (value) =>
 const statusInfo = computed(() => {
   if (!unsignedParties.value.length) {
     return {
-      icon: "pi-check-circle",
+      icon: "ph-check-circle",
       className: "done",
       title: t("pages.documents.tab.status.all_signed"),
       text: "",
@@ -317,7 +317,7 @@ const statusInfo = computed(() => {
   // Медиатор ждёт стороны — когда сможет подписать и кого ждём (без него самого)
   if (mediatorWaiting.value) {
     return {
-      icon: "pi-clock",
+      icon: "ph-clock",
       className: "",
       title: t("pages.documents.tab.status.mediator_last"),
       text: t("pages.documents.tab.status.mediator_waiting", { names: namesOf(othersUnsigned.value) }),
@@ -329,7 +329,7 @@ const statusInfo = computed(() => {
     const others = unsignedParties.value.filter((party) => !isMine(party));
 
     return {
-      icon: "pi-pen-to-square",
+      icon: "ph-note-pencil",
       className: "action",
       title: t("pages.documents.tab.status.your_turn"),
       text: others.length
@@ -341,7 +341,7 @@ const statusInfo = computed(() => {
   const mySignedAt = myParties.value.map((party) => party.signed_at).filter(Boolean).sort().pop();
 
   return {
-    icon: "pi-clock",
+    icon: "ph-clock",
     className: "",
     title: mySignedAt
       ? t("pages.documents.tab.status.you_signed", { date: formatDay(mySignedAt) })

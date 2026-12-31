@@ -10,6 +10,11 @@ export const useNotifications = () => {
   const lastSeenId = useState("notificationsLastSeen", () => 0);
   // Растёт, когда пришли новые уведомления: страница документов обновляет список
   const version = useState("notificationsVersion", () => 0);
+  // Меню кабинета: sign — документы ждут вашей подписи, profile — в профиле нужно действие
+  const menu = useState("notificationsMenu", () => ({ sign: 0, profile: false }));
+  // Значки «Заказы подписей» и «Заявки медиаторов» (usePendingOrders, usePendingApplications)
+  const pendingOrders = useState("pendingOrders", () => 0);
+  const pendingApplications = useState("pendingApplications", () => 0);
   const { $axiosPlugin } = useNuxtApp();
   const { locale } = useI18n();
 
@@ -29,6 +34,10 @@ export const useNotifications = () => {
 
         items.value = list;
         unread.value = response.data.unread || 0;
+        menu.value = response.data.menu || { sign: 0, profile: false };
+        // null — этих пунктов в меню нет: значки не трогаем
+        if (menu.value.orders != null) pendingOrders.value = menu.value.orders;
+        if (menu.value.applications != null) pendingApplications.value = menu.value.applications;
         failed.value = false;
         lastSeenId.value = Math.max(lastSeenId.value, ...list.map((item) => item.id), 0);
         loaded.value = true;
@@ -72,7 +81,8 @@ export const useNotifications = () => {
     failed.value = false;
     loaded.value = false;
     lastSeenId.value = 0;
+    menu.value = { sign: 0, profile: false };
   };
 
-  return { items, unread, failed, loaded, version, refresh, markRead, markAllRead, reset };
+  return { items, unread, failed, loaded, version, menu, refresh, markRead, markAllRead, reset };
 };

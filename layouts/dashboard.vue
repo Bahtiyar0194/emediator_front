@@ -29,7 +29,7 @@
         >
           <nuxt-link :to="localePath(item.link)">
             <i :class="item.icon"></i>
-            <!-- Неоплаченные заказы, заявки на проверке: видно и в свёрнутом меню -->
+            <!-- Ждут вашей подписи, неоплаченные заказы, заявки на проверке: видно и в свёрнутом меню -->
             <span
               v-if="item.badge && badges[item.badge] > 0"
               class="db__menu-badge"
@@ -37,6 +37,13 @@
             >
               {{ badges[item.badge] > 99 ? "99+" : badges[item.badge] }}
             </span>
+            <!-- В профиле нужно действие: договор, возвращённая заявка, каталог -->
+            <span
+              v-else-if="item.dot && dots[item.dot]"
+              class="db__menu-dot"
+              role="img"
+              :aria-label="$t(`pages.${item.dot}.menu_dot`)"
+            ></span>
             <span class="font-medium" :class="{ show: showMenu === true }">{{
               $t(item.title)
             }}</span>
@@ -57,7 +64,7 @@
         <div v-else class="custom-grid">
           <div class="col-span-12">
             <div class="content-center">
-              <i class="pi pi-lock text-6xl mb-2 text-corp"></i>
+              <i class="ph-duotone ph-lock-simple text-6xl mb-2 text-corp"></i>
               <div class="text-center">
                 <h4 class="mb-2">{{ $t("errors.page_is_not_available") }}</h4>
                 <nuxt-link class="text-corp" :to="localePath('/dashboard')"
@@ -128,47 +135,49 @@ provide("openPolicyModal", () => {
 const dashboardMenu = [
   {
     title: "pages.dashboard.title",
-    icon: "pi pi-home",
+    icon: "ph-duotone ph-house",
     link: "/dashboard",
     roles: [1, 2, 3, 4, 5],
+    badge: "dashboard",
   },
   {
     title: "pages.users.title",
-    icon: "pi pi-users",
+    icon: "ph-duotone ph-users",
     link: "/dashboard/users",
     roles: [1, 2, 5],
   },
   {
     title: "pages.reports.title",
-    icon: "pi pi-chart-bar",
+    icon: "ph-duotone ph-chart-bar",
     link: "/dashboard/reports",
     roles: [1, 5],
   },
   {
     title: "pages.orders.title",
-    icon: "pi pi-wallet",
+    icon: "ph-duotone ph-wallet",
     link: "/dashboard/orders",
     roles: [1, 5],
     badge: "orders",
   },
   {
     title: "pages.applications.title",
-    icon: "pi pi-verified",
+    icon: "ph-duotone ph-seal-check",
     link: "/dashboard/applications",
     roles: [1, 5],
     badge: "applications",
   },
   {
     title: "pages.operator.title",
-    icon: "pi pi-building",
+    icon: "ph-duotone ph-buildings",
     link: "/dashboard/operator",
     roles: [5],
   },
   {
     title: "pages.profile.title",
-    icon: "pi pi-id-card",
+    icon: "ph-duotone ph-identification-card",
     link: "/dashboard/profile",
     roles: [1, 2, 3, 4, 5],
+    dot: "profile",
   },
 ];
 
@@ -196,7 +205,14 @@ watch(() => route.query.signatures, openRequestedSignatures);
 // Значки у «Заказов подписей» и «Заявок медиаторов» — только владельцу и главному администратору; обновляем при каждом переходе
 const { count: pendingOrders, refresh: refreshPendingOrders } = usePendingOrders();
 const { count: pendingApplications, refresh: refreshPendingApplications } = usePendingApplications();
-const badges = computed(() => ({ orders: pendingOrders.value, applications: pendingApplications.value }));
+// Документы, ждущие подписи, и точка у профиля — из опроса колокольчика (раз в 30 секунд)
+const { menu: notificationMenu } = useNotifications();
+const badges = computed(() => ({
+  dashboard: notificationMenu.value.sign,
+  orders: pendingOrders.value,
+  applications: pendingApplications.value,
+}));
+const dots = computed(() => ({ profile: notificationMenu.value.profile }));
 const isSuperAdmin = computed(() => [1, 5].includes(authUser.value?.current_role_id));
 
 watch(

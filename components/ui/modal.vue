@@ -37,7 +37,7 @@
           @click="closeModal"
           class="modal-close-button"
         >
-          <i class="bi bi-x"></i>
+          <i class="ph ph-x"></i>
         </button>
       </div>
       <!-- Содержимое закрытого окна не создаётся: на странице много окон, и их формы,

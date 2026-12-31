@@ -3,8 +3,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: [
     '~/assets/css/main.css',
-    'primeicons/primeicons.css',
-    'bootstrap-icons/font/bootstrap-icons.css',
+    '@phosphor-icons/web/regular',
+    '@phosphor-icons/web/duotone',
   ],
   app: {
     head: {

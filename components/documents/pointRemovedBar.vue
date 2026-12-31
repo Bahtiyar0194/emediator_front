@@ -1,12 +1,12 @@
 <template>
   <!-- Пункт только что удалён — его можно вернуть (вместе с подпунктами и текстом) -->
   <div v-if="visible" class="undo-bar mb-3" role="status">
-    <i class="pi pi-trash text-inactive" aria-hidden="true"></i>
+    <i class="ph ph-trash text-inactive" aria-hidden="true"></i>
     <span class="undo-bar-text">
       {{ $t("pages.documents.point.removed", { num: lastRemoved.label }) }}
     </span>
     <button type="button" class="btn btn-sm btn-outline-primary" @click="restore">
-      <i class="pi pi-undo"></i>
+      <i class="ph ph-arrow-counter-clockwise"></i>
       {{ $t("pages.documents.contract.undo") }}
     </button>
     <button
@@ -16,7 +16,7 @@
       :title="$t('pages.documents.contract.dismiss')"
       @click="dismissRemoved"
     >
-      <i class="pi pi-times"></i>
+      <i class="ph ph-x"></i>
     </button>
   </div>
 </template>

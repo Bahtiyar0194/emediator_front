@@ -24,11 +24,11 @@
             {{ agreement.template_name || agreement.agreement_type_name }}
           </b>
           <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
-            <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+            <i class="ph ph-note-pencil" aria-hidden="true"></i>
             {{ $t("pages.documents.agreement.needs_my_signature") }}
           </span>
           <span v-if="locked(agreement)" class="locked-badge">
-            <i class="pi pi-lock" aria-hidden="true"></i>
+            <i class="ph ph-lock-simple" aria-hidden="true"></i>
             {{ $t("pages.documents.agreement.participants_only") }}
           </span>
         </span>
@@ -93,11 +93,11 @@
         <div class="flex flex-col items-start gap-1">
           <b>{{ agreement.template_name || agreement.agreement_type_name }}</b>
           <span v-if="Number(agreement.needs_my_signature)" class="needs-sign-badge">
-            <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+            <i class="ph ph-note-pencil" aria-hidden="true"></i>
             {{ $t("pages.documents.agreement.needs_my_signature") }}
           </span>
           <span v-if="locked(agreement)" class="locked-badge">
-            <i class="pi pi-lock" aria-hidden="true"></i>
+            <i class="ph ph-lock-simple" aria-hidden="true"></i>
             {{ $t("pages.documents.agreement.participants_only") }}
           </span>
         </div>

@@ -25,7 +25,7 @@
       <div class="col-span-12" v-show="hasAgreements">
         <div class="flex flex-wrap items-center gap-2">
           <div class="form-group-border active flex-1 min-w-[14rem]">
-            <i class="pi pi-search" aria-hidden="true"></i>
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
             <input
               id="filter-search"
               type="search"
@@ -39,7 +39,7 @@
           </div>
 
           <button @click="showHideAgreementSearchFilter" class="btn btn-light" type="button">
-            <i class="pi pi-sliders-h"></i>
+            <i class="ph ph-sliders-horizontal"></i>
             {{
               searchFilter === true
                 ? $t("hide_search_filter")
@@ -54,7 +54,7 @@
           </button>
 
           <button class="btn btn-primary" type="button" @click="startCreate">
-            <i class="pi pi-plus"></i>
+            <i class="ph ph-plus"></i>
             {{ $t("pages.documents.agreement.create") }}
           </button>
         </div>
@@ -64,7 +64,7 @@
            Счётчики — всегда по своим соглашениям; администратор, смотрящий чужие, это видит -->
       <div class="col-span-12" v-if="hasAgreements">
         <p v-if="adminWideView" class="summary-scope">
-          <i class="pi pi-user" aria-hidden="true"></i>
+          <i class="ph ph-user" aria-hidden="true"></i>
           {{ $t("pages.documents.agreement.summary.mine_only") }}
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
@@ -79,7 +79,7 @@
           >
             <!-- Иконка на подложке её же цвета -->
             <span class="summary-icon" :class="card.color" aria-hidden="true">
-              <i class="pi" :class="card.icon"></i>
+              <i class="ph" :class="card.icon"></i>
             </span>
             <div class="min-w-0">
               <div class="text-2xl font-semibold leading-none">
@@ -96,7 +96,7 @@
       <!-- Соглашения одного медиатора (переход из отчёта для администратора) -->
       <div v-if="mediatorFilter" class="col-span-12">
         <span class="filter-chip">
-          <i class="pi pi-user" aria-hidden="true"></i>
+          <i class="ph ph-user" aria-hidden="true"></i>
           {{ $t("pages.documents.agreement.mediator_filter", { name: mediatorFilterName || mediatorFilter }) }}
           <button
             type="button"
@@ -105,7 +105,7 @@
             :title="$t('pages.documents.agreement.mediator_filter_off')"
             @click="clearMediatorFilter"
           >
-            <i class="pi pi-times"></i>
+            <i class="ph ph-x"></i>
           </button>
         </span>
       </div>
@@ -113,7 +113,7 @@
       <!-- Включён быстрый фильтр из блока «Требует действия» — видно и легко снять -->
       <div v-if="actionFilter" class="col-span-12">
         <span class="filter-chip">
-          <i class="pi pi-filter" aria-hidden="true"></i>
+          <i class="ph ph-funnel" aria-hidden="true"></i>
           {{ actionFilterTitle }}
           <button
             type="button"
@@ -122,7 +122,7 @@
             :title="$t('pages.documents.agreement.quick_filter_off')"
             @click="toggleActionFilter(actionFilter)"
           >
-            <i class="pi pi-times"></i>
+            <i class="ph ph-x"></i>
           </button>
         </span>
       </div>
@@ -143,7 +143,7 @@
                 :title="$t('hide_search_filter')"
                 @click="searchFilter = false"
               >
-                <i class="pi pi-times"></i>
+                <i class="ph ph-x"></i>
               </button>
             </div>
             <form id="agreement-filter-form" @submit.prevent ref="searchFormRef">
@@ -151,7 +151,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border select active label-active">
-                    <i class="pi pi-file"></i>
+                    <i class="ph ph-file-text"></i>
                     <select id="filter-agreement-status" name="agreement_status_id" @change="applyFilter">
                       <option value="">
                         {{ $t("pages.documents.agreement.any_status") }}
@@ -170,7 +170,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border select active label-active">
-                    <i class="pi pi-file"></i>
+                    <i class="ph ph-file-text"></i>
                     <select id="filter-contract-status" name="contract_status_id" @change="applyFilter">
                       <option value="">
                         {{ $t("pages.documents.agreement.any_status") }}
@@ -189,7 +189,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-calendar"></i>
+                    <i class="ph ph-calendar-blank"></i>
                     <!-- «С» не позже «по» и наоборот -->
                     <input
                       id="filter-date-from"
@@ -206,7 +206,7 @@
 
                 <div class="col-span-12">
                   <div class="form-group-border active">
-                    <i class="pi pi-calendar"></i>
+                    <i class="ph ph-calendar-blank"></i>
                     <input
                       id="filter-date-to"
                       v-model="dateTo"
@@ -243,7 +243,7 @@
                       class="btn btn-sm btn-outline-primary"
                       @click="resetAgreementSearchFilter"
                     >
-                      <i class="pi pi-undo"></i>
+                      <i class="ph ph-arrow-counter-clockwise"></i>
                       {{ $t("reset_search_filter") }}
                     </button>
                   </div>
@@ -263,7 +263,7 @@
           <!-- Подсказка нужна один раз: «Понятно» скрывает её на этом устройстве -->
           <div v-if="!statusHintHidden" class="mb-5 flex items-start gap-3">
             <p class="field-hint flex-1">
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <i class="ph ph-info" aria-hidden="true"></i>
               {{ $t("pages.documents.agreement.status_hint") }}
             </p>
             <button type="button" class="btn btn-light btn-sm shrink-0" @click="hideStatusHint">
@@ -275,7 +275,7 @@
           <!-- Телефон: понятные варианты сортировки вместо заголовков колонок таблицы -->
           <div v-if="!isDesktop" class="mb-3">
             <div class="form-group-border select active label-active">
-              <i class="pi pi-sort-alt" aria-hidden="true"></i>
+              <i class="ph ph-arrows-down-up" aria-hidden="true"></i>
               <select id="mobile-sort" :value="mobileSortValue" @change="applyMobileSort($event.target.value)">
                 <option v-for="option in mobileSortOptions" :key="option.value" :value="option.value">
                   {{ option.title }}
@@ -350,7 +350,7 @@
               {{ $t("nothing_was_found_for_your_query") }}
             </p>
             <button type="button" class="btn btn-sm btn-outline-primary" @click="resetAllFilters">
-              <i class="pi pi-filter-slash"></i>
+              <i class="ph ph-funnel-x"></i>
               {{ $t("reset_search_filter") }}
             </button>
           </div>
@@ -379,7 +379,7 @@
               type="button"
               @click="startCreate"
             >
-              <i class="pi pi-plus"></i>
+              <i class="ph ph-plus"></i>
               {{ $t("pages.documents.agreement.create") }}
             </button>
           </div>
@@ -503,17 +503,17 @@
             @click="backToStep(currentStep - 1)"
             type="button"
           >
-            <i class="pi pi-arrow-left"></i>
+            <i class="ph ph-arrow-left"></i>
             {{ $t("back") }}
           </button>
 
           <button class="btn btn-primary" type="submit" form="agreement-wizard-form">
             <template v-if="currentStep !== documentSteps.length">
-              <i class="pi pi-arrow-right"></i>
+              <i class="ph ph-arrow-right"></i>
               {{ $t("continue") }}
             </template>
             <template v-else>
-              <i class="pi pi-check"></i>
+              <i class="ph ph-check"></i>
               {{ $t("save") }}
             </template>
           </button>
@@ -585,7 +585,7 @@
 
         <div class="col-span-12">
           <button class="btn btn-primary btn-sm" @click="getCmsFile()">
-            <i class="pi pi-download"></i>
+            <i class="ph ph-download-simple"></i>
             {{ $t("pages.documents.sign.verify.download_file") }}
           </button>
         </div>
@@ -605,7 +605,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            <i class="pi pi-external-link"></i>
+            <i class="ph ph-arrow-square-out"></i>
             {{ $t("pages.documents.sign.verify.open_site") }}
           </a>
         </div>
@@ -614,7 +614,7 @@
 
         <div class="col-span-12">
           <p class="field-hint">
-            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <i class="ph ph-info" aria-hidden="true"></i>
             {{ $t("pages.documents.sign.verify.step_3_hint") }}
           </p>
         </div>
@@ -667,7 +667,7 @@
           {{ $t("cancel") }}
         </button>
         <button type="button" class="btn btn-danger" @click="deleteTableConfirm()">
-          <i class="pi pi-trash"></i>
+          <i class="ph ph-trash"></i>
           {{ $t("table.delete.submit") }}
         </button>
       </div>
@@ -698,7 +698,7 @@
           {{ $t("cancel") }}
         </button>
         <button type="button" class="btn btn-outline-danger" @click="confirmEditReset">
-          <i class="pi pi-pencil"></i>
+          <i class="ph ph-pencil-simple"></i>
           {{ $t("pages.documents.tab.edit_reset.confirm") }}
         </button>
       </div>
@@ -724,7 +724,7 @@
           {{ $t("pages.documents.agreement.close_confirm.keep") }}
         </button>
         <button type="button" class="btn btn-outline-danger" @click="confirmCloseEditModal">
-          <i class="pi pi-times"></i>
+          <i class="ph ph-x"></i>
           {{ $t("pages.documents.agreement.close_confirm.discard") }}
         </button>
       </div>
@@ -818,20 +818,20 @@ const summaryCards = computed(() => [
   {
     key: "awaiting_my_signature",
     title: t("pages.documents.agreement.summary.awaiting_my_signature"),
-    icon: "pi-pen-to-square",
+    icon: "ph-note-pencil",
     color:
       summary.value.awaiting_my_signature > 0 ? "text-warning" : "text-inactive",
   },
   {
     key: "awaiting_others",
     title: t("pages.documents.agreement.summary.awaiting_others"),
-    icon: "pi-clock",
+    icon: "ph-clock",
     color: "text-corp",
   },
   {
     key: "completed",
     title: t("pages.documents.agreement.summary.completed"),
-    icon: "pi-check-circle",
+    icon: "ph-check-circle",
     color: "text-success",
   },
 ]);
@@ -1204,14 +1204,14 @@ const table_tabs_data = computed(() => [
   {
     name: "custom",
     title: t("table.custom.title"),
-    icon: "pi pi-table",
+    icon: "ph ph-table",
     component: custom,
     props: {},
   },
   {
     name: "repayment_schedule",
     title: t("table.repayment_schedule.title"),
-    icon: "pi pi-calendar",
+    icon: "ph ph-calendar-blank",
     component: graphic,
     props: {},
   },
@@ -1436,7 +1436,7 @@ const tabs_data = computed(() => [
   {
     name: "contract",
     title: t("pages.documents.contract.title"),
-    icon: canViewDocument(currentAgreement.value.contract) ? "pi pi-file" : "pi pi-lock",
+    icon: canViewDocument(currentAgreement.value.contract) ? "ph ph-file-text" : "ph ph-lock-simple",
     ...signingBadge(currentAgreement.value.contract),
     component: documentTab,
     props: {
@@ -1454,7 +1454,7 @@ const tabs_data = computed(() => [
   {
     name: "agreement",
     title: t("pages.documents.agreement.title"),
-    icon: canViewDocument(currentAgreement.value.agreement) ? "pi pi-file" : "pi pi-lock",
+    icon: canViewDocument(currentAgreement.value.agreement) ? "ph ph-file-text" : "ph ph-lock-simple",
     ...signingBadge(currentAgreement.value.agreement),
     component: documentTab,
     props: {
