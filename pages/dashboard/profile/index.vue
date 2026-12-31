@@ -136,6 +136,8 @@
           </template>
         </section>
 
+        <nameGenitive v-if="profile.name_genitive" :genitive="profile.name_genitive" @update="profile.name_genitive = $event" />
+
         <catalogVisibility v-if="profile.catalog" id="catalog-card" :catalog="profile.catalog" @update="profile.catalog = $event" />
 
         <telegramConnect v-if="profile.telegram" :telegram="profile.telegram" @update="profile.telegram = $event" />
@@ -225,6 +227,7 @@ import modal from "../../../components/ui/modal.vue";
 import joiningContract from "../../../components/cabinet/joiningContract.vue";
 import mediatorDetails from "../../../components/cabinet/mediatorDetails.vue";
 import mediatorForm from "../../../components/cabinet/mediatorForm.vue";
+import nameGenitive from "../../../components/cabinet/nameGenitive.vue";
 import profilePhoto from "../../../components/cabinet/profilePhoto.vue";
 import telegramConnect from "../../../components/cabinet/telegramConnect.vue";
 import { formatDateTime } from "../../../utils/formatDate";
