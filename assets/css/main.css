@@ -6576,3 +6576,50 @@ html.landing-menu-open{
     box-shadow: 0 0 0 2px #fff;
     opacity: 1;
 }
+
+/* Оценка медиатора: в окне соглашения, в каталоге, в профиле */
+.mediator-rating{
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-3 px-4 py-3 rounded-xl;
+    background-color: var(--accent-soft);
+}
+
+.mediator-rating.done{
+    @apply justify-start gap-x-2 py-2 text-sm bg-transparent px-0;
+    color: var(--text-muted);
+}
+
+.mediator-rating-title{
+    @apply font-semibold mb-0.5;
+}
+
+.mediator-rating-hint{
+    @apply text-xs mb-0 whitespace-normal;
+    color: var(--text-muted);
+}
+
+.mediator-rating-stars{
+    @apply inline-flex items-center;
+}
+
+.mediator-rating-stars button{
+    @apply p-1 text-2xl leading-none rounded-md;
+    color: var(--text-muted);
+}
+
+.mediator-rating-stars button:focus-visible{
+    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: none;
+}
+
+.mediator-rating-stars .on,
+.rating-star{
+    @apply text-amber-500;
+}
+
+.cabinet-rating{
+    @apply flex items-start gap-2 text-sm;
+}
+
+.cabinet-rating i{
+    @apply text-lg leading-5;
+}

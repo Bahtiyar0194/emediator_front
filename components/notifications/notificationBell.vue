@@ -76,6 +76,7 @@ const icons = {
   updated: "ph-pencil-line",
   signed: "ph-note-pencil",
   completed: "ph-check-circle",
+  completed_rate: "ph-star",
   your_turn: "ph-warning-circle",
   contract_notice: "ph-pencil-line",
   contract_reminder: "ph-clock",

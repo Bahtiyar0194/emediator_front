@@ -4,6 +4,15 @@
     <h2 class="cabinet-title">{{ $t("pages.profile.catalog.title") }}</h2>
     <p>{{ $t("pages.profile.catalog.text") }}</p>
 
+    <!-- Свои оценки: средняя — от rating_min оценок, кто оценил — не показывается (пункт 8.6) -->
+    <p v-if="catalog.rating?.count" class="cabinet-rating">
+      <i class="ph-duotone ph-star icon-filled rating-star" aria-hidden="true"></i>
+      <span v-if="catalog.rating.average !== null">
+        {{ $t("pages.profile.catalog.rating", { average: formatAverage(catalog.rating.average), count: catalog.rating.count }) }}
+      </span>
+      <span v-else>{{ $t("pages.profile.catalog.rating_few", { count: catalog.rating.count, min: catalog.rating_min }) }}</span>
+    </p>
+
     <label class="custom-checkbox">
       <input type="checkbox" :checked="catalog.visible" :disabled="busy" @change="toggle($event.target)" />
       <span>{{ $t("pages.profile.catalog.consent") }}</span>
@@ -41,6 +50,8 @@ const { $axiosPlugin } = useNuxtApp();
 const { t, localeProperties } = useI18n();
 const toast = useToast();
 const busy = ref(false);
+
+const formatAverage = (value) => Number(value).toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const reasons = computed(() => props.catalog.missing.filter((key) => key !== "consent"));
 

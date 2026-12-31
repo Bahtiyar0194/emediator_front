@@ -281,6 +281,11 @@
             <userSignaturesPanel :userId="user.user_id" />
           </roleProvider>
 
+          <!-- Оценки медиатора и их проверка (пункт 8.7): только владелец и главный администратор -->
+          <roleProvider :roles="[1, 5]">
+            <userRatingsPanel :userId="user.user_id" />
+          </roleProvider>
+
           <div class="btn-wrap">
             <!-- Обычный администратор карточки только смотрит (сервер проверяет то же самое) -->
             <roleProvider :roles="[1, 5]">
@@ -614,6 +619,7 @@ import roleProvider from "../../../components/ui/roleProvider.vue";
 import multipleSelect from "../../../components/ui/multipleSelect.vue";
 import sortTableHead from "../../../components/ui/sortTableHead.vue";
 import userSignaturesPanel from "../../../components/billing/userSignaturesPanel.vue";
+import userRatingsPanel from "../../../components/users/userRatingsPanel.vue";
 
 const router = useRouter();
 const errors = ref([]);

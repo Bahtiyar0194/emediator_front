@@ -426,6 +426,13 @@
             <span :class="item.className">{{ item.label }}</span>
           </template>
         </p>
+        <!-- Соглашение подписано всеми — подписавший за сторону может оценить медиатора -->
+        <mediatorRating
+          v-if="currentAgreement?.rating"
+          :uuid="currentAgreement.agreement.uuid"
+          :rating="currentAgreement.rating"
+          @update="currentAgreement.rating = $event"
+        />
       </div>
     </template>
     <template v-slot:body_content>
@@ -741,6 +748,7 @@ import documentTab from "../../components/documents/tabs/documentTab.vue";
 import tabs from "../../components/ui/tabs.vue";
 import agreementListSkeleton from "../../components/documents/agreementListSkeleton.vue";
 import agreementListRows from "../../components/documents/agreementListRows.vue";
+import mediatorRating from "../../components/documents/mediatorRating.vue";
 import { formatDay as formatDayIn } from "../../utils/formatDate";
 import alert from "../../components/ui/alert.vue";
 import signaturesBanner from "../../components/billing/signaturesBanner.vue";

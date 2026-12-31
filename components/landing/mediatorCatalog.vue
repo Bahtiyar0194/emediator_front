@@ -53,6 +53,10 @@
                 <i class="ph ph-seal-check" aria-hidden="true"></i>
                 {{ $t("landing.catalog.mediations", { count: m.mediations }) }}
               </span>
+              <span v-if="m.rating" :aria-label="ratingLabel(m)">
+                <i class="ph-duotone ph-star icon-filled rating-star" aria-hidden="true"></i>
+                <span aria-hidden="true">{{ ratingText(m) }}</span>
+              </span>
             </p>
           </div>
 
@@ -114,6 +118,10 @@
               <p class="catalog-meta">
                 <i class="ph ph-seal-check" aria-hidden="true"></i>
                 {{ $t("landing.catalog.mediations", { count: current.mediations }) }}
+              </p>
+              <p v-if="current.rating" class="catalog-meta" :aria-label="ratingLabel(current)">
+                <i class="ph-duotone ph-star icon-filled rating-star" aria-hidden="true"></i>
+                <span aria-hidden="true">{{ ratingText(current) }}</span>
               </p>
             </div>
           </div>
@@ -180,7 +188,7 @@ const props = defineProps({
   teaser: { type: Boolean, default: false },
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { apiBase } = useRuntimeConfig().public;
 // Цели Метрики отправляет страница: useMetrika вызывается один раз — в ней
 const reachGoal = inject("reachGoal", () => {});
@@ -207,6 +215,11 @@ watch(filters, () => (limit.value = PAGE));
 const resetFilters = () => Object.assign(filters, { language: "", category: "" });
 
 const photoUrl = (m) => `${apiBase}/auth/get_avatar/${m.avatar}`;
+// Средняя оценка с запятой в обоих языках: 4,7
+const formatAverage = (value) => Number(value).toLocaleString(locale.value === "kk" ? "kk-KZ" : "ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const ratingText = (m) => t("landing.catalog.rating", { average: formatAverage(m.rating.average), count: m.rating.count });
+const ratingLabel = (m) => t("landing.catalog.rating_label", { average: formatAverage(m.rating.average), count: m.rating.count });
+
 const languageNames = (m) => m.languages.map((code) => t(`pages.profile.languages.${code}`)).join(", ");
 
 /* ---------- Профиль и телефон ---------- */
