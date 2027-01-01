@@ -140,6 +140,8 @@
 
         <catalogVisibility v-if="profile.catalog" id="catalog-card" :catalog="profile.catalog" @update="profile.catalog = $event" />
 
+        <emailNotifications v-if="profile.email_notifications" :settings="profile.email_notifications" @update="profile.email_notifications = $event" />
+
         <telegramConnect v-if="profile.telegram" :telegram="profile.telegram" @update="profile.telegram = $event" />
       </div>
     </div>
@@ -230,6 +232,7 @@ import mediatorForm from "../../../components/cabinet/mediatorForm.vue";
 import nameGenitive from "../../../components/cabinet/nameGenitive.vue";
 import profilePhoto from "../../../components/cabinet/profilePhoto.vue";
 import telegramConnect from "../../../components/cabinet/telegramConnect.vue";
+import emailNotifications from "../../../components/cabinet/emailNotifications.vue";
 import { formatDateTime } from "../../../utils/formatDate";
 import { openBlob } from "../../../utils/openBlob";
 
